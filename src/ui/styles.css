@@ -531,3 +531,6 @@ input, select, .search { border-radius: var(--r-s); background: light-dark(#fff,
 .sketch .dir.l { text-anchor: start; }
 .v-img { max-height: min(48vh, 520px); }
 .v-refl { height: 40px; }
+/* Fotos erst nach Kennzeichen-Prüfung scharf zeigen */
+img.anon-wait, img.anon-fail { filter: blur(14px) saturate(.8); transform: scale(1.08); }
+img.anon-ok { filter: none; transform: none; transition: filter .3s; }

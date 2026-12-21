@@ -2,7 +2,6 @@
  * Anwendungszustand und Aktionen. Die Views lesen nur hieraus; alle Hardware-, KI- und Datenzugriffe
  * laufen über die Module in core/, hardware/, ai/, safety/ und store/.
  */
-import { loadPhotos, type Photo } from "./photos";
 import type { AiProvider, ChatMessage, DiagnosisReport, DiagnosticAdapter, EcuNode, FunctionDef, Lang, Vehicle } from "../core/types";
 import { clearDtcs, readLive, readVin, scan, supportedPids } from "../core/diagnostics";
 import { BleTransport, SerialTransport, bleSupported, serialSupported } from "../hardware/transport";
@@ -36,8 +35,7 @@ export type Modal =
   | { kind: "connect" }
   | { kind: "run"; run: RunState }
   | { kind: "confirm"; text: string; onOk: () => void }
-  | { kind: "report"; sessionId: string }
-  | { kind: "viewer"; title: string; sub: string; state: "loading" | "ok" | "none" | "error"; photos: Photo[]; idx: number; spin: boolean };
+  | { kind: "report"; sessionId: string };
 
 export class Controller {
   repo = new LocalRepository();
@@ -71,7 +69,6 @@ export class Controller {
   modelQuery = "";
   /** Modell-Leiste der zuletzt gezeigten Marke (Index → Modell). */
   modelStrip: { name: string; years: string; qid?: string; file?: string; category?: string }[] = [];
-  private spinTimer?: number;
   historyTab: "sessions" | "audit" | "vehicles" = "sessions";
   private timers: number[] = [];
   onChange: (scope?: "all" | "live" | "volt" | "modal") => void = () => {};
@@ -89,43 +86,13 @@ export class Controller {
 
   // ---------- Fahrzeugfotos (Wikimedia Commons) ----------
 
-  /** Modell aus der Leiste übernehmen und die 3D-Ansicht mit Echtfotos öffnen. */
+  /** Modell aus der Leiste übernehmen (nur auswählen, keine Zusatzansicht). */
   pickModel(i: number) {
     const m = this.modelStrip[i];
     if (!m) return;
     this.vehicleDraft = { ...this.vehicleDraft, model: m.name, engine: undefined };
-    this.openViewer(m);
-  }
-
-  async openViewer(m: { name: string; years: string; file?: string; category?: string }) {
-    const make = MAKES.find(x => x.id === this.vehicleDraft.make)?.name ?? "";
-    this.stopSpin();
-    const modal = { kind: "viewer" as const, title: `${make} ${m.name}`.trim(), sub: m.years, state: "loading" as "loading" | "ok" | "none" | "error", photos: [] as Photo[], idx: 0, spin: false };
-    this.modal = modal;
     this.onChange();
-    if (!m.file && !m.category) { modal.state = "none"; return this.onChange("modal"); }
-    try {
-      modal.photos = await loadPhotos(m.file ?? "", m.category ?? "");
-      modal.state = modal.photos.length ? "ok" : "none";
-    } catch { modal.state = "error"; }
-    if (this.modal === modal) this.onChange("modal");
   }
-
-  viewerStep(d: number) {
-    const m = this.modal;
-    if (m?.kind !== "viewer" || !m.photos.length) return;
-    m.idx = (m.idx + d + m.photos.length) % m.photos.length;
-    this.onChange("modal");
-  }
-  viewerGo(i: number) { const m = this.modal; if (m?.kind === "viewer") { m.idx = i; this.onChange("modal"); } }
-  toggleSpin() {
-    const m = this.modal;
-    if (m?.kind !== "viewer") return;
-    m.spin = !m.spin;
-    if (m.spin) this.spinTimer = window.setInterval(() => this.viewerStep(1), 1400); else this.stopSpin();
-    this.onChange("modal");
-  }
-  stopSpin() { if (this.spinTimer) { clearInterval(this.spinTimer); this.spinTimer = undefined; } }
 
   // ---------- Adapter ----------
 
@@ -201,7 +168,17 @@ export class Controller {
     const existing = this.db.vehicles.find(v => v.vin === vin);
     if (existing) { this.selectVehicle(existing.id); return; }
     const info = decodeVin(vin);
-    this.vehicleDraft = { vin, make: info.make, year: info.year };
+    // Marke und Baureihe aus der FIN erkannt: Fahrzeug sofort anlegen und auswählen.
+    if (info.make && info.model) {
+      const v: Vehicle = { id: uid(), vin, make: info.make, model: info.model, year: info.year };
+      this.db.vehicles.push(v);
+      this.save();
+      this.selectVehicle(v.id);
+      this.notify(this.lang === "de" ? `Erkannt: ${info.model}${info.year ? " (" + info.year + ")" : ""}. Motor und Kennzeichen kannst du ergänzen.` : `Detected: ${info.model}`);
+      this.route = "diag";
+      return;
+    }
+    this.vehicleDraft = { vin, make: info.make, model: info.model, year: info.year };
     this.route = "vehicle";
   }
 
@@ -218,7 +195,7 @@ export class Controller {
     const vin = await readVin(this.adapter).catch(() => undefined);
     if (!vin) return this.notify(this.lang === "de" ? "FIN nicht lesbar (Modus 09 nicht unterstützt)" : "VIN not readable (mode 09 not supported)");
     const info = decodeVin(vin);
-    this.vehicleDraft = { ...this.vehicleDraft, vin, make: info.make ?? this.vehicleDraft.make, year: info.year ?? this.vehicleDraft.year };
+    this.vehicleDraft = { ...this.vehicleDraft, vin, make: info.make ?? this.vehicleDraft.make, model: info.model ?? this.vehicleDraft.model, year: info.year ?? this.vehicleDraft.year };
     this.onChange();
   }
 

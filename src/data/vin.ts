@@ -14,11 +14,30 @@ const WMI: Record<string, string> = {
   SDP: "mg", YSM: "polestar", LPS: "polestar",
 };
 
+/**
+ * VAG schreibt den Modellcode in FIN-Stelle 7–8 (z. B. WVWZZZ**AU**ZFW…). Öffentlich dokumentiert,
+ * deckt die häufigsten Baureihen ab dem Jahr 2000 ab. Andere Hersteller kodieren das Modell herstellerspezifisch.
+ */
+const VAG_MODEL: Record<string, Record<string, string>> = {
+  vw: { "1J": "Golf IV", "1K": "Golf V", "5K": "Golf VI", AU: "Golf VII", "5G": "Golf VII", CD: "Golf VIII", "1T": "Touran", "5T": "Touran II",
+    "3B": "Passat B5", "3C": "Passat B6/B7", "3G": "Passat B8", "5N": "Tiguan", AD: "Tiguan II", BW: "Tiguan II", "6R": "Polo V", "6C": "Polo V", AW: "Polo VI",
+    "7N": "Sharan II", "7H": "Transporter T5", "7J": "Transporter T5", SG: "Transporter T6", "7E": "Transporter T6", "7P": "Touareg II", CR: "Touareg III",
+    "2K": "Caddy III", SA: "Caddy V", "13": "Scirocco III", "16": "Jetta VI", A1: "T-Roc", C1: "T-Cross", E1: "ID.3", E2: "ID.4", "5C": "Beetle", "1Z": "Up!", AA: "Up!", "2H": "Amarok", "3H": "Arteon" },
+  audi: { "8L": "A3 (8L)", "8P": "A3 (8P)", "8V": "A3 (8V)", GY: "A3 (8Y)", "8E": "A4 B6/B7", "8K": "A4 B8", "8W": "A4 B9", "8T": "A5 (8T)", F5: "A5 (F5)",
+    "4F": "A6 C6", "4G": "A6 C7", "4A": "A6 C8", "4H": "A8 D4", "4N": "A8 D5", "8X": "A1 (8X)", GB: "A1 (GB)", "8U": "Q3 (8U)", F3: "Q3 (F3)", "8R": "Q5 (8R)", FY: "Q5 (FY)",
+    "4L": "Q7 (4L)", "4M": "Q7 (4M)", "8J": "TT (8J)", FV: "TT (FV)", GE: "e-tron" },
+  skoda: { "1Z": "Octavia II", "5E": "Octavia III", NX: "Octavia IV", "3U": "Superb I", "3T": "Superb II", "3V": "Superb III", "5J": "Fabia II/Roomster", NJ: "Fabia III", PJ: "Fabia IV",
+    "5L": "Yeti", NS: "Kodiaq", NU: "Karoq", NW: "Scala", NH: "Rapid", AA: "Citigo", "60": "Enyaq" },
+  seat: { "1P": "Leon II", "5F": "Leon III", KL: "Leon IV", "6J": "Ibiza IV", "6P": "Ibiza IV", KJ: "Ibiza V", "5P": "Altea/Toledo III", KH: "Arona", "5N": "Ateca", KN: "Tarraco", "3R": "Exeo" },
+  cupra: { KL: "Leon", "5F": "Formentor", KM: "Formentor", K1: "Born" },
+};
+
 const YEAR_CODES = "ABCDEFGHJKLMNPRSTVWXY123456789";
 
 export interface VinInfo {
   valid: boolean;
   make?: string;
+  model?: string;
   year?: number;
   checkDigitOk?: boolean;
   error?: string;
@@ -45,5 +64,6 @@ export function decodeVin(raw: string): VinInfo {
   // Prüfziffer ist nur in Nordamerika Pflicht, wird aber angezeigt.
   const sum = [...vin].reduce((s, c, i) => s + (/\d/.test(c) ? +c : TRANSLIT[c] ?? 0) * WEIGHTS[i], 0);
   const check = sum % 11 === 10 ? "X" : String(sum % 11);
-  return { valid: true, make, year, checkDigitOk: vin[8] === check };
+  const model = make ? VAG_MODEL[make]?.[vin.slice(6, 8)] : undefined;
+  return { valid: true, make, model, year, checkDigitOk: vin[8] === check };
 }

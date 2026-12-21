@@ -1,6 +1,5 @@
 import type { Controller } from "../controller";
-import { html, fmt, raw } from "../html";
-import { carSvg } from "./car";
+import { html, fmt } from "../html";
 import { icon } from "../icons";
 import { reportSheet } from "./history";
 
@@ -26,8 +25,6 @@ export function modalView(c: Controller) {
   } else if (m.kind === "report") {
     const s = c.db.sessions.find(x => x.id === m.sessionId);
     inner = s ? html`${reportSheet(c, s)}<div class="actions no-print"><button class="btn" data-act="closeModal">${c.t("cancel")}</button></div>` : html``;
-  } else if (m.kind === "viewer") {
-    inner = viewer(c, m);
   } else {
     const r = m.run;
     const f = r.fn;
@@ -54,31 +51,6 @@ export function modalView(c: Controller) {
         ${r.phase === "setup" ? html`<button class="btn primary" data-act="startRun" ${av.available && r.ack ? "" : "disabled"}>${icon("play")}${c.t("run")}</button>` : ""}
       </div>`;
   }
-  return html`<div class="scrim" data-act="scrim"><div class="dlg ${m.kind === "report" ? "wide" : m.kind === "viewer" ? "wide view3d" : ""}" role="dialog" aria-modal="true">${inner}</div></div>`;
+  return html`<div class="scrim" data-act="scrim"><div class="dlg ${m.kind === "report" ? "wide" : ""}" role="dialog" aria-modal="true">${inner}</div></div>`;
 }
 
-function viewer(c: Controller, m: Extract<NonNullable<Controller["modal"]>, { kind: "viewer" }>) {
-  const de = c.lang === "de";
-  const p = m.photos[m.idx];
-  const head = html`<div class="v-head"><div><p class="label">${de ? "3D-Ansicht · Echtfotos" : "3D view · real photos"}</p><h2>${m.title}</h2>${m.sub ? html`<p class="muted small">${m.sub}</p>` : ""}</div>
-    <button class="icon-btn" data-act="closeModal" aria-label="${c.t("cancel")}">${icon("x")}</button></div>`;
-  if (m.state !== "ok" || !p) {
-    const msg = m.state === "loading" ? (de ? "Fotos werden von Wikimedia Commons geladen …" : "Loading photos from Wikimedia Commons …")
-      : m.state === "none" ? (de ? "Für dieses Modell gibt es noch kein freies Foto. Die Skizze zeigt die Bauform." : "No free photo for this model yet.")
-      : (de ? "Wikimedia Commons ist gerade nicht erreichbar (in der Vorschau gesperrt). Auf GitHub Pages oder direkt im Browser öffnen." : "Wikimedia Commons is not reachable right now (blocked in the preview). Open on GitHub Pages or directly in the browser.");
-    return html`${head}<div class="v-stage empty">${m.state === "loading" ? html`<i class="spin"></i>` : raw(carSvg)}<p>${msg}</p></div>`;
-  }
-  return html`${head}
-    <div class="v-stage" data-viewer>
-      <div class="v-card"><img class="v-img" src="${p.src}" alt="${p.title}" draggable="false"><span class="v-shine"></span></div>
-      <img class="v-refl" src="${p.src}" alt="" aria-hidden="true" draggable="false">
-      <button class="v-nav prev" data-act="viewerStep:-1" aria-label="${de ? "Vorherige Ansicht" : "Previous view"}">${icon("arrow")}</button>
-      <button class="v-nav next" data-act="viewerStep:1" aria-label="${de ? "Nächste Ansicht" : "Next view"}">${icon("arrow")}</button>
-    </div>
-    <div class="v-bar">
-      <span class="muted small">${m.idx + 1} / ${m.photos.length} · ${de ? "Ziehen zum Drehen, Zeiger zum Neigen" : "Drag to rotate, move to tilt"}</span>
-      <button class="btn ${m.spin ? "primary" : ""}" data-act="viewerSpin">${icon(m.spin ? "pause" : "play")}${de ? (m.spin ? "Stopp" : "Rundum-Ansicht") : (m.spin ? "Stop" : "Turntable")}</button>
-    </div>
-    <div class="v-thumbs">${m.photos.map((x, i) => html`<button class="${i === m.idx ? "on" : ""}" data-act="viewerGo:${i}" aria-label="${x.title}"><img src="${x.thumb}" alt="" loading="lazy" draggable="false"></button>`)}</div>
-    <p class="credit">${de ? "Foto" : "Photo"}: ${p.artist} · ${p.licenseUrl ? html`<a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a>` : p.license} · <a href="${p.page}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`;
-}

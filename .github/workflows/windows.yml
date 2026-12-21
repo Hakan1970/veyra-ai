@@ -1,0 +1,48 @@
+name: Windows-App bauen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Web-App bauen
+        run: |
+          npm ci
+          npm run build
+      - name: App und Modell bereitstellen
+        shell: bash
+        run: |
+          mkdir -p desktop/app desktop/models
+          cp dist/index.html desktop/app/index.html
+          curl -fL --retry 4 -o desktop/models/plate_rtdetr.onnx \
+            https://huggingface.co/Topurrra/rtdetr-license-plate-detection-onnx/resolve/main/plate_rtdetr.onnx
+      - name: Windows-Installer bauen
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win --x64 --publish never
+      - name: Release veröffentlichen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(node -p "require('./desktop/package.json').version")
+          TAG="v${VER}-build.${{ github.run_number }}"
+          gh release create "$TAG" desktop/release/*.exe \
+            --title "Veyra AI ${VER} (Build ${{ github.run_number }})" \
+            --notes "Windows 10/11 x64. Setup = Installation mit Startmenü-Eintrag, portable = ohne Installation starten. Nicht signiert: bei SmartScreen „Weitere Informationen“ → „Trotzdem ausführen“." \
+            --latest

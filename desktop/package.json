@@ -1,0 +1,49 @@
+{
+  "name": "veyra-ai-desktop",
+  "productName": "Veyra AI",
+  "version": "0.1.0",
+  "description": "Veyra AI – KI-gestützte Fahrzeugdiagnose für Windows",
+  "author": "Hakan",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "dependencies": {
+    "onnxruntime-node": "1.31.1"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "ai.veyra.desktop",
+    "productName": "Veyra AI",
+    "directories": { "output": "release" },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "app/**",
+      "build/icon.png",
+      "!node_modules/onnxruntime-node/bin/**/linux/**",
+      "!node_modules/onnxruntime-node/bin/**/darwin/**",
+      "!node_modules/onnxruntime-node/bin/**/win32/arm64/**"
+    ],
+    "extraResources": [{ "from": "models", "to": "models" }],
+    "asarUnpack": ["node_modules/onnxruntime-node/**"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Veyra AI",
+      "artifactName": "Veyra-AI-Setup-${version}.exe"
+    },
+    "portable": { "artifactName": "Veyra-AI-portable-${version}.exe" }
+  }
+}

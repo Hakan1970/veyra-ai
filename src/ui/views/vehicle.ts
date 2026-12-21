@@ -52,15 +52,14 @@ export function vehicleView(c: Controller) {
       <div class="card-h"><h2>${c.lang === "de" ? `Modelle von ${make.name}` : `${make.name} models`}<span class="muted small"> · ${models.length}</span></h2>
         <label class="search sm">${icon("search")}<input id="modelq" value="${c.modelQuery}" data-input="modelq" placeholder="${c.lang === "de" ? "Modell suchen" : "Search model"}"></label></div>
       <div class="strip" role="list">${strip.length ? strip.map((m, i) => html`<button type="button" role="listitem" class="mcard ${d.model === m.name ? "on" : ""}" data-act="pickModel:${i}">
-        <span class="mimg">${m.file ? html`<img class="mthumb" src="${commonsThumb(m.file, 400)}" alt="" loading="lazy" draggable="false">` : raw(carSvg)}${m.file ? html`<em>3D</em>` : ""}</span>
+        <span class="mimg">${m.file ? html`<img class="mthumb anon-wait" src="${commonsThumb(m.file, 400)}" data-anon="${commonsThumb(m.file, 400)}" crossorigin="anonymous" alt="" loading="lazy" draggable="false">` : raw(carSvg)}</span>
         <b>${m.name}</b><small>${m.years || (c.lang === "de" ? "Bauzeit unbekannt" : "Years unknown")}</small></button>`) : html`<p class="empty">${c.lang === "de" ? "Kein Modell gefunden. Unten frei eingeben." : "No model found. Enter it below."}</p>`}</div>
-      <p class="legend">${c.lang === "de" ? "Antippen öffnet die 3D-Ansicht mit Echtfotos. Fotos: Wikimedia Commons, Urheber und Lizenz stehen beim Bild." : "Tap to open the 3D view with real photos. Photos: Wikimedia Commons, author and licence shown with each photo."}</p>
+      <p class="legend">${c.lang === "de" ? "Antippen wählt das Modell. Fotos: Wikimedia Commons, Kennzeichen werden unkenntlich gemacht." : "Tap to select. Photos: Wikimedia Commons, number plates are blurred."}</p>
     </section>` : ""}
 
     ${sel ? html`<section class="card sel">
-      <span class="mimg sel-photo">${sel.file ? html`<img class="mthumb" src="${commonsThumb(sel.file, 400)}" alt="" draggable="false">` : raw(carSvg)}</span>
+      <span class="mimg sel-photo">${sel.file ? html`<img class="mthumb anon-wait" src="${commonsThumb(sel.file, 400)}" data-anon="${commonsThumb(sel.file, 400)}" crossorigin="anonymous" alt="" draggable="false">` : raw(carSvg)}</span>
       <div><p class="label">${c.lang === "de" ? "Ausgewähltes Modell" : "Selected model"}</p><h2>${make?.name} ${sel.name}</h2><p class="muted small">${sel.years}</p></div>
-      ${sel.file || sel.category ? html`<button type="button" class="btn" data-act="viewModel">${icon("car")}${c.lang === "de" ? "3D-Ansicht" : "3D view"}</button>` : ""}
     </section>` : ""}
 
     <section class="card fields">

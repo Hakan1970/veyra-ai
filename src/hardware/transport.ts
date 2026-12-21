@@ -92,11 +92,31 @@ export class SerialTransport implements ByteTransport {
   private reader?: ReadableStreamDefaultReader<Uint8Array>;
   private listeners: ((t: string) => void)[] = [];
 
+  /** Übliche Werkseinstellungen: ELM327-Klone 38400, OBDLink/vLinker 115200, alte Klone 9600. */
+  static readonly RATES = [38400, 115200, 9600, 230400, 500000];
+  private rate = 0;
+
   constructor(private baudRate = 38400) {}
 
   async open() {
     this.port = await (navigator as any).serial.requestPort();
-    await this.port!.open({ baudRate: this.baudRate });
+    await this.start(this.baudRate);
+  }
+
+  /** Nächste Baudrate am selben Port probieren; false, wenn alle durch sind. */
+  async nextRate(): Promise<boolean> {
+    const rates = SerialTransport.RATES.filter(r => r !== this.baudRate);
+    if (this.rate >= rates.length) return false;
+    await this.reader?.cancel().catch(() => {});
+    this.reader?.releaseLock();
+    await this.port?.close().catch(() => {});
+    await this.start(rates[this.rate++]);
+    return true;
+  }
+
+  private async start(baudRate: number) {
+    this.label = `USB/COM · ${baudRate} Baud`;
+    await this.port!.open({ baudRate });
     this.reader = this.port!.readable!.getReader();
     const dec = new TextDecoder();
     (async () => {

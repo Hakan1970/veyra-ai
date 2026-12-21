@@ -1,6 +1,7 @@
 /** Rendern, Routing und Ereignisse. Views sind reine Funktionen des Controller-Zustands. */
 import { Controller, ROUTES, type Route } from "./controller";
 import { shell, voltReadout } from "./views/shell";
+import { apply as applyPlates } from "./plates";
 import { voltArc, voltState } from "./views/home";
 import { home } from "./views/home";
 import { vehicleView } from "./views/vehicle";
@@ -49,6 +50,7 @@ export function mount(root: HTMLElement) {
     const sel = a && "selectionStart" in a ? [a.selectionStart, a.selectionEnd] : null;
     const scrollY = window.scrollY;
     root.innerHTML = shell(c, view()).s;
+    applyPlates(root);
     renderModal();
     // Tabellen auf dem Smartphone: Spaltenname an jede Zelle hängen
     root.querySelectorAll<HTMLTableElement>("table.stack").forEach(t => {
@@ -96,7 +98,6 @@ export function mount(root: HTMLElement) {
     disconnect: () => { c.disconnect(); c.set("modal", undefined); },
     closeModal: () => {
       if (c.modal?.kind === "run" && c.modal.run.phase === "running") return;
-      c.stopSpin();
       c.set("modal", undefined);
     },
     scrim: (_, el) => { if (el === lastTarget) actions.closeModal("", el); },
@@ -132,15 +133,11 @@ export function mount(root: HTMLElement) {
       try { window.print(); } catch { c.notify(c.t("printBlocked")); }
     },
     pickModel: i => c.pickModel(+i),
-    viewModel: () => { const d = c.vehicleDraft; const m = c.modelStrip.find(x => x.name === d.model); if (m) c.openViewer(m); },
-    viewerStep: d => c.viewerStep(+d),
-    viewerGo: i => c.viewerGo(+i),
-    viewerSpin: () => c.toggleSpin(),
     openFault: (code, el) => { const det = el.closest("details"); c.openFault = det?.open ? "" : code; },
   };
 
   // Foto nicht ladbar (offline, Vorschau): Skizze statt kaputtem Bild.
-  root.addEventListener("error", e => { const t = e.target as HTMLElement; if (t.tagName === "IMG") t.closest(".mimg, .v-thumbs button, .sel-photo")?.classList.add("failed"); }, true);
+  root.addEventListener("error", e => { const t = e.target as HTMLElement; if (t.tagName === "IMG") t.closest(".mimg")?.classList.add("failed"); }, true);
 
   let lastTarget: EventTarget | null = null;
   root.addEventListener("click", e => {
@@ -183,32 +180,7 @@ export function mount(root: HTMLElement) {
     else if (f.dataset.form === "chat") { const q = String(data.get("q") ?? ""); c.sendChat(q); }
   });
 
-  addEventListener("keydown", e => {
-    if (e.key === "Escape" && c.modal) actions.closeModal("", root);
-    if (c.modal?.kind === "viewer" && (e.key === "ArrowRight" || e.key === "ArrowLeft")) c.viewerStep(e.key === "ArrowRight" ? 1 : -1);
-  });
-
-  // 3D-Ansicht: Neigen per Zeiger, Drehen per Ziehen (wechselt zur nächsten Perspektive).
-  let drag: { x: number; moved: boolean } | undefined;
-  root.addEventListener("pointermove", e => {
-    const st = (e.target as HTMLElement).closest<HTMLElement>("[data-viewer]");
-    if (!st) return;
-    const b = st.getBoundingClientRect();
-    const px = (e.clientX - b.left) / b.width - 0.5, py = (e.clientY - b.top) / b.height - 0.5;
-    st.style.setProperty("--ry", `${(px * 16).toFixed(2)}deg`);
-    st.style.setProperty("--rx", `${(-py * 10).toFixed(2)}deg`);
-    st.style.setProperty("--gx", `${((px + 0.5) * 100).toFixed(1)}%`);
-    if (drag && Math.abs(e.clientX - drag.x) > 48) { c.viewerStep(e.clientX < drag.x ? 1 : -1); drag = { x: e.clientX, moved: true }; }
-  });
-  root.addEventListener("pointerdown", e => {
-    const st = (e.target as HTMLElement).closest<HTMLElement>("[data-viewer]");
-    if (st && !(e.target as HTMLElement).closest("button")) drag = { x: e.clientX, moved: false };
-  });
-  addEventListener("pointerup", () => { drag = undefined; });
-  root.addEventListener("pointerleave", e => {
-    const st = (e.target as HTMLElement).closest?.<HTMLElement>("[data-viewer]");
-    if (st) { st.style.setProperty("--ry", "0deg"); st.style.setProperty("--rx", "0deg"); }
-  }, true);
+  addEventListener("keydown", e => { if (e.key === "Escape" && c.modal) actions.closeModal("", root); });
 
   applyTheme();
   route();

@@ -54,8 +54,14 @@ export class Elm327Adapter implements DiagnosticAdapter {
 
   async connect() {
     await this.transport.open();
+    // Antwortet der Adapter nicht verständlich, nacheinander die üblichen Baudraten probieren.
+    let id = await this.send("ATZ", 4000).catch(() => "");
+    const t = this.transport as any;
+    while (!/ELM|OBD|STN|v\d/i.test(id) && typeof t.nextRate === "function" && await t.nextRate()) {
+      id = await this.send("ATZ", 3000).catch(() => "");
+    }
+    if (!/ELM|OBD|STN|v\d/i.test(id)) throw new Error("Adapter antwortet nicht wie ein ELM327. Ist es ein ELM327-, OBDLink- oder vLinker-Adapter?");
     this.info.name = this.transport.label;
-    const id = await this.send("ATZ", 8000);
     this.info.firmware = id.replace(/[\r\n]+/g, " ").trim();
     for (const c of ["ATE0", "ATL0", "ATS1", "ATH1", "ATAT1", "ATSP0"]) await this.send(c);
     // Erste Anfrage löst die automatische Protokollsuche aus.

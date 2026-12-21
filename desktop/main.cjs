@@ -1,0 +1,122 @@
+/**
+ * Veyra AI – Windows-Desktop-App (Electron-Hülle um die Web-App).
+ * - Die App liegt in ./app und wird über das eigene Protokoll app:// geladen (sicherer Ursprung,
+ *   damit Web Serial, Web Bluetooth und localStorage wie im Browser funktionieren).
+ * - Web Serial: USB-Adapter und gekoppelte klassische Bluetooth-Adapter (Windows legt dafür COM-Ports an).
+ * - Kennzeichen-Erkennung läuft nativ mit ONNX Runtime im Hauptprozess (schnell, offline).
+ */
+const { app, BrowserWindow, protocol, net, ipcMain, dialog, shell, session, Menu } = require("electron");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+
+const APP_DIR = path.join(__dirname, "app");
+const MODEL = app.isPackaged
+  ? path.join(process.resourcesPath, "models", "plate_rtdetr.onnx")
+  : path.join(__dirname, "models", "plate_rtdetr.onnx");
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
+]);
+
+if (!app.requestSingleInstanceLock()) app.quit();
+
+let win;
+
+// ---------- Kennzeichen-Erkennung ----------
+let ortSession;
+async function plateSession() {
+  if (!ortSession) {
+    const ort = require("onnxruntime-node");
+    ortSession = ort.InferenceSession.create(MODEL, { graphOptimizationLevel: "all" }).then(s => ({ ort, s }));
+    ortSession.catch(() => { ortSession = undefined; });
+  }
+  return ortSession;
+}
+ipcMain.handle("plates:detect", async (_e, buf) => {
+  const { ort, s } = await plateSession();
+  const input = new ort.Tensor("float32", new Float32Array(buf), [1, 3, 640, 640]);
+  const out = await s.run({ pixel_values: input });
+  return { logits: Float32Array.from(out.logits.data), boxes: Float32Array.from(out.pred_boxes.data) };
+});
+ipcMain.handle("app:version", () => app.getVersion());
+
+// ---------- Geräteauswahl (Adapter) ----------
+async function choose(title, items, detail) {
+  if (!items.length) {
+    await dialog.showMessageBox(win, { type: "info", title, message: "Kein Adapter gefunden.", detail, buttons: ["OK"] });
+    return -1;
+  }
+  const r = await dialog.showMessageBox(win, {
+    type: "question", title, message: title, detail,
+    buttons: [...items.map(i => i.label), "Abbrechen"], cancelId: items.length, noLink: true,
+  });
+  return r.response < items.length ? r.response : -1;
+}
+
+function setupDevices(ses) {
+  ses.setPermissionCheckHandler((_wc, perm) => ["serial", "bluetooth", "clipboard-sanitized-write"].includes(perm));
+  ses.setDevicePermissionHandler(d => d.deviceType === "serial" || d.deviceType === "bluetooth");
+
+  ses.on("select-serial-port", async (event, ports, _wc, callback) => {
+    event.preventDefault();
+    const items = ports.map(p => ({ id: p.portId, label: `${p.portName ?? ""} ${p.displayName ? "– " + p.displayName : ""}`.trim() }));
+    const i = await choose("Diagnoseadapter wählen (USB / Bluetooth-COM)", items,
+      "Bluetooth-Adapter vorher in Windows koppeln (Einstellungen → Bluetooth). Windows legt dann einen COM-Port an.\n" +
+      "Unterstützt: ELM327-kompatible Adapter (vLinker, OBDLink, ELM327). Delphi/Autocom-Geräte (DS150E) sind nicht kompatibel.");
+    callback(i >= 0 ? items[i].id : "");
+  });
+}
+
+function setupBluetooth(wc) {
+  let pending, found = new Map(), timer;
+  wc.on("select-bluetooth-device", (event, devices, callback) => {
+    event.preventDefault();
+    if (pending !== callback) { pending = callback; found = new Map(); clearTimeout(timer); timer = undefined; }
+    for (const d of devices) found.set(d.deviceId, d.deviceName || d.deviceId);
+    if (timer) return;
+    // Ergebnisse sammeln sich über einige Sekunden an.
+    timer = setTimeout(async () => {
+      const items = [...found].map(([id, label]) => ({ id, label }));
+      const cb = pending; pending = undefined; timer = undefined;
+      const i = await choose("Bluetooth-LE-Adapter wählen", items, "Adapter einstecken, Zündung an. Wird er nicht gelistet, über „USB / COM“ verbinden.");
+      cb(i >= 0 ? items[i].id : "");
+    }, 5000);
+  });
+}
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1360, height: 860, minWidth: 900, minHeight: 600,
+    backgroundColor: "#0e0f11", title: "Veyra AI", show: false,
+    icon: path.join(__dirname, "build", "icon.png"),
+    webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, sandbox: true },
+  });
+  setupBluetooth(win.webContents);
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https:\/\//.test(url)) shell.openExternal(url);
+    return { action: "deny" };
+  });
+  win.webContents.on("will-navigate", (e, url) => {
+    if (!url.startsWith("app://")) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); }
+  });
+  win.once("ready-to-show", () => win.show());
+  win.loadURL("app://veyra/index.html");
+}
+
+app.on("second-instance", () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+
+app.whenReady().then(() => {
+  Menu.setApplicationMenu(null);
+  protocol.handle("app", req => {
+    const p = decodeURIComponent(new URL(req.url).pathname);
+    const file = path.normalize(path.join(APP_DIR, p === "/" ? "index.html" : p));
+    if (!file.startsWith(APP_DIR)) return new Response("Forbidden", { status: 403 });
+    return net.fetch(pathToFileURL(file).toString());
+  });
+  setupDevices(session.defaultSession);
+  createWindow();
+  // Modell im Hintergrund vorladen, damit das erste Foto schnell geprüft ist.
+  plateSession().catch(() => {});
+});
+
+app.on("window-all-closed", () => app.quit());
