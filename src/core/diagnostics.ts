@@ -1,0 +1,140 @@
+/**
+ * Diagnose-Dienst: Steuergeräte-Scan, Fehlercodes, Freeze-Frame, Live-Daten, FIN.
+ * Wählt automatisch den tiefsten Weg, den Adapter und Datenpaket erlauben:
+ * UDS je Steuergerät (Herstellerdiagnose) oder generisches OBD-II.
+ */
+import type { DiagnosticAdapter, Dtc, DtcStatus, EcuNode, Lang, Vehicle } from "./types";
+import { decodeDtc, decodePid, parseDtcResponse, parseSupportedPids, parseVin, PIDS } from "../protocol/obd2";
+import { DID, SID, checkResponse, readDid } from "../protocol/uds";
+import { ECU_PACKAGES, MAKES, packageFor } from "../data/vehicles";
+import { lookupDtc } from "../data/dtc";
+
+const ascii = (b: number[]) => String.fromCharCode(...b.filter(x => x >= 0x20 && x < 0x7f)).trim();
+
+export function groupOf(v?: Vehicle) {
+  return v ? MAKES.find(m => m.id === v.make)?.group : undefined;
+}
+
+export async function readVin(a: DiagnosticAdapter): Promise<string | undefined> {
+  const r = await a.obdRequest([0x09, 0x02]);
+  const vin = r.length ? parseVin(r[0].data) : "";
+  return vin.length === 17 ? vin : undefined;
+}
+
+export async function scan(a: DiagnosticAdapter, v: Vehicle, lang: Lang, progress: (n: number, total: number, name: string) => void): Promise<EcuNode[]> {
+  const pkg = a.info.isDemo ? ECU_PACKAGES.VAG : packageFor(v.make);
+  if (pkg && a.capabilities.has("uds.read") && a.udsRequest) {
+    const out: EcuNode[] = [];
+    for (let i = 0; i < pkg.length; i++) {
+      const def = pkg[i];
+      progress(i, pkg.length, def.name[lang]);
+      const node: EcuNode = { id: def.id, name: def.name[lang], system: def.system, address: def.addr, status: "no-response", dtcs: [] };
+      try {
+        const rd = async (did: number) => ascii(checkResponse(SID.ReadDataByIdentifier, await a.udsRequest!(def.addr, readDid(did))).slice(2));
+        node.partNumber = await rd(DID.sparePartNumber);
+        node.softwareVersion = await rd(DID.softwareVersion).catch(() => undefined);
+        const sys = await rd(DID.systemName).catch(() => "");
+        if (sys) node.name = `${def.name[lang]} · ${sys}`;
+        const resp = checkResponse(SID.ReadDTCInformation, await a.udsRequest!(def.addr, [SID.ReadDTCInformation, 0x02, 0xff]));
+        const body = resp.slice(2);
+        for (let j = 0; j + 3 < body.length; j += 4) {
+          const code = decodeDtc(body[j], body[j + 1]);
+          const st = body[j + 3];
+          const status: DtcStatus = st & 0x01 ? "active" : st & 0x04 && !(st & 0x08) ? "pending" : "stored";
+          node.dtcs.push({ code, ecuId: def.id, status, description: lookupDtc(code, "VAG")?.[lang] });
+        }
+        node.status = node.dtcs.length ? "fault" : "ok";
+      } catch {
+        node.status = "no-response";
+      }
+      out.push(node);
+    }
+    progress(pkg.length, pkg.length, "");
+    await enrichFreezeFrame(a, out);
+    return out;
+  }
+  return scanObd(a, v, lang, progress);
+}
+
+/** Generischer OBD-II-Scan: Modus 03 (gespeichert), 07 (ausstehend), 0A (permanent). */
+async function scanObd(a: DiagnosticAdapter, v: Vehicle, lang: Lang, progress: (n: number, t: number, s: string) => void): Promise<EcuNode[]> {
+  const nodes = new Map<string, EcuNode>();
+  const name = (h: string) =>
+    h === "7E8" ? (lang === "de" ? "Motorsteuergerät (OBD)" : "Engine control (OBD)")
+    : h === "7E9" ? (lang === "de" ? "Getriebesteuergerät (OBD)" : "Transmission control (OBD)")
+    : `OBD ${h}`;
+  const group = groupOf(v);
+  const modes: [number, DtcStatus][] = [[0x03, "stored"], [0x07, "pending"], [0x0a, "permanent"]];
+  for (let i = 0; i < modes.length; i++) {
+    const [mode, status] = modes[i];
+    progress(i, modes.length, `Mode ${mode.toString(16).padStart(2, "0")}`);
+    const isCan = (a as any).can ?? true;
+    for (const r of await a.obdRequest([mode])) {
+      const n = nodes.get(r.header) ?? { id: r.header, name: name(r.header), system: r.header === "7E9" ? "transmission" : "engine", status: "ok", dtcs: [] } as EcuNode;
+      for (const code of parseDtcResponse(r.data, isCan)) {
+        const existing = n.dtcs.find(d => d.code === code);
+        if (existing) { if (status === "stored" && existing.status === "pending") existing.status = "stored"; continue; }
+        n.dtcs.push({ code, ecuId: r.header, status, description: lookupDtc(code, group)?.[lang] });
+      }
+      n.status = n.dtcs.length ? "fault" : "ok";
+      nodes.set(r.header, n);
+    }
+  }
+  progress(modes.length, modes.length, "");
+  const out = [...nodes.values()];
+  await enrichFreezeFrame(a, out);
+  return out;
+}
+
+/** Freeze-Frame (Modus 02, Rahmen 0) dem auslösenden Fehlercode zuordnen. */
+async function enrichFreezeFrame(a: DiagnosticAdapter, nodes: EcuNode[]) {
+  try {
+    const trig = await a.obdRequest([0x02, 0x02, 0x00]);
+    if (!trig.length) return;
+    const d = trig[0].data;
+    const code = decodeDtc(d[2], d[3]);
+    const dtc: Dtc | undefined = nodes.flatMap(n => n.dtcs).find(x => x.code === code);
+    if (!dtc) return;
+    const ff: Record<string, number> = {};
+    for (const p of PIDS.filter(p => [0x04, 0x05, 0x0c, 0x0d, 0x10, 0x23, 0x42].includes(p.pid))) {
+      const r = await a.obdRequest([0x02, p.pid, 0x00]);
+      const v = r.length ? decodePid(p.pid, r[0].data.slice(2)) : undefined;
+      if (v !== undefined) ff[p.id] = v;
+    }
+    dtc.freezeFrame = ff;
+  } catch { /* Freeze-Frame optional */ }
+}
+
+export async function clearDtcs(a: DiagnosticAdapter, nodes: EcuNode[]) {
+  if (a.capabilities.has("uds.read") && a.udsRequest && nodes.some(n => n.address)) {
+    for (const n of nodes.filter(n => n.address && n.dtcs.length))
+      await a.udsRequest(n.address!, [SID.ClearDiagnosticInformation, 0xff, 0xff, 0xff]).catch(() => {});
+  } else {
+    await a.obdRequest([0x04]);
+  }
+}
+
+/** Unterstützte Mode-01-PIDs ermitteln (Bitmasken 00, 20, 40). */
+export async function supportedPids(a: DiagnosticAdapter): Promise<Set<number>> {
+  const out = new Set<number>();
+  for (const base of [0x00, 0x20, 0x40]) {
+    const r = await a.obdRequest([0x01, base]);
+    if (!r.length) break;
+    parseSupportedPids(base, r[0].data.slice(1)).forEach(p => out.add(p));
+    if (!out.has(base + 0x20)) break;
+  }
+  return out;
+}
+
+export async function readLive(a: DiagnosticAdapter, ids: string[]): Promise<Record<string, number>> {
+  const out: Record<string, number> = {};
+  for (const id of ids) {
+    const p = PIDS.find(x => x.id === id);
+    if (!p) continue;
+    const r = await a.obdRequest([0x01, p.pid]);
+    if (!r.length) continue;
+    const v = decodePid(p.pid, r[0].data.slice(1));
+    if (v !== undefined) out[id] = v;
+  }
+  return out;
+}

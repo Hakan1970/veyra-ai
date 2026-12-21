@@ -1,0 +1,27 @@
+# Veyra AI – KI-Kfz-Diagnose (Prototyp)
+
+Modulare Web-App (PWA-fähig) für Werkstattdiagnose. Läuft auf Windows, Android-Tablets und Smartphones.
+
+## Module
+- `src/core/types.ts` – alle Schnittstellen (Adapter, Fahrzeug, Steuergeräte, KI, Funktionen, Protokoll)
+- `src/core/diagnostics.ts` – Scan (UDS je Steuergerät oder OBD-II), Freeze-Frame, Live-Daten, Löschen
+- `src/hardware/` – Treiber: `elm327.ts` (echt, BLE/USB), `simulator.ts` (Demo-Fahrzeug), `transport.ts`
+- `src/protocol/` – `obd2.ts` (SAE J1979/J2012), `uds.ts` (ISO 14229)
+- `src/data/` – Hersteller/Modelle/Steuergeräte-Pakete, FIN-Dekoder, Fehlercodes, Funktionskatalog
+- `src/data/catalog/` – offene Fahrzeugdatenbank (alle Marken und Modelle, Wikidata CC0 + NHTSA vPIC gemeinfrei), erzeugt von `tools/vehicle-db/build.mjs`, Quellen in `tools/vehicle-db/SOURCES.md`
+- `src/ai/` – `rules.ts` (lokal, steuergeräteübergreifend), `claude.ts` (Claude Opus 5.5 über API)
+- `src/safety/guard.ts` – Freigabeprüfung, Rollen, ProcedureRunner (Spannung, Sicherung, Verifikation, Wiederherstellung)
+- `src/store/` – Repository (lokal; später Cloud)
+- `src/ui/` – Controller + Views, Design in `styles.css`
+
+## Bauen
+```
+npm install
+npm run build     # erzeugt dist/index.html (eine Datei)
+npm run dev       # Entwicklungsserver
+```
+
+## Im Auto testen
+ELM327 mit **Bluetooth LE** (z. B. Vgate iCar Pro BLE, OBDLink CX) oder USB.
+`dist/index.html` in Chrome/Edge öffnen (Android, Windows) bzw. über HTTPS hosten (z. B. GitHub Pages).
+Klassische Bluetooth-Adapter (SPP) gehen im Browser nicht.
