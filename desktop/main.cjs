@@ -33,12 +33,31 @@ async function plateSession() {
   return ortSession;
 }
 ipcMain.handle("plates:detect", async (_e, buf) => {
-  const { ort, s } = await plateSession();
+  const { ort, s } = await plateSession().catch(e => { mainLog("FEHLER", "Kennzeichen-Modell nicht ladbar: " + e.message); throw e; });
   const input = new ort.Tensor("float32", new Float32Array(buf), [1, 3, 640, 640]);
   const out = await s.run({ pixel_values: input });
   return { logits: Float32Array.from(out.logits.data), boxes: Float32Array.from(out.pred_boxes.data) };
 });
 ipcMain.handle("app:version", () => app.getVersion());
+
+// ---------- Protokolldatei (Tagesdatei unter %APPDATA%\Veyra AI\logs) ----------
+const fs = require("node:fs");
+const LOG_DIR = path.join(app.getPath("userData"), "logs");
+function logFile() {
+  const d = new Date();
+  return path.join(LOG_DIR, `veyra-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.log`);
+}
+function writeLog(line) {
+  try { fs.mkdirSync(LOG_DIR, { recursive: true }); fs.appendFileSync(logFile(), line + "\r\n"); } catch { /* Datenträger voll o. Ä. */ }
+}
+const mainLog = (lvl, msg) => writeLog(`${new Date().toTimeString().slice(0, 8)}  ${lvl.padEnd(9)}  [Hauptprozess]  ${msg}`);
+ipcMain.on("log:write", (_e, line) => writeLog(String(line).slice(0, 8000)));
+ipcMain.handle("log:folder", () => { fs.mkdirSync(LOG_DIR, { recursive: true }); return shell.openPath(LOG_DIR); });
+process.on("uncaughtException", e => mainLog("FEHLER", e.stack || String(e)));
+process.on("unhandledRejection", e => mainLog("FEHLER", (e && e.stack) || String(e)));
+app.on("render-process-gone", (_e, _wc, d) => mainLog("FEHLER", `Fenster abgestürzt: ${d.reason} (${d.exitCode})`));
+app.on("child-process-gone", (_e, d) => mainLog("WARNUNG", `Prozess beendet: ${d.type} ${d.reason}`));
+mainLog("INFO", `Start Veyra AI ${app.getVersion()} · Windows ${process.getSystemVersion()} · Electron ${process.versions.electron}`);
 
 // ---------- Geräteauswahl (Adapter) ----------
 async function choose(title, items, detail) {

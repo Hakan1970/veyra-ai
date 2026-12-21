@@ -1,3 +1,4 @@
+import { log } from "../ui/log";
 /**
  * Treiber für ELM327-kompatible Adapter (auch STN11xx / OBDLink).
  * Liefert echte OBD-II-Daten. UDS nur eingeschränkt (Single-Frame-Anfragen auf CAN),
@@ -30,6 +31,7 @@ export class Elm327Adapter implements DiagnosticAdapter {
       const out = this.buffer.slice(0, i);
       this.buffer = this.buffer.slice(i + 1);
       clearTimeout(this.pending.timer);
+      log("rx", "ELM327", out.replace(/\r+/g, " ⏎ ").trim() || "(leer)");
       this.pending.resolve(out);
       this.pending = undefined;
     }
@@ -40,8 +42,10 @@ export class Elm327Adapter implements DiagnosticAdapter {
     const run = () =>
       new Promise<string>((resolve, reject) => {
         this.buffer = "";
+        log("tx", "ELM327", cmd);
         const timer = window.setTimeout(() => {
           this.pending = undefined;
+          log("error", "Adapter", `Zeitüberschreitung bei "${cmd}" nach ${timeout} ms`, this.buffer ? `(empfangen: ${JSON.stringify(this.buffer.slice(0, 120))})` : "(keine Antwort)");
           reject(new Error(`Zeitüberschreitung bei "${cmd}"`));
         }, timeout);
         this.pending = { resolve, reject, timer };

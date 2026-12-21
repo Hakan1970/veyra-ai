@@ -1,3 +1,4 @@
+import { logWarn } from "./log";
 /**
  * Kennzeichen unkenntlich machen, bevor ein Fahrzeugfoto angezeigt wird.
  * Erkennung: RT-DETRv2-R18, feinjustiert auf Kennzeichen (Apache-2.0,
@@ -114,7 +115,7 @@ async function anonymize(src: string): Promise<string | null> {
     }
     const blob: Blob = await new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error("blob"))), "image/jpeg", 0.88));
     return URL.createObjectURL(blob);
-  } catch { return null; }
+  } catch (e) { logWarn("Fotos", "Kennzeichen-Prüfung nicht möglich, Foto bleibt unscharf:", src.split("/").pop(), e); return null; }
 }
 
 async function pump() {

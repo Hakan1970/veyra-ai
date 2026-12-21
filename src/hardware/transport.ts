@@ -1,3 +1,4 @@
+import { log } from "../ui/log";
 /**
  * Byte-Transporte für serielle Diagnoseadapter.
  * Web Bluetooth (BLE) läuft in Chrome/Edge auf Android, Windows, macOS, ChromeOS.
@@ -51,6 +52,7 @@ export class BleTransport implements ByteTransport {
   async open() {
     const bt = (navigator as any).bluetooth;
     const device: BleDevice = await bt.requestDevice({ acceptAllDevices: true, optionalServices: BLE_SERVICES });
+    log("info", "Adapter", `Bluetooth-Gerät gewählt: ${device.name ?? "ohne Namen"}`);
     this.label = device.name ?? "Bluetooth LE";
     this.server = await device.gatt!.connect();
     const services = await this.server.getPrimaryServices();
@@ -115,6 +117,7 @@ export class SerialTransport implements ByteTransport {
   }
 
   private async start(baudRate: number) {
+    log("info", "Adapter", `COM-Port öffnen mit ${baudRate} Baud`);
     this.label = `USB/COM · ${baudRate} Baud`;
     await this.port!.open({ baudRate });
     this.reader = this.port!.readable!.getReader();

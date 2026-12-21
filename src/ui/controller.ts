@@ -4,6 +4,7 @@
  */
 import type { AiProvider, ChatMessage, DiagnosisReport, DiagnosticAdapter, EcuNode, FunctionDef, Lang, Vehicle } from "../core/types";
 import { clearDtcs, readLive, readVin, scan, supportedPids } from "../core/diagnostics";
+import { logError, logInfo, logWarn } from "./log";
 import { BleTransport, SerialTransport, bleSupported, serialSupported } from "../hardware/transport";
 import { Elm327Adapter } from "../hardware/elm327";
 import { SIM_VIN, SimulatorAdapter } from "../hardware/simulator";
@@ -82,7 +83,7 @@ export class Controller {
 
   save() { this.repo.save(this.db); }
   set<K extends keyof this>(k: K, v: this[K], scope: "all" | "modal" = "all") { this[k] = v; this.onChange(scope); }
-  notify(msg: string) { this.toast = msg; this.onChange(); setTimeout(() => { if (this.toast === msg) { this.toast = ""; this.onChange(); } }, 3500); }
+  notify(msg: string) { logInfo("Meldung", msg); this.toast = msg; this.onChange(); setTimeout(() => { if (this.toast === msg) { this.toast = ""; this.onChange(); } }, 3500); }
 
   // ---------- Fahrzeugfotos (Wikimedia Commons) ----------
 
@@ -112,11 +113,13 @@ export class Controller {
       this.adapter = a;
       this.adapterState = "connected";
       this.modal = undefined;
-      this.supported = await supportedPids(a).catch(() => undefined);
+      logInfo("Adapter", `Verbunden: ${a.info.name}`, a.info.firmware ?? "", a.info.protocol ?? "");
+      this.supported = await supportedPids(a).catch(e => { logWarn("Adapter", "Unterstützte PIDs nicht lesbar:", e); return undefined; });
       this.startVoltage();
       if (kind === "demo") this.ensureDemoVehicle();
       else await this.autoIdentify();
     } catch (e) {
+      logError("Adapter", "Verbindung fehlgeschlagen:", e);
       this.adapterState = "error";
       this.adapterError = (e as Error).message;
     }
@@ -137,7 +140,7 @@ export class Controller {
   private startVoltage() {
     const tick = async () => {
       if (!this.adapter?.readVoltage || this.liveOn) return;
-      try { this.voltage = await this.adapter.readVoltage(); this.onChange("volt"); } catch { /* ignorieren */ }
+      try { this.voltage = await this.adapter.readVoltage(); this.onChange("volt"); } catch (e) { logWarn("Adapter", "Spannung nicht lesbar:", e); }
     };
     tick();
     this.timers.push(window.setInterval(tick, 2500));
@@ -163,8 +166,9 @@ export class Controller {
 
   private async autoIdentify() {
     if (!this.adapter) return;
-    const vin = await readVin(this.adapter).catch(() => undefined);
+    const vin = await readVin(this.adapter).catch(e => { logWarn("Adapter", "FIN nicht lesbar:", e); return undefined; });
     if (!vin) { this.route = "vehicle"; return; }
+    logInfo("Fahrzeug", `FIN ${vin}`, JSON.stringify(decodeVin(vin)));
     const existing = this.db.vehicles.find(v => v.vin === vin);
     if (existing) { this.selectVehicle(existing.id); return; }
     const info = decodeVin(vin);
@@ -245,6 +249,7 @@ export class Controller {
       this.db.sessions.unshift(session);
       this.save();
     } catch (e) {
+      logError("Diagnose", e);
       this.notify((e as Error).message);
     }
     this.scanProgress = undefined;
@@ -313,7 +318,8 @@ export class Controller {
     const c = this.caseNow();
     try {
       this.report = await this.provider().analyze(c, this.lang);
-    } catch {
+    } catch (e) {
+      logError("KI", "Analyse fehlgeschlagen, nutze Regelwerk:", e);
       this.aiNote = this.t("aiFailed");
       this.report = await new RuleEngine().analyze(c, this.lang);
     }
@@ -331,7 +337,8 @@ export class Controller {
     let answer: string;
     try {
       answer = p.chat ? await p.chat(this.chat, this.vehicle && this.ecus.length ? this.caseNow() : null, this.lang) : this.localAnswer(text);
-    } catch {
+    } catch (e) {
+      logError("KI", "Chat fehlgeschlagen:", e);
       answer = this.t("aiFailed") + "\n\n" + this.localAnswer(text);
     }
     this.chat.push({ role: "assistant", text: answer });
@@ -430,6 +437,7 @@ export class Controller {
       const bytes = r.slice(2);
       this.coding = { ecuId, bytes: [...bytes], original: [...bytes], did: 0x0600 };
     } catch (err) {
+      logError("Codierung", err);
       this.notify((err as Error).message);
     }
     this.onChange();
@@ -464,6 +472,7 @@ export class Controller {
       c.original = [...c.bytes];
       this.notify(this.lang === "de" ? "Codierung geschrieben und geprüft" : "Coding written and verified");
     } catch (err) {
+      logError("Codierung", err);
       this.log(`coding ${e.name}`, (err as Error).message, hex(c.original), hex(c.bytes), "failed");
       this.notify((err as Error).message);
     }

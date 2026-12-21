@@ -2,6 +2,7 @@
 import { Controller, ROUTES, type Route } from "./controller";
 import { shell, voltReadout } from "./views/shell";
 import { apply as applyPlates } from "./plates";
+import { logWarn } from "./log";
 import { voltArc, voltState } from "./views/home";
 import { home } from "./views/home";
 import { vehicleView } from "./views/vehicle";
@@ -137,7 +138,7 @@ export function mount(root: HTMLElement) {
   };
 
   // Foto nicht ladbar (offline, Vorschau): Skizze statt kaputtem Bild.
-  root.addEventListener("error", e => { const t = e.target as HTMLElement; if (t.tagName === "IMG") t.closest(".mimg")?.classList.add("failed"); }, true);
+  root.addEventListener("error", e => { const t = e.target as HTMLElement; if (t.tagName === "IMG") { t.closest(".mimg")?.classList.add("failed"); logWarn("Fotos", "Foto nicht ladbar:", decodeURIComponent(((t as HTMLImageElement).dataset.anon ?? (t as HTMLImageElement).src).split("/").pop() ?? "")); } }, true);
 
   let lastTarget: EventTarget | null = null;
   root.addEventListener("click", e => {
