@@ -1,3 +1,4 @@
+import { md5 } from "./md5";
 /**
  * Fahrzeugfotos: Zuordnung Modell (Wikidata-QID) → Hauptbild (P18) und Commons-Kategorie (P373).
  * Erzeugt von tools/vehicle-db/media.mjs. Die Fotos selbst liegen auf Wikimedia Commons und werden
@@ -30,8 +31,20 @@ export function mediaFor(qid?: string): ModelMedia | undefined {
 }
 
 /** Vorschaubild über Commons (leitet auf den passenden Thumbnail-Server um). */
-export const commonsThumb = (file: string, width = 480) =>
-  `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${width}`;
+/**
+ * Direkter Vorschaubild-Link auf upload.wikimedia.org. Nicht über Special:FilePath, weil dessen Weiterleitung
+ * keinen CORS-Header hat (dann scheitert die Kennzeichen-Prüfung). Wikimedia liefert nur Standardbreiten
+ * aus (u. a. 120, 250, 330, 500, 960); andere Breiten antworten mit 400.
+ */
+const WIDTHS = [120, 250, 330, 500, 960, 1280];
+export function commonsThumb(file: string, width = 330) {
+  const name = file.replace(/ /g, "_");
+  const w = WIDTHS.find(x => x >= width) ?? 1280;
+  const h = md5(name);
+  const enc = encodeURIComponent(name).replace(/%2C/g, ",").replace(/%28/g, "(").replace(/%29/g, ")");
+  const ext = /\.svg$/i.test(name) ? ".png" : "";
+  return `https://upload.wikimedia.org/wikipedia/commons/thumb/${h[0]}/${h.slice(0, 2)}/${enc}/${w}px-${enc}${ext}`;
+}
 
 const key = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 

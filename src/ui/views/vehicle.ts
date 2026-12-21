@@ -52,13 +52,13 @@ export function vehicleView(c: Controller) {
       <div class="card-h"><h2>${c.lang === "de" ? `Modelle von ${make.name}` : `${make.name} models`}<span class="muted small"> · ${models.length}</span></h2>
         <label class="search sm">${icon("search")}<input id="modelq" value="${c.modelQuery}" data-input="modelq" placeholder="${c.lang === "de" ? "Modell suchen" : "Search model"}"></label></div>
       <div class="strip" role="list">${strip.length ? strip.map((m, i) => html`<button type="button" role="listitem" class="mcard ${d.model === m.name ? "on" : ""}" data-act="pickModel:${i}">
-        <span class="mimg">${m.file ? html`<img class="mthumb anon-wait" src="${commonsThumb(m.file, 400)}" data-anon="${commonsThumb(m.file, 400)}" crossorigin="anonymous" alt="" loading="lazy" draggable="false">` : raw(carSvg)}</span>
+        <span class="mimg">${m.file ? html`<img class="mthumb anon-wait" src="${BLANK}" data-anon="${commonsThumb(m.file, 330)}" alt="" loading="lazy" draggable="false">` : raw(carSvg)}</span>
         <b>${m.name}</b><small>${m.years || (c.lang === "de" ? "Bauzeit unbekannt" : "Years unknown")}</small></button>`) : html`<p class="empty">${c.lang === "de" ? "Kein Modell gefunden. Unten frei eingeben." : "No model found. Enter it below."}</p>`}</div>
       <p class="legend">${c.lang === "de" ? "Antippen wählt das Modell. Fotos: Wikimedia Commons, Kennzeichen werden unkenntlich gemacht." : "Tap to select. Photos: Wikimedia Commons, number plates are blurred."}</p>
     </section>` : ""}
 
     ${sel ? html`<section class="card sel">
-      <span class="mimg sel-photo">${sel.file ? html`<img class="mthumb anon-wait" src="${commonsThumb(sel.file, 400)}" data-anon="${commonsThumb(sel.file, 400)}" crossorigin="anonymous" alt="" draggable="false">` : raw(carSvg)}</span>
+      <span class="mimg sel-photo">${sel.file ? html`<img class="mthumb anon-wait" src="${BLANK}" data-anon="${commonsThumb(sel.file, 330)}" alt="" draggable="false">` : raw(carSvg)}</span>
       <div><p class="label">${c.lang === "de" ? "Ausgewähltes Modell" : "Selected model"}</p><h2>${make?.name} ${sel.name}</h2><p class="muted small">${sel.years}</p></div>
     </section>` : ""}
 
@@ -89,6 +89,9 @@ export function vehicleView(c: Controller) {
     <ul class="list">${c.db.vehicles.map(v => html`<li><button class="row ${v.id === c.vehicleId ? "sel" : ""}" data-act="selectVehicle:${v.id}">
       <span><b>${MAKES.find(m => m.id === v.make)?.name} ${v.model}</b><small>${[v.plate, v.vin, v.mileageKm ? fmt(v.mileageKm, 0) + " km" : ""].filter(Boolean).join(" · ")}</small></span>${icon("arrow")}</button></li>`)}</ul></section>` : ""}`;
 }
+
+/** Platzhalter: Das echte Foto erscheint erst, wenn die Kennzeichen geprüft sind. */
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 const FUEL = { de: { petrol: "Benzin", diesel: "Diesel", hybrid: "Hybrid", ev: "Elektro" }, en: { petrol: "Petrol", diesel: "Diesel", hybrid: "Hybrid", ev: "Electric" } };
 

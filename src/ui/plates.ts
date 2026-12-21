@@ -46,18 +46,33 @@ function getSession() {
   })().catch(e => { session = undefined; throw e; }));
 }
 
-function loadImage(src: string) {
-  return new Promise<HTMLImageElement>((res, rej) => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.decoding = "async";
-    img.onload = () => res(img);
-    img.onerror = () => rej(new Error("img"));
-    img.src = src;
-  });
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+
+/** Foto per fetch laden (CORS), bei 429/5xx mit Pause erneut versuchen. */
+async function loadImage(src: string): Promise<HTMLImageElement> {
+  let last = "";
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt) await sleep(1500 * 2 ** attempt);
+    let r: Response;
+    try { r = await fetch(src, { mode: "cors", credentials: "omit" }); }
+    catch (e) { last = (e as Error).message; continue; }
+    if (r.ok) {
+      const url = URL.createObjectURL(await r.blob());
+      try {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = url;
+        await img.decode();
+        return img;
+      } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    }
+    last = `HTTP ${r.status}`;
+    if (r.status !== 429 && r.status < 500) break;
+  }
+  throw new Error(`Foto nicht ladbar (${last})`);
 }
 
-/** Windows-App: Inferenz im Hauptprozess mit ONNX Runtime (nativ, CPU), ~0,2 s statt mehrerer Sekunden. */
+/** Windows-App: Inferenz im Hauptprozess mit ONNX Runtime (nativ, CPU), ~0,3 s statt mehrerer Sekunden. */
 async function runDesktop(f: Float32Array): Promise<{ logits: Float32Array; boxes: Float32Array }> {
   const r = await (window as any).veyraDesktop.detectPlates(f.buffer);
   return { logits: new Float32Array(r.logits), boxes: new Float32Array(r.boxes) };
@@ -137,7 +152,7 @@ export function apply(root: ParentNode) {
     const src = img.dataset.anon!;
     const r = done.get(src);
     if (r) { if (img.src !== r) img.src = r; img.classList.remove("anon-wait"); img.classList.add("anon-ok"); }
-    else if (r === null) img.classList.add("anon-fail");
+    else if (r === null) { img.classList.add("anon-fail"); img.closest(".mimg")?.classList.add("failed"); }
     else if (!queue.includes(src)) { queue.push(src); }
   });
   pump();
