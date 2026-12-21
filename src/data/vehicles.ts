@@ -21,7 +21,7 @@ export interface Make {
   country?: string;
 }
 
-// Nur EU- und Asien-Marken (Hakan, 21.12.2026). US-Marken sind entfernt.
+// Nur EU- und Asien-Marken (Hakan, 21.12.2026). US-Marken sind entfernt, Ford Europa bleibt (Hakan, 21.12.2026).
 const FEATURED: Make[] = [
   ["audi", "Audi", "eu", "VAG", true], ["vw", "Volkswagen", "eu", "VAG", true], ["seat", "Seat", "eu", "VAG", true],
   ["cupra", "Cupra", "eu", "VAG", true], ["skoda", "Škoda", "eu", "VAG", true], ["porsche", "Porsche", "eu", "VAG", false],
@@ -30,7 +30,7 @@ const FEATURED: Make[] = [
   ["citroen", "Citroën", "eu", "Stellantis", false], ["ds", "DS", "eu", "Stellantis", false], ["fiat", "Fiat", "eu", "Stellantis", false],
   ["alfa", "Alfa Romeo", "eu", "Stellantis", false], ["abarth", "Abarth", "eu", "Stellantis", false], ["renault", "Renault", "eu", "Renault", false],
   ["dacia", "Dacia", "eu", "Renault", false], ["volvo", "Volvo", "eu", undefined, false], ["jaguar", "Jaguar", "eu", "JLR", false],
-  ["landrover", "Land Rover", "eu", "JLR", false], ["toyota", "Toyota", "asia", "Toyota", false], ["lexus", "Lexus", "asia", "Toyota", false],
+  ["landrover", "Land Rover", "eu", "JLR", false], ["ford", "Ford", "eu", "Ford Europa", false], ["toyota", "Toyota", "asia", "Toyota", false], ["lexus", "Lexus", "asia", "Toyota", false],
   ["honda", "Honda", "asia", undefined, false], ["nissan", "Nissan", "asia", undefined, false], ["mazda", "Mazda", "asia", undefined, false],
   ["mitsubishi", "Mitsubishi", "asia", undefined, false], ["subaru", "Subaru", "asia", undefined, false], ["suzuki", "Suzuki", "asia", undefined, false],
   ["hyundai", "Hyundai", "asia", "Hyundai", false], ["kia", "Kia", "asia", "Hyundai", false], ["genesis", "Genesis", "asia", "Hyundai", false],
@@ -72,6 +72,8 @@ export const MODELS: ModelDef[] = [
     { label: "320d 140 kW", code: "B47D20", fuel: "diesel", gearbox: "ZF 8HP" } ] },
   { make: "mercedes", name: "C-Klasse W206", years: [2021, 2026], engines: [
     { label: "C 220 d 147 kW", code: "OM654M", fuel: "diesel", gearbox: "9G-Tronic" } ] },
+  { make: "ford", name: "Focus IV", years: [2018, 2025], engines: [
+    { label: "1.0 EcoBoost 92 kW", code: "M1DA", fuel: "petrol" } ] },
   { make: "toyota", name: "Corolla E21", years: [2019, 2026], engines: [
     { label: "1.8 Hybrid 103 kW", code: "2ZR-FXE", fuel: "hybrid", gearbox: "e-CVT" } ] },
   { make: "hyundai", name: "Tucson NX4", years: [2020, 2026], engines: [

@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { MODELS_QUERY, brandsQuery, countryQuery, COUNTRY_PATHS } from "./queries.mjs";
-import { CURATED, EU_COUNTRIES, ASIA_COUNTRIES, NAME_FIX, BRAND_BLOCKLIST, COUNTRY_FIX, CURATED_WMI } from "./mapping.mjs";
+import { CURATED, EU_COUNTRIES, ASIA_COUNTRIES, NAME_FIX, BRAND_BLOCKLIST, COUNTRY_FIX, CURATED_WMI, FORD_EU, FORD_NOT_EU } from "./mapping.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const cache = join(here, "cache");
@@ -183,6 +183,20 @@ console.log(`  ${brands.size} Marken, ${nModels} Modelle aus Wikidata`);
 // US-Fahrzeuge (NHTSA-Modelllisten, EPA) werden bewusst nicht übernommen: Hakan, 21.12.2026, nur EU und Asien.
 
 // ---------- Ausgabe ----------
+// Ford Europa (Hakan, 21.12.2026): Ford bleibt als europäische Marke, aber nur mit Modellen für den
+// europäischen Markt. Europäische Ford-Gesellschaften bringen alle ihre Modelle mit, die Mutter nur FORD_EU.
+{
+  const fordRe = /^ford\b/i, euPrefix = new RegExp(`^(${FORD_EU.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(\\b|$)`, "i");
+  const parts = [...brands.values()].filter(b => fordRe.test(b.name) && !/lio ho|vietnam|argentina|brasil|south africa|canada|australia|performance/i.test(b.name));
+  const ford = { key: "ford", id: "ford", name: "Ford", cc: "DE", group: "Ford Europa", src: "wd", ref: "Q44294", aliases: new Set(["Ford"]), models: new Map() };
+  for (const b of parts) {
+    const eu = /germany|of europe|of britain|otosan|romania|france|trucks|vairogs/i.test(b.name);
+    for (const [k, m] of b.models) if ((eu || euPrefix.test(m.name)) && !FORD_NOT_EU.test(m.name) && !ford.models.has(k)) ford.models.set(k, m);
+    brands.delete(b.key);
+  }
+  brands.set("ford", ford);
+  console.log(`  Ford Europa: ${ford.models.size} Modelle aus ${parts.map(p => p.name).join(", ")}`);
+}
 for (const b of brands.values()) if (b.id && COUNTRY_FIX[b.id]) b.cc = COUNTRY_FIX[b.id];
 const curatedIds = new Set(CURATED.map(c => c.id));
 const list = [...brands.values()].filter(b => (b.models.size || b.id) && ["eu", "asia"].includes(regionOf(COUNTRY_FIX[b.id ?? ""] ?? b.cc)));
@@ -195,7 +209,7 @@ for (const b of list) {
 }
 for (const b of list) if (COUNTRY_FIX[b.id]) b.cc = COUNTRY_FIX[b.id];
 // Landesgesellschaften und Joint Ventures von US-Marken (Ford Germany, Changan Ford …) ebenfalls raus.
-const US_BRAND = /^(ford|chevrolet|chrysler|jeep|dodge|tesla|general motors|gm|cadillac|buick|lincoln)\b|\bford$/i;
+const US_BRAND = /^ford\s|^(chevrolet|chrysler|jeep|dodge|tesla|general motors|gm|cadillac|buick|lincoln)\b|(?<!^)\bford$/i;
 for (let i = list.length - 1; i >= 0; i--) if (US_BRAND.test(list[i].name)) list.splice(i, 1);
 const before = list.length;
 for (let i = list.length - 1; i >= 0; i--) if (!["eu", "asia"].includes(regionOf(list[i].cc))) list.splice(i, 1);
@@ -229,7 +243,7 @@ const byId = new Map(list.map((b, i) => [b.id, i]));
 const wmiRows = new Map();
 for (const [wmi, id] of Object.entries(CURATED_WMI)) if (byId.has(id)) wmiRows.set(wmi, [wmi, byId.get(id), 2]);
 for (const w of ext("wmi/wmi.json") ?? []) {
-  if (wmiRows.has(w.wmi)) continue;
+  if (wmiRows.has(w.wmi) || /^ford/i.test(w.make)) continue; // Ford: nur die europäischen Werke (CURATED_WMI)
   const pretty = w.make.length <= 4 ? w.make : w.make.toLowerCase().replace(/(^|[\s-])\p{L}/gu, s => s.toUpperCase());
   const bi = brandIdx.get(brandKey(NAME_FIX[pretty] ?? pretty));
   if (bi !== undefined) wmiRows.set(w.wmi, [w.wmi, bi, 1]);

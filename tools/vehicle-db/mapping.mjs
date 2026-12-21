@@ -1,6 +1,6 @@
 // Handgepflegte Zuordnungen. Die IDs der kuratierten Marken bleiben stabil, weil Datenpakete,
 // FIN-Dekoder und gespeicherte Fahrzeuge darauf verweisen.
-// US-Marken sind auf Hakans Wunsch (21.12.2026) nicht enthalten: nur EU und Asien.
+// US-Marken sind auf Hakans Wunsch (21.12.2026) nicht enthalten: nur EU und Asien. Ausnahme: Ford Europa (Hakan, 21.12.2026).
 export const CURATED = [
   { id: "audi", name: "Audi", cc: "DE", group: "VAG" }, { id: "vw", name: "Volkswagen", cc: "DE", group: "VAG" },
   { id: "seat", name: "SEAT", cc: "ES", group: "VAG" }, { id: "cupra", name: "Cupra", cc: "ES", group: "VAG" },
@@ -12,7 +12,7 @@ export const CURATED = [
   { id: "fiat", name: "Fiat", cc: "IT", group: "Stellantis" }, { id: "alfa", name: "Alfa Romeo", cc: "IT", group: "Stellantis" },
   { id: "abarth", name: "Abarth", cc: "IT", group: "Stellantis" }, { id: "renault", name: "Renault", cc: "FR", group: "Renault" },
   { id: "dacia", name: "Dacia", cc: "RO", group: "Renault" }, { id: "volvo", name: "Volvo", cc: "SE" },
-  { id: "jaguar", name: "Jaguar", cc: "GB", group: "JLR" }, { id: "landrover", name: "Land Rover", cc: "GB", group: "JLR" },
+  { id: "ford", name: "Ford", cc: "DE", group: "Ford Europa" }, { id: "jaguar", name: "Jaguar", cc: "GB", group: "JLR" }, { id: "landrover", name: "Land Rover", cc: "GB", group: "JLR" },
   { id: "toyota", name: "Toyota", cc: "JP", group: "Toyota" }, { id: "lexus", name: "Lexus", cc: "JP", group: "Toyota" },
   { id: "honda", name: "Honda", cc: "JP" }, { id: "nissan", name: "Nissan", cc: "JP" }, { id: "mazda", name: "Mazda", cc: "JP" },
   { id: "mitsubishi", name: "Mitsubishi", cc: "JP" }, { id: "subaru", name: "Subaru", cc: "JP" }, { id: "suzuki", name: "Suzuki", cc: "JP" },
@@ -66,3 +66,15 @@ export const CURATED_WMI = {
   KMH: "hyundai", TMA: "hyundai", MAL: "hyundai", NLH: "hyundai", KNA: "kia", KNE: "kia", KND: "kia", U5Y: "kia", U6Y: "kia", KMU: "genesis",
   LGX: "byd", LC0: "byd", SDP: "mg", LSJ: "mg", L6T: "geely", LB3: "geely", LVV: "chery", MA1: "mahindra", MAT: "tata", JAL: "isuzu", JDA: "daihatsu",
 };
+
+// Ford-Modelle des europäischen Markts (Namensanfang). Generationen ("Focus IV") werden mit erfasst.
+export const FORD_EU = [
+  "Fiesta", "Focus", "Kuga", "Mondeo", "C-Max", "Grand C-Max", "S-Max", "Galaxy", "Puma", "Ka", "Ka+", "Street Ka", "SportKa", "B-Max",
+  "EcoSport", "Fusion", "Escort", "Orion", "Sierra", "Scorpio", "Granada", "Taunus", "Cortina", "Capri", "Consul", "Anglia", "Zephyr",
+  "Zodiac", "Corsair", "Prefect", "Popular", "Pilot", "Eifel", "Köln", "Rheinland", "Cougar", "Probe", "Maverick", "Edge", "Explorer",
+  "Mustang Mach-E", "Mustang", "Ranger", "Transit", "Tourneo", "E-Transit", "Courier", "P100", "Streetka", "Puma Gen-E", "Bronco",
+];
+// Ausnahmen innerhalb der Namensliste: Ableger anderer Märkte.
+export const FORD_NOT_EU = /north american|vereinigte staaten|amerika|australi|argentin|brasil|china|lightning|sport trac|bronco (ii|sport)|mustang (i|ii|iv|svo|svt|mach 1|rtr|ssp)\b|shelby|focus electric|fcv|energi|fusion hybrid|escape/i;
+// FIN-Codes der europäischen Ford-Werke.
+Object.assign(CURATED_WMI, { WF0: "ford", NM0: "ford", VS6: "ford", SFA: "ford" });

@@ -4,7 +4,8 @@ Ergebnis: `src/data/catalog/catalog.json` mit Marken, Modellen/Generationen, Bau
 Zusatznamen, Motorfamilien und FIN-Herstellercodes (WMI). Jeder Datensatz trägt Quelle und Quell-ID.
 
 **Umfang: nur Marken aus Europa und Asien** (Hakan, 21.12.2026). US-Marken, ihre Landesgesellschaften
-(z. B. Ford Germany) und reine US-Marktmodelle sind ausgeschlossen.
+und reine US-Marktmodelle sind ausgeschlossen. Ausnahme **Ford Europa** (Hakan, 21.12.2026): nur Modelle des
+europäischen Markts (Liste FORD_EU in `mapping.mjs`) und FIN-Codes der europäischen Werke (WF0, VS6, SFA, NM0).
 
 | Quelle | Inhalt | Lizenz | Skript |
 |---|---|---|---|

@@ -8,7 +8,7 @@ const WMI: Record<string, string> = {
   WVW: "vw", WVG: "vw", WV1: "vw", WV2: "vw", WAU: "audi", WUA: "audi", TRU: "audi", VSS: "seat", TMB: "skoda",
   WP0: "porsche", WP1: "porsche", WBA: "bmw", WBS: "bmw", WBY: "bmw", WMW: "mini", WDD: "mercedes", WDB: "mercedes",
   W1K: "mercedes", W1N: "mercedes", WME: "smart", W0L: "opel", W0V: "opel", VF3: "peugeot", VF7: "citroen", VR1: "ds",
-  VF1: "renault", UU1: "dacia", ZFA: "fiat", ZAR: "alfa", YV1: "volvo", SAJ: "jaguar", SAL: "landrover",
+  VF1: "renault", UU1: "dacia", ZFA: "fiat", ZAR: "alfa", YV1: "volvo", SAJ: "jaguar", SAL: "landrover", WF0: "ford",
   JTD: "toyota", JTN: "toyota", SB1: "toyota", JTH: "lexus", SHH: "honda", JHM: "honda", SJN: "nissan", JN1: "nissan",
   JMZ: "mazda", KMH: "hyundai", TMA: "hyundai", KNA: "kia", KNE: "kia", U5Y: "kia", KMU: "genesis", LGX: "byd",
   SDP: "mg", YSM: "polestar", LPS: "polestar",
