@@ -3,6 +3,7 @@ name: Windows-App bauen
 on:
   push:
     branches: [main]
+    paths: ["src/**", "desktop/**", "dev.html", "package.json", "package-lock.json", "vite.config.ts", "scripts-fix.mjs"]
   workflow_dispatch:
 
 permissions:

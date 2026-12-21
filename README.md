@@ -29,3 +29,11 @@ Klassische Bluetooth-Adapter (SPP) gehen im Browser nicht.
 ## Testseite
 https://hakan1970.github.io/veyra-ai/ – `index.html` im Hauptverzeichnis ist die fertig gebaute App (wird von `npm run build` erzeugt und mit eingecheckt), die Quelle ist `dev.html`.
 Fahrzeugfotos: Wikimedia Commons, Urheber und Lizenz werden bei jedem Foto angezeigt.
+
+## Windows-App
+
+`desktop/` enthält die Electron-Hülle. Bei jedem Push mit Codeänderung baut `.github/workflows/windows.yml`
+Setup- und portable `.exe` und legt ein GitHub-Release an. Lokal: `npm run build`, `dist/index.html` nach
+`desktop/app/` kopieren, Modell nach `desktop/models/plate_rtdetr.onnx`, dann `cd desktop && npm install && npm start`.
+Protokoll: Infoleiste unten rechts bzw. Strg+Umschalt+L; die Windows-App schreibt zusätzlich nach
+`%APPDATA%\Veyra AI\logs\`.
