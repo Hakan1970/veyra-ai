@@ -46,5 +46,5 @@ jobs:
           TAG="v${VER}"
           gh release create "$TAG" desktop/release/*.exe desktop/release/latest.yml desktop/release/*.blockmap \
             --title "Veyra AI ${VER}" \
-            --notes "Windows 10/11 x64. Setup = Installation mit Startmenü-Eintrag und automatischen Updates, portable = ohne Installation starten. Nicht signiert: bei SmartScreen „Weitere Informationen“ → „Trotzdem ausführen“." \
+            --notes "Windows 10/11 x64. Setup = Installation mit Startmenü-Eintrag und automatischen Updates, portable = ohne Installation starten. Nicht signiert: bei SmartScreen „Weitere Informationen“ → „Trotzdem ausführen“. Ist Windows Smart App Control an, blockiert es unsignierte Programme ohne Ausnahme. Dann Veyra in Edge über https://hakan1970.github.io/veyra-ai/ → „App installieren“ nutzen." \
             --latest
