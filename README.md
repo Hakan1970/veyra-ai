@@ -18,10 +18,14 @@ Modulare Web-App (PWA-fähig) für Werkstattdiagnose. Läuft auf Windows, Androi
 ```
 npm install
 npm run build     # erzeugt dist/index.html (eine Datei)
-npm run dev       # Entwicklungsserver
+npm run dev       # Entwicklungsserver, dann /dev.html öffnen
 ```
 
 ## Im Auto testen
 ELM327 mit **Bluetooth LE** (z. B. Vgate iCar Pro BLE, OBDLink CX) oder USB.
 `dist/index.html` in Chrome/Edge öffnen (Android, Windows) bzw. über HTTPS hosten (z. B. GitHub Pages).
 Klassische Bluetooth-Adapter (SPP) gehen im Browser nicht.
+
+## Testseite
+https://hakan1970.github.io/veyra-ai/ – `index.html` im Hauptverzeichnis ist die fertig gebaute App (wird von `npm run build` erzeugt und mit eingecheckt), die Quelle ist `dev.html`.
+Fahrzeugfotos: Wikimedia Commons, Urheber und Lizenz werden bei jedem Foto angezeigt.
