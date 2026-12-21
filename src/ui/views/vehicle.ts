@@ -70,11 +70,19 @@ export function vehicleView(c: Controller) {
                <label class="field"><span>${c.t("engineCode")}</span><input id="engineCode" name="engineCode" value="${d.engineCode ?? ""}"></label>
                <label class="field"><span>${c.lang === "de" ? "Kraftstoff" : "Fuel"}</span><select id="fuel" name="fuel">${(["petrol", "diesel", "hybrid", "ev"] as const).map(f => html`<option value="${f}" ${d.fuel === f ? "selected" : ""}>${FUEL[c.lang][f]}</option>`)}</select></label>`}
       <label class="field"><span>${c.t("year")}</span><input id="year" name="year" inputmode="numeric" value="${d.year ?? ""}"></label>
+    </section>
+    <details class="card more" ${d.mileageKm || d.plate || d.customerId ? "open" : ""}>
+      <summary><b>${c.lang === "de" ? "Weitere Angaben" : "More details"}</b><span class="muted small">${c.lang === "de" ? "Kilometerstand, Kennzeichen, Kunde – optional" : "Mileage, plate, customer – optional"}</span></summary>
+      <div class="fields">
       <label class="field"><span>${c.t("mileage")}</span><input id="mileage" name="mileage" inputmode="numeric" value="${d.mileageKm ?? ""}"></label>
       <label class="field"><span>${c.t("plate")}</span><input id="plate" name="plate" value="${d.plate ?? ""}"></label>
       <label class="field"><span>${c.t("customer")}</span><input id="customer" name="customer" list="customers" value="${customer?.name ?? ""}"><datalist id="customers">${c.db.customers.map(x => html`<option value="${x.name}">`)}</datalist></label>
-    </section>
-    <div class="actions"><button class="btn primary big" type="submit">${icon("check")}${c.t("save")}</button></div>
+      </div>
+    </details>
+    <div class="savebar">
+      <span class="savebar-t">${make ? html`<b>${make.name} ${d.model ?? ""}</b><small>${[d.year, d.vin].filter(Boolean).join(" · ") || (c.lang === "de" ? "Modell wählen" : "Choose a model")}</small>` : html`<small>${c.lang === "de" ? "FIN eingeben oder Marke wählen" : "Enter VIN or choose a make"}</small>`}</span>
+      <button class="btn primary" type="submit" ${make ? "" : "disabled"}>${icon("check")}${c.t("save")}</button>
+    </div>
   </form>
 
   ${c.db.vehicles.length ? html`<section class="card"><div class="card-h"><h2>${c.t("vehicles")}</h2></div>

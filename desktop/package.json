@@ -12,6 +12,7 @@
     "dist": "electron-builder --win --x64 --publish never"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "onnxruntime-node": "1.31.1"
   },
   "devDependencies": {
@@ -21,20 +22,43 @@
   "build": {
     "appId": "ai.veyra.desktop",
     "productName": "Veyra AI",
-    "directories": { "output": "release" },
+    "directories": {
+      "output": "release"
+    },
     "files": [
       "main.cjs",
       "preload.cjs",
+      "updater.cjs",
       "app/**",
       "build/icon.png",
       "!node_modules/onnxruntime-node/bin/**/linux/**",
       "!node_modules/onnxruntime-node/bin/**/darwin/**",
       "!node_modules/onnxruntime-node/bin/**/win32/arm64/**"
     ],
-    "extraResources": [{ "from": "models", "to": "models" }],
-    "asarUnpack": ["node_modules/onnxruntime-node/**"],
+    "extraResources": [
+      {
+        "from": "models",
+        "to": "models"
+      }
+    ],
+    "asarUnpack": [
+      "node_modules/onnxruntime-node/**"
+    ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.png"
     },
     "nsis": {
@@ -44,6 +68,15 @@
       "shortcutName": "Veyra AI",
       "artifactName": "Veyra-AI-Setup-${version}.exe"
     },
-    "portable": { "artifactName": "Veyra-AI-portable-${version}.exe" }
+    "portable": {
+      "artifactName": "Veyra-AI-portable-${version}.exe"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Hakan1970",
+        "repo": "veyra-ai"
+      }
+    ]
   }
 }

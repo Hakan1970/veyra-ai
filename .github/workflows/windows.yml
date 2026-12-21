@@ -35,6 +35,7 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: |
           npm install --no-audit --no-fund
+          npm version "0.2.${{ github.run_number }}" --no-git-tag-version --allow-same-version
           npx electron-builder --win --x64 --publish never
       - name: Release veröffentlichen
         shell: bash
@@ -42,8 +43,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VER=$(node -p "require('./desktop/package.json').version")
-          TAG="v${VER}-build.${{ github.run_number }}"
-          gh release create "$TAG" desktop/release/*.exe \
-            --title "Veyra AI ${VER} (Build ${{ github.run_number }})" \
-            --notes "Windows 10/11 x64. Setup = Installation mit Startmenü-Eintrag, portable = ohne Installation starten. Nicht signiert: bei SmartScreen „Weitere Informationen“ → „Trotzdem ausführen“." \
+          TAG="v${VER}"
+          gh release create "$TAG" desktop/release/*.exe desktop/release/latest.yml desktop/release/*.blockmap \
+            --title "Veyra AI ${VER}" \
+            --notes "Windows 10/11 x64. Setup = Installation mit Startmenü-Eintrag und automatischen Updates, portable = ohne Installation starten. Nicht signiert: bei SmartScreen „Weitere Informationen“ → „Trotzdem ausführen“." \
             --latest

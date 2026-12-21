@@ -572,3 +572,45 @@ img.anon-ok { filter: none; transform: none; transition: filter .3s; }
   .lp-row span { grid-column: 2; }
 }
 @media print { .logbar, .logpanel { display: none !important; } }
+
+/* ---------- UX-Runde 2: Formular, Aktionen, Lesbarkeit ---------- */
+:root { --muted: light-dark(#555a62, #9a9ea7); }
+.legend, .mcard small, .credit, .sk figcaption, .fmap-l small, .ff dt, .badge { font-size: 13px; }
+.demo-bar .short { display: none; }
+@media (max-width: 600px) { .demo-bar .long { display: none; } .demo-bar .short { display: inline; } }
+
+.more { padding: 0; }
+.more > summary { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 18px 20px; cursor: pointer; list-style: none; }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::after { content: "+"; margin-left: auto; color: var(--muted); font-size: 20px; line-height: 1; }
+.more[open] > summary::after { content: "–"; }
+.more .fields { padding: 0 20px 20px; }
+
+.savebar { position: sticky; bottom: 60px; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 18px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface-2) 90%, transparent); backdrop-filter: blur(14px); box-shadow: var(--shadow); }
+.savebar-t { flex: 1; min-width: 0; display: grid; }
+.savebar-t b, .savebar-t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.savebar-t small { color: var(--muted); font-size: 13px; }
+.savebar .btn { flex: none; }
+
+.linkbtn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; padding: 8px 6px; cursor: pointer; border-radius: 8px; }
+.linkbtn .i { width: 16px; height: 16px; }
+.linkbtn.danger:hover, .linkbtn.danger:focus-visible { color: var(--bad); }
+
+.ecu-codes { font-family: var(--mono); color: var(--bad) !important; }
+.ecu-tech summary { cursor: pointer; color: var(--muted); font-size: 13px; width: max-content; }
+.ecu-tech small { display: block; margin-top: 2px; }
+.ecu.no-response { opacity: .72; }
+
+@media (max-width: 900px) {
+  .tabbar a { font-size: 12px; }
+  .tabbar .fab { position: relative; overflow: visible; }
+  .tabbar .fab .fab-l { position: absolute; top: calc(100% + 5px); left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 600; color: var(--muted); }
+  .tabbar .fab.on .fab-l { color: var(--accent); }
+  .savebar { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+  .logbar .lb-msg { display: none; }
+}
+@media (min-width: 901px) { .tabbar .fab-l { display: none; } }
+@media (max-width: 900px) {
+  .page-a { flex-direction: row-reverse; justify-content: flex-end; flex-wrap: wrap; }
+  .tabbar .fab .fab-l { top: calc(100% + 1px); }
+}

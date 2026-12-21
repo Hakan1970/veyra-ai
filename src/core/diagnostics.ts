@@ -1,3 +1,4 @@
+import { log } from "../ui/log";
 /**
  * Diagnose-Dienst: Steuergeräte-Scan, Fehlercodes, Freeze-Frame, Live-Daten, FIN.
  * Wählt automatisch den tiefsten Weg, den Adapter und Datenpaket erlauben:
@@ -44,16 +45,24 @@ export async function scan(a: DiagnosticAdapter, v: Vehicle, lang: Lang, progres
           node.dtcs.push({ code, ecuId: def.id, status, description: lookupDtc(code, "VAG")?.[lang] });
         }
         node.status = node.dtcs.length ? "fault" : "ok";
-      } catch {
+      } catch (e) {
         node.status = "no-response";
+        log("info", "Scan", `${def.name[lang]} (${def.addr.tx.toString(16).toUpperCase()}): ${(e as Error).message}`);
       }
       out.push(node);
     }
     progress(pkg.length, pkg.length, "");
+    // Antwortet das Motorsteuergerät nicht per UDS (z. B. Klon-Adapter), den gesetzlichen OBD-Fehlerspeicher dazunehmen.
+    if (!out.some(n => n.system === "engine" && n.status !== "no-response")) {
+      log("warn", "Scan", "Motorsteuergerät antwortet nicht per Herstellerdiagnose, lese OBD-II-Fehlerspeicher");
+      out.unshift(...await scanObd(a, v, lang, progress).catch(() => []));
+    }
     await enrichFreezeFrame(a, out);
     return out;
   }
-  return scanObd(a, v, lang, progress);
+  const out = await scanObd(a, v, lang, progress);
+  await enrichFreezeFrame(a, out);
+  return out;
 }
 
 /** Generischer OBD-II-Scan: Modus 03 (gespeichert), 07 (ausstehend), 0A (permanent). */
@@ -81,9 +90,7 @@ async function scanObd(a: DiagnosticAdapter, v: Vehicle, lang: Lang, progress: (
     }
   }
   progress(modes.length, modes.length, "");
-  const out = [...nodes.values()];
-  await enrichFreezeFrame(a, out);
-  return out;
+  return [...nodes.values()];
 }
 
 /** Freeze-Frame (Modus 02, Rahmen 0) dem auslösenden Fehlercode zuordnen. */

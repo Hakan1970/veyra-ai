@@ -18,10 +18,17 @@ export class Elm327Adapter implements DiagnosticAdapter {
   private queue: Promise<unknown> = Promise.resolve();
   private isCan = true;
   private currentHeader = "";
+  private resync = false;
+  /** AT-Befehle, die der Adapter mit „?“ ablehnt (typisch für günstige „v2.1“-Klone). */
+  readonly unsupported = new Set<string>();
+  private lostCb: ((r: string) => void)[] = [];
+  /** Verbindung abgerissen: Controller informieren. */
+  onLost(cb: (r: string) => void) { this.lostCb.push(cb); }
 
   constructor(private transport: ByteTransport, kind: "elm327-ble" | "elm327-serial") {
     this.info = { kind, name: "ELM327", isDemo: false };
     transport.onData(t => this.onData(t));
+    transport.onLost?.(r => { log("error", "Adapter", r); this.pending?.reject(new Error(r)); this.pending = undefined; this.lostCb.forEach(f => f(r)); });
   }
 
   private onData(text: string) {
@@ -39,19 +46,37 @@ export class Elm327Adapter implements DiagnosticAdapter {
 
   /** Ein Kommando senden und auf den Prompt ">" warten. Kommandos laufen strikt nacheinander. */
   send(cmd: string, timeout = TIMEOUT_MS): Promise<string> {
-    const run = () =>
-      new Promise<string>((resolve, reject) => {
+    const run = async () => {
+      // Nach einer Zeitüberschreitung kann noch eine alte Antwort unterwegs sein: abwarten und verwerfen.
+      if (this.resync) {
+        this.resync = false;
+        await this.transport.write("\r").catch(() => {});
+        await new Promise(r => setTimeout(r, 400));
+      }
+      return new Promise<string>((resolve, reject) => {
         this.buffer = "";
         log("tx", "ELM327", cmd);
         const timer = window.setTimeout(() => {
           this.pending = undefined;
+          this.resync = true;
           log("error", "Adapter", `Zeitüberschreitung bei "${cmd}" nach ${timeout} ms`, this.buffer ? `(empfangen: ${JSON.stringify(this.buffer.slice(0, 120))})` : "(keine Antwort)");
           reject(new Error(`Zeitüberschreitung bei "${cmd}"`));
         }, timeout);
         this.pending = { resolve, reject, timer };
         this.transport.write(cmd + "\r").catch(reject);
       });
-    const p = this.queue.then(run, run);
+    };
+    const runChecked = async () => {
+      // Günstige Klone verschlucken Befehle, die zu dicht aufeinander folgen.
+      await new Promise(r => setTimeout(r, 25));
+      const out = await run();
+      if (/^AT/i.test(cmd) && /^\s*\?\s*$/.test(out)) {
+        const key = cmd.replace(/^AT([A-Z]+).*/i, "AT$1").toUpperCase();
+        if (!this.unsupported.has(key)) { this.unsupported.add(key); log("warn", "Adapter", `Adapter kennt den Befehl ${key} nicht (häufig bei Klonen). Veyra arbeitet ohne ihn weiter.`); }
+      }
+      return out;
+    };
+    const p = this.queue.then(runChecked, runChecked);
     this.queue = p.catch(() => {});
     return p;
   }
@@ -67,9 +92,15 @@ export class Elm327Adapter implements DiagnosticAdapter {
     if (!/ELM|OBD|STN|v\d/i.test(id)) throw new Error("Adapter antwortet nicht wie ein ELM327. Ist es ein ELM327-, OBDLink- oder vLinker-Adapter?");
     this.info.name = this.transport.label;
     this.info.firmware = id.replace(/[\r\n]+/g, " ").trim();
+    const sti = await this.send("STI", 2000).catch(() => "");
+    if (/STN|OBDLink/i.test(sti)) this.info.firmware += ` · ${sti.trim()}`;
+    else if (/v2\.[1-9]/i.test(id)) log("info", "Adapter", "Adapter meldet „v2.1“: meist ein Klon mit eingeschränktem Befehlssatz. Veyra prüft jeden Befehl und weicht aus.");
     for (const c of ["ATE0", "ATL0", "ATS1", "ATH1", "ATAT1", "ATSP0"]) await this.send(c);
     // Erste Anfrage löst die automatische Protokollsuche aus.
-    await this.send("0100", 15000);
+    const first = await this.send("0100", 15000);
+    if (/UNABLE TO CONNECT|BUS INIT:?\s*\.*\s*ERROR|CAN ERROR|NO DATA/i.test(first)) {
+      throw new Error("Adapter verbunden, aber kein Fahrzeug erreicht. Zündung an? Stecker fest in der OBD-Buchse?");
+    }
     const dp = await this.send("ATDPN");
     const code = dp.trim().replace(/^A/, "");
     this.isCan = ["6", "7", "8", "9", "A", "B", "C"].includes(code);
@@ -90,6 +121,8 @@ export class Elm327Adapter implements DiagnosticAdapter {
   async obdRequest(payload: number[]): Promise<EcuResponse[]> {
     if (this.isCan && this.currentHeader !== "7DF") {
       await this.send("ATSH7DF");
+      await this.send("ATAR");      // Empfangsfilter zurück auf automatisch
+      await this.send("ATFCSM0");   // Standard-Flusskontrolle
       this.currentHeader = "7DF";
     }
     const raw = await this.send(bytesToHex(payload).replace(/ /g, ""));
@@ -98,15 +131,34 @@ export class Elm327Adapter implements DiagnosticAdapter {
 
   async udsRequest(ecu: EcuAddress, payload: number[]): Promise<number[]> {
     if (!this.isCan) throw new Error("UDS nur über CAN verfügbar");
-    const h = ecu.tx.toString(16).toUpperCase();
+    const h = ecu.tx.toString(16).toUpperCase().padStart(3, "0");
     if (this.currentHeader !== h) {
+      const rx = ecu.rx.toString(16).toUpperCase().padStart(3, "0");
       await this.send(`ATSH${h}`);
+      await this.send(`ATCRA${rx}`); // nur Antworten dieses Steuergeräts
+      // ELM schickt die Flusskontrolle sonst an (Antwort-ID − 8). Bei VAG-Adressen wie 710/77A wäre das falsch.
+      if (ecu.rx - ecu.tx !== 8) {
+        await this.send(`ATFCSH${h}`);
+        await this.send("ATFCSD300000");
+        await this.send("ATFCSM1");
+        if (this.unsupported.has("ATFCSH") && !this.unsupported.has("FC-WARN")) {
+          this.unsupported.add("FC-WARN");
+          log("warn", "Adapter", "Adapter kann die Flusskontrolle nicht umstellen. Bei Steuergeräten mit VAG-Adressen (z. B. 710/77A) können lange Antworten fehlen. Motor-Fehlerspeicher über OBD-II funktioniert trotzdem.");
+        }
+      } else await this.send("ATFCSM0");
       this.currentHeader = h;
     }
-    const raw = await this.send(bytesToHex(payload).replace(/ /g, ""));
-    const resp = this.parse(raw, -1).find(r => parseInt(r.header, 16) === ecu.rx);
-    if (!resp) throw new Error("Keine Antwort vom Steuergerät");
-    return resp.data;
+    const req = bytesToHex(payload).replace(/ /g, "");
+    // 7F xx 78 = „Antwort folgt“: Lesedienste dürfen wiederholt werden.
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const raw = await this.send(req, attempt ? 8000 : TIMEOUT_MS);
+      const all = this.parse(raw, -1).filter(r => parseInt(r.header, 16) === ecu.rx);
+      const resp = all.find(r => !(r.data[0] === 0x7f && r.data[2] === 0x78)) ?? all[0];
+      if (!resp) throw new Error("Keine Antwort vom Steuergerät");
+      if (resp.data[0] === 0x7f && resp.data[2] === 0x78) { log("info", "Adapter", "Steuergerät meldet „Antwort folgt“, frage erneut"); continue; }
+      return resp.data;
+    }
+    throw new Error("Steuergerät antwortet nicht rechtzeitig");
   }
 
   /**
@@ -119,7 +171,10 @@ export class Elm327Adapter implements DiagnosticAdapter {
     if (lines.some(l => /NO DATA|UNABLE TO CONNECT|CAN ERROR|BUS INIT.*ERROR/.test(l))) return [];
     const byEcu = new Map<string, { data: number[]; len: number }>();
     for (const line of lines) {
-      if (/SEARCHING|STOPPED|^\?$|^OK$/.test(line)) continue;
+      if (/SEARCHING|STOPPED|BUFFER FULL|DATA ERROR|^ERR\d*|^\?$|^OK$|^>$/i.test(line)) {
+        if (/BUFFER FULL|DATA ERROR|ERR/i.test(line)) log("warn", "Adapter", `Adapter meldet: ${line}`);
+        continue;
+      }
       if (this.isCan) {
         const m = line.match(/^([0-9A-F]{3}|[0-9A-F]{8})\s+(.*)$/i);
         if (!m) continue;

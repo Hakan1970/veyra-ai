@@ -105,10 +105,11 @@ export class Controller {
     this.adapterState = "connecting";
     this.adapterError = "";
     this.onChange("modal");
+    const a = kind === "demo" ? new SimulatorAdapter()
+      : kind === "ble" ? new Elm327Adapter(new BleTransport(), "elm327-ble")
+      : new Elm327Adapter(new SerialTransport(), "elm327-serial");
     try {
-      const a = kind === "demo" ? new SimulatorAdapter()
-        : kind === "ble" ? new Elm327Adapter(new BleTransport(), "elm327-ble")
-        : new Elm327Adapter(new SerialTransport(), "elm327-serial");
+      if (a instanceof Elm327Adapter) a.onLost(r => this.lost(r));
       await a.connect();
       this.adapter = a;
       this.adapterState = "connected";
@@ -119,11 +120,33 @@ export class Controller {
       if (kind === "demo") this.ensureDemoVehicle();
       else await this.autoIdentify();
     } catch (e) {
-      logError("Adapter", "Verbindung fehlgeschlagen:", e);
-      this.adapterState = "error";
-      this.adapterError = (e as Error).message;
+      await a.disconnect().catch(() => {}); // Port freigeben, sonst schlägt der nächste Versuch fehl
+      this.adapter = undefined;
+      const err = e as Error;
+      if (err.name === "NotFoundError" || /No port selected|User cancelled/i.test(err.message)) {
+        logInfo("Adapter", "Auswahl abgebrochen");
+        this.adapterState = "disconnected";
+      } else {
+        logError("Adapter", "Verbindung fehlgeschlagen:", e);
+        this.adapterState = "error";
+        this.adapterError = err.message;
+      }
     }
     this.onChange();
+  }
+
+  /** Verbindung unerwartet weg: aufräumen und deutlich melden. */
+  private lost(reason: string) {
+    if (this.adapterState !== "connected") return;
+    this.timers.forEach(t => clearInterval(t));
+    this.timers = [];
+    this.liveOn = false;
+    this.adapter?.disconnect().catch(() => {});
+    this.adapter = undefined;
+    this.adapterState = "error";
+    this.adapterError = reason;
+    this.voltage = undefined;
+    this.notify(this.lang === "de" ? `Adapter getrennt: ${reason}. Bitte neu verbinden.` : `Adapter lost: ${reason}`);
   }
 
   async disconnect() {

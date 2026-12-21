@@ -55,7 +55,12 @@ ipcMain.on("log:write", (_e, line) => writeLog(String(line).slice(0, 8000)));
 ipcMain.handle("log:folder", () => { fs.mkdirSync(LOG_DIR, { recursive: true }); return shell.openPath(LOG_DIR); });
 process.on("uncaughtException", e => mainLog("FEHLER", e.stack || String(e)));
 process.on("unhandledRejection", e => mainLog("FEHLER", (e && e.stack) || String(e)));
-app.on("render-process-gone", (_e, _wc, d) => mainLog("FEHLER", `Fenster abgestürzt: ${d.reason} (${d.exitCode})`));
+let lastReload = 0;
+app.on("render-process-gone", (_e, wc, d) => {
+  mainLog("FEHLER", `Fenster abgestürzt: ${d.reason} (${d.exitCode})`);
+  // Einmal pro Minute automatisch neu laden; Daten liegen im localStorage und bleiben erhalten.
+  if (d.reason !== "clean-exit" && Date.now() - lastReload > 60000 && !wc.isDestroyed()) { lastReload = Date.now(); wc.reload(); }
+});
 app.on("child-process-gone", (_e, d) => mainLog("WARNUNG", `Prozess beendet: ${d.type} ${d.reason}`));
 mainLog("INFO", `Start Veyra AI ${app.getVersion()} · Windows ${process.getSystemVersion()} · Electron ${process.versions.electron}`);
 
@@ -119,6 +124,8 @@ function createWindow() {
     if (!url.startsWith("app://")) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); }
   });
   win.once("ready-to-show", () => win.show());
+  win.on("unresponsive", () => mainLog("WARNUNG", "Fenster reagiert nicht"));
+  win.on("responsive", () => mainLog("INFO", "Fenster reagiert wieder"));
   win.loadURL("app://veyra/index.html");
 }
 
@@ -134,6 +141,7 @@ app.whenReady().then(() => {
   });
   setupDevices(session.defaultSession);
   createWindow();
+  require("./updater.cjs").setupUpdates(() => win, mainLog);
   // Modell im Hintergrund vorladen, damit das erste Foto schnell geprüft ist.
   plateSession().catch(() => {});
 });

@@ -36,11 +36,18 @@ export function diagView(c: Controller) {
         : !connected ? html`<button class="btn primary big" data-act="openConnect">${icon("plug")}${c.t("connect")}</button>` : html`<a class="btn primary big" href="#vehicle">${icon("car")}${c.t("identify")}</a>`}
       ${c.scanProgress ? html`<div class="bar"><i style="width:${(c.scanProgress.n / Math.max(1, c.scanProgress.total)) * 100}%"></i></div>` : ""}</div>`;
   } else if (c.diagTab === "ecus") {
-    body = html`<ul class="ecus">${c.ecus.map(e => html`<li class="ecu ${e.status}">
+    // Zustand zuerst (Fehler oben), Technikdaten erst beim Aufklappen.
+    const rank = { fault: 0, ok: 1, "no-response": 2 } as Record<string, number>;
+    const sorted = [...c.ecus].sort((a, b) => (rank[a.status] ?? 3) - (rank[b.status] ?? 3));
+    body = html`<ul class="ecus">${sorted.map(e => {
+      const tech = [e.partNumber && `${c.t("part")} ${e.partNumber}`, e.softwareVersion && `${c.t("sw")} ${e.softwareVersion}`, e.address && `${c.lang === "de" ? "Adresse" : "Address"} 0x${e.address.tx.toString(16).toUpperCase()}`].filter(Boolean);
+      return html`<li class="ecu ${e.status}">
       <i class="dot ${e.status}"></i>
-      <div class="ecu-m"><b>${e.name}</b><small>${[e.partNumber && `${c.t("part")} ${e.partNumber}`, e.softwareVersion && `${c.t("sw")} ${e.softwareVersion}`, e.address && `0x${e.address.tx.toString(16).toUpperCase()}`].filter(Boolean).join(" · ") || "OBD-II"}</small></div>
+      <div class="ecu-m"><b>${e.name}</b>${e.status === "fault" ? html`<small class="ecu-codes">${e.dtcs.slice(0, 4).map(d => d.code).join(" · ")}${e.dtcs.length > 4 ? " …" : ""}</small>` : ""}
+        ${tech.length ? html`<details class="ecu-tech"><summary>${c.lang === "de" ? "Technische Daten" : "Technical data"}</summary><small class="mono">${tech.join(" · ")}</small></details>` : ""}</div>
       <span class="badge ${e.status === "fault" ? "bad" : e.status === "ok" ? "good" : "muted"}">${e.status === "fault" ? `${e.dtcs.length} ${c.t("faults")}` : e.status === "ok" ? c.t("ok") : c.t("noResponse")}</span>
-    </li>`)}</ul>`;
+    </li>`;
+    })}</ul>`;
   } else {
     const groups = c.ecus.filter(e => e.dtcs.length);
     body = groups.length ? html`${groups.map(e => html`<section class="dtc-g"><h3>${e.name}</h3>
@@ -57,7 +64,7 @@ export function diagView(c: Controller) {
   return html`
   <div class="page-h"><h1>${c.t("nav_diag")}</h1>
     <div class="page-a">
-      ${c.ecus.length && c.diagTab !== "live" ? html`<button class="btn" data-act="askClear">${icon("trash")}${c.t("clear")}</button><button class="btn" data-act="scan" ${c.scanProgress ? "disabled" : ""}>${icon("scan")}${c.t("rescan")}</button><button class="btn primary" data-act="analyze">${icon("spark")}${c.t("analyze")}</button>` : ""}
+      ${c.ecus.length && c.diagTab !== "live" ? html`<button class="linkbtn danger" data-act="askClear">${icon("trash")}${c.t("clear")}</button><button class="btn" data-act="scan" ${c.scanProgress ? "disabled" : ""}>${icon("scan")}${c.t("rescan")}</button><button class="btn primary" data-act="analyze">${icon("spark")}${c.t("analyze")}</button>` : ""}
       ${c.diagTab === "live" && connected ? html`<button class="btn primary" data-act="toggleLive">${icon(c.liveOn ? "pause" : "play")}${c.liveOn ? c.t("pause") : c.t("record")}</button>` : ""}
     </div>
   </div>

@@ -27,6 +27,8 @@ interface SerialPortLike {
 
 export interface ByteTransport {
   readonly label: string;
+  /** Wird aufgerufen, wenn die Verbindung unerwartet abreißt (Kabel gezogen, Bluetooth weg). */
+  onLost?(cb: (reason: string) => void): void;
   open(): Promise<void>;
   close(): Promise<void>;
   write(text: string): Promise<void>;
@@ -54,6 +56,7 @@ export class BleTransport implements ByteTransport {
     const device: BleDevice = await bt.requestDevice({ acceptAllDevices: true, optionalServices: BLE_SERVICES });
     log("info", "Adapter", `Bluetooth-Gerät gewählt: ${device.name ?? "ohne Namen"}`);
     this.label = device.name ?? "Bluetooth LE";
+    device.addEventListener("gattserverdisconnected", () => { if (!this.closing) this.lost.forEach(f => f("Bluetooth-Verbindung getrennt")); });
     this.server = await device.gatt!.connect();
     const services = await this.server.getPrimaryServices();
     let rx: BleCharacteristic | undefined;
@@ -73,7 +76,11 @@ export class BleTransport implements ByteTransport {
     await rx.startNotifications();
   }
 
-  async close() { this.server?.disconnect(); }
+  private closing = false;
+  private lost: ((r: string) => void)[] = [];
+  onLost(cb: (r: string) => void) { this.lost.push(cb); }
+
+  async close() { this.closing = true; this.server?.disconnect(); }
 
   async write(text: string) {
     const data = new TextEncoder().encode(text);
@@ -94,14 +101,20 @@ export class SerialTransport implements ByteTransport {
   private reader?: ReadableStreamDefaultReader<Uint8Array>;
   private listeners: ((t: string) => void)[] = [];
 
+  private closing = false;
+  private lost: ((r: string) => void)[] = [];
+  onLost(cb: (r: string) => void) { this.lost.push(cb); }
+
   /** Übliche Werkseinstellungen: ELM327-Klone 38400, OBDLink/vLinker 115200, alte Klone 9600. */
   static readonly RATES = [38400, 115200, 9600, 230400, 500000];
   private rate = 0;
+  private switching = false;
 
   constructor(private baudRate = 38400) {}
 
   async open() {
     this.port = await (navigator as any).serial.requestPort();
+    (this.port as any).addEventListener?.("disconnect", () => { if (!this.closing) this.lost.forEach(f => f("Adapter abgezogen oder COM-Port getrennt")); });
     await this.start(this.baudRate);
   }
 
@@ -109,10 +122,12 @@ export class SerialTransport implements ByteTransport {
   async nextRate(): Promise<boolean> {
     const rates = SerialTransport.RATES.filter(r => r !== this.baudRate);
     if (this.rate >= rates.length) return false;
+    this.switching = true;
     await this.reader?.cancel().catch(() => {});
     this.reader?.releaseLock();
     await this.port?.close().catch(() => {});
     await this.start(rates[this.rate++]);
+    this.switching = false;
     return true;
   }
 
@@ -130,11 +145,14 @@ export class SerialTransport implements ByteTransport {
           const text = dec.decode(value);
           this.listeners.forEach(l => l(text));
         }
-      } catch { /* Port geschlossen */ }
+      } catch (e) {
+        if (!this.closing && !this.switching) { log("error", "Adapter", "Lesen vom COM-Port abgebrochen:", e); this.lost.forEach(f => f("Verbindung zum COM-Port abgebrochen")); }
+      }
     })();
   }
 
   async close() {
+    this.closing = true;
     await this.reader?.cancel().catch(() => {});
     await this.port?.close().catch(() => {});
   }

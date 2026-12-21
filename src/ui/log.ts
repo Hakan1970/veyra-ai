@@ -30,7 +30,16 @@ const text = (v: unknown): string => {
   try { return JSON.stringify(v); } catch { return String(v); }
 };
 
+/** Laute Quellen (z. B. viele Fotos ohne Netz) nur begrenzt protokollieren, damit echte Fehler sichtbar bleiben. */
+const NOISY: Record<string, number> = { Fotos: 3 };
+const noisyCount: Record<string, number> = {};
+
 export function log(level: Level, src: string, ...parts: unknown[]) {
+  if (src in NOISY) {
+    const n = (noisyCount[src] = (noisyCount[src] ?? 0) + 1);
+    if (n === NOISY[src] + 1) { parts = [`Weitere Meldungen „${src}“ werden bis zum Neustart ausgeblendet.`]; level = "info"; }
+    else if (n > NOISY[src]) return;
+  }
   const e: Entry = { t: Date.now(), level, src, msg: parts.map(text).join(" ").slice(0, 4000) };
   entries.push(e);
   if (entries.length > MAX) entries.splice(0, entries.length - MAX);
@@ -161,4 +170,5 @@ export function installLog() {
   window.addEventListener("online", () => logInfo("Netz", "Wieder online"));
   window.addEventListener("offline", () => logWarn("Netz", "Keine Internetverbindung"));
   logInfo("App", `Start (${desk() ? "Windows-App" : "Browser"})`);
+  desk()?.version?.().then((v: string) => logInfo("App", `Version ${v}`)).catch(() => {});
 }

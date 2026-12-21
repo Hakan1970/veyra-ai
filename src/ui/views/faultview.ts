@@ -17,7 +17,7 @@ export function faultDetail(c: Controller, d: Dtc, e?: EcuNode) {
   const gd = guideFor(c, d, e);
   const sk = faultSketch(c.vehicle, [{ zones: gd.zones }], c.lang, d.code);
   return html`<div class="fault-d">
-    <figure class="sk">${raw(sk.svg)}<figcaption>${vehicleTitle(c)}${c.vehicle?.engine ? ` · ${c.vehicle.engine}` : ""}</figcaption></figure>
+    <figure class="sk">${raw(sk.svg)}<figcaption>${vehicleTitle(c)}${c.vehicle?.engine ? ` · ${c.vehicle.engine}` : ""} · ${c.lang === "de" ? "schematisch, Lage je nach Modell verschieden" : "schematic, location varies by model"}</figcaption></figure>
     <div class="fix">
       <p class="label">${c.lang === "de" ? "Fehlerbereich" : "Fault area"}</p>
       <p class="fix-area">${gd.area[c.lang]}</p>
