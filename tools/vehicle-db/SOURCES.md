@@ -1,32 +1,39 @@
 # Fahrzeugdatenbank – Quellen und Lizenzen
 
-Ergebnis: `src/data/catalog/catalog.json` (Marken, Modelle, Generationen, Bauzeit soweit bekannt).
-Jeder Datensatz trägt seine Quelle (`source`) und die ID im Quellsystem (`sourceRef`).
+Ergebnis: `src/data/catalog/catalog.json` mit Marken, Modellen/Generationen, Bauzeiten (soweit bekannt),
+Zusatznamen, Motorfamilien und FIN-Herstellercodes (WMI). Jeder Datensatz trägt Quelle und Quell-ID.
 
-| Quelle | Inhalt | Lizenz | Abruf |
+**Umfang: nur Marken aus Europa und Asien** (Hakan, 21.12.2026). US-Marken, ihre Landesgesellschaften
+(z. B. Ford Germany) und reine US-Marktmodelle sind ausgeschlossen.
+
+| Quelle | Inhalt | Lizenz | Skript |
 |---|---|---|---|
-| Wikidata | Automodelle (Q3231690) und Modellreihen (Q59773381), Marke, Hersteller, Bauzeit, Modellreihe, Herkunftsland der Marke | CC0 1.0 (gemeinfrei, keine Namensnennung nötig) | SPARQL, query.wikidata.org |
-| NHTSA vPIC | Marken und Modelle des US-Markts (Pkw, MPV, leichte Nutzfahrzeuge) | Public Domain (Werk der US-Regierung) | vpic.nhtsa.dot.gov/api |
+| Wikidata | Automodelle, Modellreihen, Lkw-/Transportermodelle, Marke, Hersteller, Bauzeit, Modellreihe, Aliase, Motorfamilien (P516), Herkunftsland | CC0 1.0 | `build.mjs`, `sources/wd-deep/fetch-wd-deep.mjs` |
+| NHTSA vPIC | nur FIN-Herstellercodes (WMI) der EU-/Asien-Marken | Public Domain (US Government Work) | `sources/wmi/fetch-wmi.mjs` |
+| Gepflegt | FIN-Herstellercodes, die im NHTSA-Register fehlen (ISO 3780), `mapping.mjs` CURATED_WMI | Fakten | – |
+| EEA CO2-Monitoring (vorbereitet) | jede EU-Neuzulassung seit 2010 mit Hubraum, kW, Kraftstoff | CC BY 4.0, Quelle EEA | `sources/eea/fetch-eea.mjs` |
 
-Links zu einem Datensatz: `https://www.wikidata.org/wiki/<sourceRef>` bzw. vPIC-Model-ID.
+Die EEA-Schnittstelle war am 21.12.2026 von 20:39 bis 22:08 UTC durchgehend gestört (HTTP 503). Das Skript
+ist fertig, aber noch nicht gegen die echte Schnittstelle gelaufen. Danach muss `build.mjs` die Ausgabe
+`sources/eea/eu_variants.json` noch einlesen.
+Bewusst nicht verwendet: eine Greenpeace-Aufbereitung der EEA-Daten auf GitHub (keine Lizenzangabe).
 
 ## Bereinigung
-- Marken mit gleichem Namen (ohne Rechtsform) werden zusammengeführt; Landesgesellschaften und Untermarken
-  ("Kia Motors", "Ford of Europe", "Fiat Professional") landen bei der Hauptmarke.
-- Gepflegte Marken (`mapping.mjs`, CURATED) behalten ihre IDs (vw, audi, mercedes …), weil Datenpakete,
-  FIN-Dekoder und gespeicherte Fahrzeuge darauf verweisen.
-- Konzeptstudien, Rennwagen und Baugruppen (Getriebe, Motoren) werden verworfen.
-- vPIC-Modelle werden nur ergänzt, wenn Wikidata sie nicht schon kennt.
+- Gleichnamige Marken werden zusammengeführt, Untermarken und Landesgesellschaften landen bei der Hauptmarke.
+- Gepflegte Marken (`mapping.mjs`, CURATED) behalten ihre IDs (vw, audi, mercedes …).
+- Konzeptstudien, Rennwagen und Baugruppen werden verworfen.
+- Herkunftsland: Ursprungsland, Staat, Gründungsort, Hauptsitz (in dieser Reihenfolge), Korrekturen in COUNTRY_FIX.
 
 ## Grenzen
-- Bauzeiten: Wikidata führt sie nur bei rund 8 % der Modelle. Lücken bleiben leer statt geraten.
-- Motoren, Motorkennbuchstaben, Getriebe und Steuergeräte sind nicht in offenen Quellen in brauchbarer
-  Qualität verfügbar. Dafür braucht es lizenzierte Daten (TecDoc, Hersteller-RMI nach VO (EU) 2018/858).
-- Herkunftsland fehlt bei rund 240 meist historischen Kleinherstellern.
+- Bauzeiten bei rund 14 % der Modelle; Motorfamilien bei rund 4 % (Wikidata führt Familien wie EA888, keine Motorkennbuchstaben).
+- Motorkennbuchstaben, Varianten, Steuergeräte: nur über lizenzierte Daten (TecDoc, Hersteller-RMI nach VO (EU) 2018/858).
 
 ## Neu bauen
 ```
-node tools/vehicle-db/build.mjs            # nutzt Cache (tools/vehicle-db/cache)
-node tools/vehicle-db/build.mjs --refresh  # lädt alle Quellen neu
+node tools/vehicle-db/sources/wmi/fetch-wmi.mjs tools/vehicle-db/sources/wmi/raw tools/vehicle-db/sources/wmi/wmi.json
+node tools/vehicle-db/build.mjs                      # einmal, legt den Wikidata-Cache an
+node tools/vehicle-db/sources/wd-deep/fetch-wd-deep.mjs
+node tools/vehicle-db/build.mjs                      # [--refresh] lädt alles neu
+node tools/vehicle-db/media.mjs                      # Fotos-Index neu, falls gewünscht
+npm run build
 ```
-Danach `npm run build`.

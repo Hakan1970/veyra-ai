@@ -41,7 +41,7 @@ export function vehicleView(c: Controller) {
 
     <section class="card">
       <div class="card-h"><h2>${c.t("make")}</h2>
-        <div class="seg">${(["all", "eu", "asia", "usa"] as const).map(r => html`<button type="button" class="${c.makeFilter === r ? "on" : ""}" data-act="makeFilter:${r}">${c.t(r)}</button>`)}</div>
+        <div class="seg">${(["all", "eu", "asia"] as const).map(r => html`<button type="button" class="${c.makeFilter === r ? "on" : ""}" data-act="makeFilter:${r}">${c.t(r)}</button>`)}</div>
       </div>
       <label class="search">${icon("search")}<input id="makeq" value="${c.makeQuery}" data-input="makeq" placeholder="${c.lang === "de" ? `Alle ${MAKES.length} Marken durchsuchen` : `Search all ${MAKES.length} makes`}"></label>
       <div class="brands">${makes.slice(0, 48).map(m => html`<button type="button" class="brand-p ${d.make === m.id ? "on" : ""}" data-act="make:${m.id}">${m.name}${m.dataPackage ? html`<i title="${c.t("dataPackage")}"></i>` : ""}</button>`)}</div>

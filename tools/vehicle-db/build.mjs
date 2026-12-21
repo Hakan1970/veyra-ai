@@ -4,14 +4,17 @@
 // Quellen und Lizenzen: siehe SOURCES.md. Jeder Datensatz trägt Quelle + Quell-ID.
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { MODELS_QUERY, brandsQuery, countryQuery, COUNTRY_PATHS } from "./queries.mjs";
-import { CURATED, EU_COUNTRIES, ASIA_COUNTRIES, NAME_FIX, BRAND_BLOCKLIST, COUNTRY_FIX } from "./mapping.mjs";
+import { CURATED, EU_COUNTRIES, ASIA_COUNTRIES, NAME_FIX, BRAND_BLOCKLIST, COUNTRY_FIX, CURATED_WMI } from "./mapping.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const cache = join(here, "cache");
 const out = join(here, "../../src/data/catalog/catalog.json");
 const refresh = process.argv.includes("--refresh");
+// Ergebnisse der Zusatz-Abrufe (sources/*/fetch-*.mjs). Fehlt eine Datei, wird der Teil übersprungen.
+const ext = f => { const p = join(here, "sources", f); return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : (console.warn("  fehlt: " + f), undefined); };
 const UA = "veyra-vehicle-db/1.0 (open-data build script)";
 mkdirSync(join(cache, "vpic"), { recursive: true });
 
@@ -29,6 +32,7 @@ const sparql = (name, q) => cached(name, "https://query.wikidata.org/sparql", {
   method: "POST", body: new URLSearchParams({ query: q }),
   headers: { Accept: "application/sparql-results+json", "Content-Type": "application/x-www-form-urlencoded" },
 });
+const h = ids => createHash("sha1").update(ids.join()).digest("hex").slice(0, 10);
 const qid = v => v?.value.split("/").pop();
 const year = v => (v ? +v.value.slice(0, v.value.startsWith("-") ? 5 : 4) : undefined);
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -52,11 +56,25 @@ for (const b of mrows) {
   if (b.end) m.end.push(year(b.end));
   if (b.series) m.parents.add(qid(b.series));
 }
+// Zusätzliche Modelle (Unterklassen, Lkw-Modelle, Transporter …), siehe sources/wd-deep/NOTES.md.
+for (const x of ext("wd-deep/wd_extra_models.json") ?? []) {
+  if (wd.has(x.id)) continue;
+  wd.set(x.id, { id: x.id, series: false, en: x.en ?? undefined, de: x.de ?? undefined, brands: new Set(x.brands), mfrs: new Set(x.mfrs),
+    start: x.start ? [x.start] : [], end: x.end ? [x.end] : [], parents: new Set(x.series) });
+}
+// Bauzeiten aus Qualifikatoren und Beschreibungen, nur wo die Hauptabfrage keine hatte.
+for (const [id, y] of Object.entries(ext("wd-deep/wd_years.json") ?? {})) {
+  const m = wd.get(id); if (!m) continue;
+  if (!m.start.length && y.start) m.start.push(y.start);
+  if (!m.end.length && y.end) m.end.push(y.end);
+}
+const ALIASES = ext("wd-deep/wd_aliases.json") ?? {};
+const ENG = ext("wd-deep/wd_engines.json") ?? { engines: [], modelEngines: {} };
 const entIds = [...new Set([...wd.values()].flatMap(m => [...m.brands, ...m.mfrs]))].sort();
 console.log(`  ${wd.size} Modelle, ${entIds.length} Marken/Hersteller`);
 const ent = new Map();
 for (let i = 0; i < entIds.length; i += 150) {
-  const rows = (await sparql(`wd_brands_${i / 150}.json`, brandsQuery(entIds.slice(i, i + 150)))).results.bindings;
+  const rows = (await sparql(`wd_brands_${h(entIds.slice(i, i + 150))}.json`, brandsQuery(entIds.slice(i, i + 150)))).results.bindings;
   for (const b of rows) {
     const id = qid(b.e);
     const e = ent.get(id) ?? { id, en: b.en?.value, de: b.de?.value, cc: [], parent: new Set() };
@@ -64,10 +82,15 @@ for (let i = 0; i < entIds.length; i += 150) {
     ent.set(id, e);
   }
 }
+for (const e of ext("wd-deep/wd_extra_brands.json") ?? []) {
+  const cur = ent.get(e.id);
+  if (cur) { if (!cur.cc.length && e.country) cur.cc.push(e.country); continue; }
+  ent.set(e.id, { id: e.id, en: e.en ?? undefined, de: e.de ?? undefined, cc: e.country ? [e.country] : [], parent: new Set() });
+}
 for (const [pi, path] of COUNTRY_PATHS.entries()) {
   const missing = entIds.filter(id => ent.get(id) && !ent.get(id).cc.length);
   for (let i = 0; i < missing.length; i += 300) {
-    const rows = (await sparql(`wd_country_${pi}_${i / 300}.json`, countryQuery(missing.slice(i, i + 300), path))).results.bindings;
+    const rows = (await sparql(`wd_country_${pi}_${h(missing.slice(i, i + 300))}.json`, countryQuery(missing.slice(i, i + 300), path))).results.bindings;
     for (const b of rows) ent.get(qid(b.e)).cc.push(b.countryCode.value);
   }
 }
@@ -103,6 +126,9 @@ for (const e of ent.values()) {
   if (b) { entBrand.set(e.id, b); if (e.de) b.aliases.add(e.de); }
 }
 
+// Kurzformen als Präfix-Aliase ("VW Golf VIII" → "Golf VIII").
+for (const [from, to] of Object.entries(NAME_FIX)) brands.get(brandKey(to))?.aliases.add(from);
+
 // ---------- Modelle ----------
 const strip = (label, b) => {
   for (const p of [...b.aliases, b.name].sort((x, y) => y.length - x.length)) {
@@ -133,7 +159,8 @@ for (const m of wd.values()) {
     const altRaw = m.de && m.en ? cleanModel(strip(m.en, b)) : "";
     const alt = altRaw && norm(altRaw) !== k ? altRaw : "";
     if (prev) { prev.start ??= start; prev.end ??= end; continue; }
-    b.models.set(k, { name, alt, start, end, series: m.series, parents: [...m.parents], src: "wd", ref: m.id });
+    const aliases = (ALIASES[m.id] ?? []).map(a => cleanModel(strip(a, b))).filter(a => { const n = norm(a); return n && n !== k && n !== norm(alt); });
+    b.models.set(k, { name, alt, aliases: [...new Set(aliases)].slice(0, 6), start, end, series: m.series, parents: [...m.parents], src: "wd", ref: m.id });
     nModels++;
   }
 }
@@ -153,35 +180,12 @@ for (const b of [...brands.values()]) {
 }
 console.log(`  ${brands.size} Marken, ${nModels} Modelle aus Wikidata`);
 
-// ---------- NHTSA vPIC (gemeinfrei, US-Markt) ----------
-console.log("NHTSA vPIC …");
-const makes = new Map();
-for (const t of ["car", "mpv"]) {
-  const r = await cached(`vpic_makes_${t}.json`, `https://vpic.nhtsa.dot.gov/api/vehicles/GetMakesForVehicleType/${t}?format=json`);
-  for (const x of r.Results) makes.set(x.MakeId, x.MakeName);
-}
-let nVpic = 0;
-for (const [id, mk] of makes) {
-  const pretty = mk.length <= 4 ? mk : mk.toLowerCase().replace(/(^|[\s-])\p{L}/gu, s => s.toUpperCase());
-  const key = brandKey(NAME_FIX[pretty] ?? pretty);
-  const b = brands.get(key) ?? brandFor(pretty, "nhtsa", String(id), undefined, undefined);
-  if (!b) continue;
-  for (const t of ["car", "mpv", "truck"]) {
-    const r = await cached(`vpic/${id}_${t}.json`, `https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeIdYear/makeId/${id}/vehicletype/${t}?format=json`);
-    for (const x of r.Results) {
-      const name = cleanModel(String(x.Model_Name));
-      if (JUNK.test(name)) continue;
-      const k = norm(name);
-      if (!k || b.models.has(k) || [...b.models.keys()].some(e => e.startsWith(k) && /^[ivx0-9]*$/.test(e.slice(k.length)))) continue;
-      b.models.set(k, { name, src: "nhtsa", ref: String(x.Model_ID), parents: [] });
-      nVpic++;
-    }
-  }
-}
-console.log(`  +${nVpic} Modelle aus NHTSA vPIC`);
+// US-Fahrzeuge (NHTSA-Modelllisten, EPA) werden bewusst nicht übernommen: Hakan, 21.12.2026, nur EU und Asien.
 
 // ---------- Ausgabe ----------
-const list = [...brands.values()].filter(b => b.models.size || b.id);
+for (const b of brands.values()) if (b.id && COUNTRY_FIX[b.id]) b.cc = COUNTRY_FIX[b.id];
+const curatedIds = new Set(CURATED.map(c => c.id));
+const list = [...brands.values()].filter(b => (b.models.size || b.id) && ["eu", "asia"].includes(regionOf(COUNTRY_FIX[b.id ?? ""] ?? b.cc)));
 const used = new Set(CURATED.map(c => c.id));
 for (const b of list) {
   if (b.id) continue;
@@ -190,33 +194,66 @@ for (const b of list) {
   used.add(id); b.id = id;
 }
 for (const b of list) if (COUNTRY_FIX[b.id]) b.cc = COUNTRY_FIX[b.id];
+// Landesgesellschaften und Joint Ventures von US-Marken (Ford Germany, Changan Ford …) ebenfalls raus.
+const US_BRAND = /^(ford|chevrolet|chrysler|jeep|dodge|tesla|general motors|gm|cadillac|buick|lincoln)\b|\bford$/i;
+for (let i = list.length - 1; i >= 0; i--) if (US_BRAND.test(list[i].name)) list.splice(i, 1);
+const before = list.length;
+for (let i = list.length - 1; i >= 0; i--) if (!["eu", "asia"].includes(regionOf(list[i].cc))) list.splice(i, 1);
+if (list.length !== before) console.log(`  ${before - list.length} Marken nach Länderkorrektur entfernt`);
 list.sort((a, b) => a.name.localeCompare(b.name, "de"));
 const brandRows = list.map(b => [b.id, b.name, b.cc ?? "", regionOf(b.cc), b.group ?? "", b.src, b.ref]);
+// Motoren (Wikidata-Motorfamilien, z. B. EA888, OM654) je Modell.
+const engineRows = [], engineIdx = new Map();
+const engineOf = id => {
+  if (engineIdx.has(id)) return engineIdx.get(id);
+  const e = ENG.engines.find(x => x.id === id);
+  if (!e || !(e.en || e.de)) return engineIdx.set(id, -1), -1;
+  engineIdx.set(id, engineRows.length);
+  engineRows.push([id, e.de ?? e.en, (e.aliases ?? []).slice(0, 6).join("|"), e.ccm ?? 0, e.kw ?? 0, e.cyl ?? 0, e.fuel ?? ""]);
+  return engineRows.length - 1;
+};
 const modelRows = [];
 const refIndex = new Map();
 list.forEach((b, bi) => {
   const ms = [...b.models.values()].sort((x, y) => x.name.localeCompare(y.name, "de", { numeric: true }));
-  for (const m of ms) { refIndex.set(`${bi}:${m.ref}`, modelRows.length); modelRows.push([bi, m.name, m.start ?? 0, m.end ?? 0, -1, m.series ? 1 : 0, m.src === "wd" ? 0 : 1, m.ref, m.alt ?? "", m.parents]); }
+  for (const m of ms) { refIndex.set(`${bi}:${m.ref}`, modelRows.length); const engs = (ENG.modelEngines[m.ref] ?? []).map(engineOf).filter(i => i >= 0);
+    modelRows.push([bi, m.name, m.start ?? 0, m.end ?? 0, -1, m.series ? 1 : 0, m.src === "wd" ? 0 : 1, m.ref, m.alt ?? "", (m.aliases ?? []).join("|"), engs, m.parents]); }
 });
 for (const r of modelRows) { // Generation -> Modellreihe (gleiche Marke)
-  const p = r[9].map(ref => refIndex.get(`${r[0]}:${ref}`)).find(x => x !== undefined);
-  r[4] = p ?? -1; r.length = 9;
+  const p = r[11].map(ref => refIndex.get(`${r[0]}:${ref}`)).find(x => x !== undefined);
+  r[4] = p ?? -1; r.length = 11;
+}
+// FIN-Herstellercodes: gepflegte Liste (ISO 3780) plus NHTSA-vPIC-Register, nur für Marken in der Datenbank.
+const brandIdx = new Map(list.map((b, i) => [b.key, i]));
+const byId = new Map(list.map((b, i) => [b.id, i]));
+const wmiRows = new Map();
+for (const [wmi, id] of Object.entries(CURATED_WMI)) if (byId.has(id)) wmiRows.set(wmi, [wmi, byId.get(id), 2]);
+for (const w of ext("wmi/wmi.json") ?? []) {
+  if (wmiRows.has(w.wmi)) continue;
+  const pretty = w.make.length <= 4 ? w.make : w.make.toLowerCase().replace(/(^|[\s-])\p{L}/gu, s => s.toUpperCase());
+  const bi = brandIdx.get(brandKey(NAME_FIX[pretty] ?? pretty));
+  if (bi !== undefined) wmiRows.set(w.wmi, [w.wmi, bi, 1]);
 }
 const data = {
   meta: {
     generated: new Date().toISOString().slice(0, 10),
     sources: [
       { id: "wd", name: "Wikidata", license: "CC0 1.0", url: "https://www.wikidata.org/wiki/" },
-      { id: "nhtsa", name: "NHTSA vPIC", license: "Public Domain (US Government Work)", url: "https://vpic.nhtsa.dot.gov/api/" },
+      { id: "nhtsa", name: "NHTSA vPIC (nur FIN-Herstellercodes)", license: "Public Domain (US Government Work)", url: "https://vpic.nhtsa.dot.gov/api/" },
+      { id: "iso", name: "FIN-Herstellercodes, gepflegt (ISO 3780)", license: "Fakten, eigene Zusammenstellung", url: "" },
     ],
     format: {
       brands: ["id", "name", "countryIso2", "region", "group", "source", "sourceRef"],
-      models: ["brandIndex", "name", "startYear(0=unbekannt)", "endYear(0=läuft/unbekannt)", "parentModelIndex(-1)", "isSeries(0/1)", "sourceIndex", "sourceRef", "altName(en)"],
+      models: ["brandIndex", "name", "startYear(0=unbekannt)", "endYear(0=läuft/unbekannt)", "parentModelIndex(-1)", "isSeries(0/1)", "sourceIndex", "sourceRef", "altName(en)", "aliases(|)", "engineIndexes"],
+      engines: ["wikidataId", "name", "aliases(|)", "ccm(0=unbekannt)", "kw(0)", "cylinders(0)", "fuel"],
+      wmi: ["wmi(3 oder 6 Zeichen)", "brandIndex", "sourceIndex"],
     },
   },
   brands: brandRows,
   models: modelRows,
+  engines: engineRows,
+  wmi: [...wmiRows.values()].sort((a, b) => a[0].localeCompare(b[0])),
 };
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(data));
-console.log(`Fertig: ${brandRows.length} Marken, ${modelRows.length} Modelle → ${out}`);
+console.log(`Fertig: ${brandRows.length} Marken, ${modelRows.length} Modelle, ${engineRows.length} Motoren, ${data.wmi.length} FIN-Codes → ${out}`);

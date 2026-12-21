@@ -1,0 +1,878 @@
+[
+ {
+  "id": "Q159656",
+  "en": "Krupp",
+  "de": "Krupp-Familie",
+  "country": "DE"
+ },
+ {
+  "id": "Q774830",
+  "en": "Kenworth",
+  "de": "Kenworth",
+  "country": "US"
+ },
+ {
+  "id": "Q840045",
+  "en": "Renault Trucks",
+  "de": "Renault Trucks",
+  "country": "FR"
+ },
+ {
+  "id": "Q2982351",
+  "en": "Colas Rail",
+  "de": "Colas Rail",
+  "country": "FR"
+ },
+ {
+  "id": "Q3484110",
+  "en": null,
+  "de": null,
+  "country": "FR"
+ },
+ {
+  "id": "Q174510",
+  "en": "Ariès",
+  "de": "SA Ariès",
+  "country": null
+ },
+ {
+  "id": "Q205622",
+  "en": "Space Systems",
+  "de": "Space Systems (Airbus Defence and Space)",
+  "country": null
+ },
+ {
+  "id": "Q326237",
+  "en": "Unimog",
+  "de": "Unimog",
+  "country": null
+ },
+ {
+  "id": "Q462491",
+  "en": "Berna",
+  "de": "Berna",
+  "country": null
+ },
+ {
+  "id": "Q632923",
+  "en": "Biotechnia Ellinikon Trikyklon",
+  "de": "Biotechnia Ellinikon Trikyklon",
+  "country": null
+ },
+ {
+  "id": "Q700268",
+  "en": "Arrol-Johnston",
+  "de": "Arrol-Johnston",
+  "country": null
+ },
+ {
+  "id": "Q880474",
+  "en": "Black Prince Motors Ltd.",
+  "de": "Black Prince Motors Ltd.",
+  "country": null
+ },
+ {
+  "id": "Q917919",
+  "en": "Bristol Commercial Vehicles",
+  "de": "Bristol Commercial Vehicles",
+  "country": null
+ },
+ {
+  "id": "Q1281995",
+  "en": "EcoCraft Automotive",
+  "de": "EcoCraft Automotive",
+  "country": null
+ },
+ {
+  "id": "Q1439748",
+  "en": "Fouillaron vehicles",
+  "de": "Fouillaron",
+  "country": null
+ },
+ {
+  "id": "Q1461642",
+  "en": "Latil",
+  "de": "Latil",
+  "country": null
+ },
+ {
+  "id": "Q1559708",
+  "en": "All Cars vehicles",
+  "de": "All Cars",
+  "country": null
+ },
+ {
+  "id": "Q1729291",
+  "en": "Karenjy",
+  "de": "Karenjy",
+  "country": null
+ },
+ {
+  "id": "Q1803629",
+  "en": "Landmaschinenbau Döbeln",
+  "de": "Landmaschinenbau Döbeln",
+  "country": null
+ },
+ {
+  "id": "Q1921162",
+  "en": "list of Mercedes-Benz vehicles",
+  "de": "Mercedes-Benz-Pkw",
+  "country": null
+ },
+ {
+  "id": "Q2839818",
+  "en": "Alphonse Guilloré",
+  "de": "Alphonse Guilloré",
+  "country": null
+ },
+ {
+  "id": "Q3063206",
+  "en": "Fiat Automóveis",
+  "de": null,
+  "country": null
+ },
+ {
+  "id": "Q3077109",
+  "en": "Ford Trucks",
+  "de": null,
+  "country": null
+ },
+ {
+  "id": "Q3217011",
+  "en": "Lancia Veicoli Speciali",
+  "de": null,
+  "country": null
+ },
+ {
+  "id": "Q4043614",
+  "en": "Magirus-Deutz Eckhauber",
+  "de": null,
+  "country": null
+ },
+ {
+  "id": "Q5173161",
+  "en": "Corsica Coachworks",
+  "de": "Corsica Coachworks",
+  "country": null
+ },
+ {
+  "id": "Q7314406",
+  "en": "Republic Motor Truck Company",
+  "de": "Republic Motor Truck Company",
+  "country": null
+ },
+ {
+  "id": "Q12306354",
+  "en": null,
+  "de": null,
+  "country": null
+ },
+ {
+  "id": "Q13359067",
+  "en": "Hilton Pacey Motors",
+  "de": "Hilton Pacey Motors",
+  "country": null
+ },
+ {
+  "id": "Q15815702",
+  "en": "Hobbycar",
+  "de": "Hobbycar",
+  "country": null
+ },
+ {
+  "id": "Q20180388",
+  "en": "Faun-Werke",
+  "de": "Faun-Werke",
+  "country": null
+ },
+ {
+  "id": "Q22101961",
+  "en": "Pagefield",
+  "de": null,
+  "country": null
+ },
+ {
+  "id": "Q23057126",
+  "en": "Acme Motor Truck Company",
+  "de": "Acme Motor Truck Company",
+  "country": null
+ },
+ {
+  "id": "Q39050159",
+  "en": "Vanderhall Motor Works",
+  "de": "Vanderhall Motor Works",
+  "country": null
+ },
+ {
+  "id": "Q48180591",
+  "en": "Joseph Rothschild & Fils",
+  "de": "Joseph Rothschild & Fils",
+  "country": null
+ },
+ {
+  "id": "Q56762965",
+  "en": "Academy of Robotics",
+  "de": null,
+  "country": null
+ },
+ {
+  "id": "Q107212292",
+  "en": "Köng Basel Coachwork",
+  "de": "W. Köng",
+  "country": null
+ },
+ {
+  "id": "Q117737551",
+  "en": "Linktour",
+  "de": "Link Tour",
+  "country": null
+ },
+ {
+  "id": "Q122168948",
+  "en": "Oshan",
+  "de": null,
+  "country": null
+ },
+ {
+  "id": "Q123756797",
+  "en": "Multiplex Manufacturing Company",
+  "de": "Multiplex Manufacturing Company",
+  "country": null
+ },
+ {
+  "id": "Q131743043",
+  "en": null,
+  "de": "Link Tour Holdings",
+  "country": null
+ },
+ {
+  "id": "Q142077802",
+  "en": "Keyton",
+  "de": "Keyton",
+  "country": null
+ },
+ {
+  "id": "Q28559",
+  "en": "Léon Serpollet",
+  "de": "Léon Serpollet",
+  "country": null
+ },
+ {
+  "id": "Q40844",
+  "en": "Breda",
+  "de": "Breda",
+  "country": null
+ },
+ {
+  "id": "Q6131944",
+  "en": "L.L.Bean",
+  "de": "L.L.Bean",
+  "country": "US"
+ },
+ {
+  "id": "Q7427659",
+  "en": "Sava",
+  "de": null,
+  "country": "ES"
+ },
+ {
+  "id": "Q7615709",
+  "en": "Stewart & Stevenson",
+  "de": "Stewart & Stevenson",
+  "country": "US"
+ },
+ {
+  "id": "Q7902815",
+  "en": "Utilimaster Corporation",
+  "de": "Utilimaster Corporation",
+  "country": "US"
+ },
+ {
+  "id": "Q10403901",
+  "en": "Ajokki",
+  "de": "Ajokki",
+  "country": "FI"
+ },
+ {
+  "id": "Q11892651",
+  "en": "Saurus",
+  "de": null,
+  "country": "FI"
+ },
+ {
+  "id": "Q12482593",
+  "en": "Esemka",
+  "de": "Esemka",
+  "country": "ID"
+ },
+ {
+  "id": "Q16829367",
+  "en": "Dennis",
+  "de": "Dennis",
+  "country": "GB"
+ },
+ {
+  "id": "Q16834431",
+  "en": "Daimler Truck North America",
+  "de": "Daimler Truck North America",
+  "country": "US"
+ },
+ {
+  "id": "Q18411064",
+  "en": null,
+  "de": "Carrosserie Gangloff",
+  "country": "FR"
+ },
+ {
+  "id": "Q30592189",
+  "en": "Spark Racing Technology",
+  "de": null,
+  "country": "FR"
+ },
+ {
+  "id": "Q48941295",
+  "en": "Avilon",
+  "de": null,
+  "country": "RU"
+ },
+ {
+  "id": "Q55287196",
+  "en": "Scania",
+  "de": "Scania",
+  "country": "SE"
+ },
+ {
+  "id": "Q57539548",
+  "en": "Milburn Wagon Company",
+  "de": "Milburn Wagon Company",
+  "country": "US"
+ },
+ {
+  "id": "Q86894155",
+  "en": "Northrop Grumman Space Systems",
+  "de": "Northrop Grumman Space Systems",
+  "country": "US"
+ },
+ {
+  "id": "Q99479670",
+  "en": "HiPhi",
+  "de": "Hiphi",
+  "country": "CN"
+ },
+ {
+  "id": "Q105085729",
+  "en": "BrightDrop",
+  "de": null,
+  "country": "US"
+ },
+ {
+  "id": "Q105687591",
+  "en": "EVUM Motors",
+  "de": "EVUM Motors",
+  "country": "DE"
+ },
+ {
+  "id": "Q107355119",
+  "en": "Million & Guiet Coachwork",
+  "de": "Million-Guiet",
+  "country": "FR"
+ },
+ {
+  "id": "Q108297162",
+  "en": "Korser",
+  "de": null,
+  "country": "FR"
+ },
+ {
+  "id": "Q116460121",
+  "en": "Henry Binder coachbuilder",
+  "de": null,
+  "country": "FR"
+ },
+ {
+  "id": "Q116887722",
+  "en": "De Villars bodywork",
+  "de": "De Villars Automobilkarosserien",
+  "country": "FR"
+ },
+ {
+  "id": "Q120484081",
+  "en": "Bee Bee Automotive",
+  "de": null,
+  "country": "FR"
+ },
+ {
+  "id": "Q124255702",
+  "en": "Jaecoo",
+  "de": "Jaecoo",
+  "country": "CN"
+ },
+ {
+  "id": "Q140235758",
+  "en": "Huajing",
+  "de": null,
+  "country": "CN"
+ },
+ {
+  "id": "Q14318",
+  "en": "Vitoria-Gasteiz",
+  "de": "Vitoria-Gasteiz",
+  "country": "ES"
+ },
+ {
+  "id": "Q66",
+  "en": "Boeing",
+  "de": "Boeing",
+  "country": "US"
+ },
+ {
+  "id": "Q59186",
+  "en": "Walter Aircraft Engines",
+  "de": "Walter Engines",
+  "country": "CZ"
+ },
+ {
+  "id": "Q144846",
+  "en": "Artés de Arcos",
+  "de": "Artés de Arcos",
+  "country": "ES"
+ },
+ {
+  "id": "Q161544",
+  "en": "Rheinmetall AG",
+  "de": "Rheinmetall",
+  "country": "DE"
+ },
+ {
+  "id": "Q163580",
+  "en": "Henschel & Sohn",
+  "de": "Henschel & Sohn",
+  "country": "DE"
+ },
+ {
+  "id": "Q176035",
+  "en": "Breguet Aviation",
+  "de": "Ateliers d’Aviation Louis Breguet",
+  "country": "FR"
+ },
+ {
+  "id": "Q193701",
+  "en": "SpaceX",
+  "de": "SpaceX",
+  "country": "US"
+ },
+ {
+  "id": "Q197706",
+  "en": "Zhengzhou Nissan Automobile Company",
+  "de": "Zhengzhou Nissan Automobile Company",
+  "country": "CN"
+ },
+ {
+  "id": "Q225483",
+  "en": "JDM",
+  "de": "JDM",
+  "country": "FR"
+ },
+ {
+  "id": "Q288484",
+  "en": null,
+  "de": null,
+  "country": "FR"
+ },
+ {
+  "id": "Q293615",
+  "en": "ÖAF",
+  "de": "ÖAF",
+  "country": "AT"
+ },
+ {
+  "id": "Q321830",
+  "en": "Tadano Faun",
+  "de": "Tadano Faun",
+  "country": "DE"
+ },
+ {
+  "id": "Q336811",
+  "en": null,
+  "de": null,
+  "country": "CZ"
+ },
+ {
+  "id": "Q365515",
+  "en": "Saurer",
+  "de": "Adolph Saurer AG",
+  "country": "CH"
+ },
+ {
+  "id": "Q457297",
+  "en": "Ambi Budd",
+  "de": "Ambi-Budd",
+  "country": "US"
+ },
+ {
+  "id": "Q459825",
+  "en": "Rosenbauer",
+  "de": "Rosenbauer",
+  "country": "AT"
+ },
+ {
+  "id": "Q488470",
+  "en": "Korea Aerospace Industries",
+  "de": "Korea Aerospace Industries",
+  "country": "KR"
+ },
+ {
+  "id": "Q539285",
+  "en": "Turcat-Méry",
+  "de": "Turcat-Méry",
+  "country": "FR"
+ },
+ {
+  "id": "Q618466",
+  "en": "Polski FIAT",
+  "de": "Polski FIAT",
+  "country": "PL"
+ },
+ {
+  "id": "Q623274",
+  "en": "Aquila Italiana",
+  "de": "Aquila Italiana",
+  "country": "IT"
+ },
+ {
+  "id": "Q662090",
+  "en": "Liebherr Group",
+  "de": "Liebherr",
+  "country": "CH"
+ },
+ {
+  "id": "Q692309",
+  "en": "Figoni et Falaschi",
+  "de": "Figoni & Falaschi",
+  "country": "FR"
+ },
+ {
+  "id": "Q733978",
+  "en": "Csepel",
+  "de": "Csepel",
+  "country": "HU"
+ },
+ {
+  "id": "Q739416",
+  "en": "BAE Systems",
+  "de": "BAE Systems",
+  "country": "GB"
+ },
+ {
+  "id": "Q750141",
+  "en": "McDonnell Aircraft Corporation",
+  "de": "McDonnell Aircraft Corporation",
+  "country": "US"
+ },
+ {
+  "id": "Q754109",
+  "en": "Ateliers de Construction Mecanique l'Aster",
+  "de": "Ateliers de Construction Mécanique l’Aster",
+  "country": "FR"
+ },
+ {
+  "id": "Q756669",
+  "en": "Ikarus",
+  "de": "Ikarus",
+  "country": "HU"
+ },
+ {
+  "id": "Q765583",
+  "en": "Officine Meccaniche",
+  "de": "Officine Meccaniche",
+  "country": "IT"
+ },
+ {
+  "id": "Q784898",
+  "en": "Büssing",
+  "de": "Büssing AG",
+  "country": "DE"
+ },
+ {
+  "id": "Q787501",
+  "en": "Automobile Craiova",
+  "de": "Automobile Craiova",
+  "country": "RO"
+ },
+ {
+  "id": "Q814717",
+  "en": "Beijing Foton Daimler Automotive",
+  "de": "Beijing Foton Daimler Automotive",
+  "country": "CN"
+ },
+ {
+  "id": "Q824408",
+  "en": "MZKT",
+  "de": "Minski Sawod Koljosnych Tjagatschei",
+  "country": "BY"
+ },
+ {
+  "id": "Q843965",
+  "en": "Gardner-Serpollet",
+  "de": "Gardner-Serpollet",
+  "country": "FR"
+ },
+ {
+  "id": "Q860390",
+  "en": "Commer",
+  "de": "Commer",
+  "country": "GB"
+ },
+ {
+  "id": "Q899183",
+  "en": "FMC Corporation",
+  "de": "FMC Corporation",
+  "country": "US"
+ },
+ {
+  "id": "Q954900",
+  "en": "TAM-Europe",
+  "de": "Tovarna Avtomobilov Maribor",
+  "country": "SI"
+ },
+ {
+  "id": "Q1052719",
+  "en": "Ceirano GB & C",
+  "de": "Ceirano",
+  "country": "IT"
+ },
+ {
+  "id": "Q1107602",
+  "en": "Colani vehicles",
+  "de": "Colani (Automarke)",
+  "country": "DE"
+ },
+ {
+  "id": "Q1157624",
+  "en": "Daimler Truck",
+  "de": "Daimler Truck",
+  "country": "DE"
+ },
+ {
+  "id": "Q1183915",
+  "en": "Delaunay-Belleville",
+  "de": "Delaunay-Belleville",
+  "country": "FR"
+ },
+ {
+  "id": "Q1260840",
+  "en": "Roman",
+  "de": "Roman",
+  "country": "RO"
+ },
+ {
+  "id": "Q1328397",
+  "en": "Hurtan",
+  "de": "Hurtan",
+  "country": "ES"
+ },
+ {
+  "id": "Q1393624",
+  "en": "Somua",
+  "de": "Somua",
+  "country": "FR"
+ },
+ {
+  "id": "Q1436920",
+  "en": "Ford of South Africa",
+  "de": "Ford Motor Company of Southern Africa",
+  "country": "ZA"
+ },
+ {
+  "id": "Q1437016",
+  "en": "Ford Vietnam Limited",
+  "de": "Ford Vietnam",
+  "country": "VN"
+ },
+ {
+  "id": "Q1462485",
+  "en": "Lohr Industrie",
+  "de": "Lohr Industrie",
+  "country": "FR"
+ },
+ {
+  "id": "Q1467616",
+  "en": "Matford",
+  "de": "Matford",
+  "country": "FR"
+ },
+ {
+  "id": "Q1470870",
+  "en": "Fruehauf Trailer Corporation",
+  "de": "Fruehauf Corporation",
+  "country": "US"
+ },
+ {
+  "id": "Q1475085",
+  "en": "General Motors of Canada",
+  "de": "General Motors of Canada",
+  "country": "CA"
+ },
+ {
+  "id": "Q1475924",
+  "en": "Scammell",
+  "de": "Scammell",
+  "country": "GB"
+ },
+ {
+  "id": "Q1477661",
+  "en": "PACCAR",
+  "de": "Paccar",
+  "country": "US"
+ },
+ {
+  "id": "Q1539334",
+  "en": "Gottfried Lindner AG",
+  "de": "Gottfried Lindner AG",
+  "country": "DE"
+ },
+ {
+  "id": "Q1592799",
+  "en": "VEB Hebezeugwerk Sebnitz",
+  "de": "Hebezeugwerk Sebnitz",
+  "country": "DE"
+ },
+ {
+  "id": "Q1677322",
+  "en": "Jackson Automobile Company",
+  "de": "Jackson Automobile Company",
+  "country": "US"
+ },
+ {
+  "id": "Q1785985",
+  "en": "Kraftfahrzeugwerk \"Ernst Grube\" Werdau",
+  "de": "Kraftfahrzeugwerk „Ernst Grube“ Werdau",
+  "country": "DD"
+ },
+ {
+  "id": "Q1817947",
+  "en": "Oakland Motor Car Company",
+  "de": "Oakland",
+  "country": "US"
+ },
+ {
+  "id": "Q1873202",
+  "en": "Luchterhand & Freytag",
+  "de": "Luchterhand & Freytag",
+  "country": "DE"
+ },
+ {
+  "id": "Q1964604",
+  "en": "Nanjing Vehicle",
+  "de": "Nanjing Vehicle",
+  "country": "CN"
+ },
+ {
+  "id": "Q2116128",
+  "en": "Tulamashzavod",
+  "de": "Tulamaschsawod",
+  "country": "SU"
+ },
+ {
+  "id": "Q2143828",
+  "en": "Ursus",
+  "de": "Ursus",
+  "country": "PL"
+ },
+ {
+  "id": "Q2148293",
+  "en": "Phänomen",
+  "de": "Phänomen",
+  "country": "DE"
+ },
+ {
+  "id": "Q2381695",
+  "en": "SNVI",
+  "de": "SNVI",
+  "country": "DZ"
+ },
+ {
+  "id": "Q2447041",
+  "en": "Toyopet",
+  "de": "Toyopet",
+  "country": "JP"
+ },
+ {
+  "id": "Q2447605",
+  "en": "Tracta",
+  "de": "Tracta",
+  "country": "FR"
+ },
+ {
+  "id": "Q2699663",
+  "en": "Laffly",
+  "de": "Laffly",
+  "country": "FR"
+ },
+ {
+  "id": "Q3071295",
+  "en": "Fiat Industrial Vehicles",
+  "de": null,
+  "country": "IT"
+ },
+ {
+  "id": "Q3073139",
+  "en": "TEDOM",
+  "de": "TEDOM",
+  "country": "CZ"
+ },
+ {
+  "id": "Q3817842",
+  "en": "Fujian Motors Group",
+  "de": null,
+  "country": "CN"
+ },
+ {
+  "id": "Q4168370",
+  "en": "Drogobych truck crane plant",
+  "de": null,
+  "country": "UA"
+ },
+ {
+  "id": "Q4248074",
+  "en": "Kurgan Wheel Tractor Plant",
+  "de": "Kurganski Sawod Koljosnych Tjagatschei",
+  "country": "RU"
+ },
+ {
+  "id": "Q4347694",
+  "en": "Hägglund & Söner",
+  "de": null,
+  "country": "SE"
+ },
+ {
+  "id": "Q4577956",
+  "en": "Aermacchi",
+  "de": "Aermacchi",
+  "country": "IT"
+ },
+ {
+  "id": "Q4834519",
+  "en": "BAE Systems AB",
+  "de": "BAE Systems AB",
+  "country": "SE"
+ },
+ {
+  "id": "Q5037267",
+  "en": "Car de Luxe",
+  "de": "De Luxe Motor Car Company",
+  "country": "US"
+ },
+ {
+  "id": "Q5153675",
+  "en": "Commonwealth",
+  "de": "Commonwealth Motors Corporation",
+  "country": "US"
+ },
+ {
+  "id": "Q5475619",
+  "en": "Four Wheel Drive",
+  "de": "FWD Corporation",
+  "country": "US"
+ }
+]

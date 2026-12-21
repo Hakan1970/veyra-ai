@@ -1,3 +1,7 @@
 node_modules
 dist/
 release/
+
+# Fahrzeugdatenbank: Download-Caches
+tools/vehicle-db/cache/
+tools/vehicle-db/sources/*/raw/

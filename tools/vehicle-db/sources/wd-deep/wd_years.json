@@ -1,0 +1,3267 @@
+{
+ "Q1002777": {
+  "start": 1929,
+  "end": 1931,
+  "via": "P580 on P31, P582 on P31"
+ },
+ "Q1002813": {
+  "start": 2005,
+  "end": 2011,
+  "via": "description"
+ },
+ "Q1025166": {
+  "start": 1981,
+  "end": 1988,
+  "via": "description"
+ },
+ "Q10263733": {
+  "start": 2001,
+  "end": 2005,
+  "via": "description"
+ },
+ "Q103839807": {
+  "start": 1913,
+  "end": 1926,
+  "via": "description"
+ },
+ "Q105062404": {
+  "start": 1981,
+  "end": 1981,
+  "via": "P580 on P1071, P582 on P1071"
+ },
+ "Q105605010": {
+  "start": 2020,
+  "end": null,
+  "via": "description"
+ },
+ "Q1061190": {
+  "start": 1950,
+  "end": 1951,
+  "via": "description"
+ },
+ "Q1061211": {
+  "start": 1949,
+  "end": 1950,
+  "via": "description"
+ },
+ "Q106244191": {
+  "start": 2020,
+  "end": null,
+  "via": "label"
+ },
+ "Q106352932": {
+  "start": 2020,
+  "end": null,
+  "via": "description"
+ },
+ "Q106762663": {
+  "start": 1961,
+  "end": 1967,
+  "via": "label"
+ },
+ "Q106847504": {
+  "start": 1963,
+  "end": 1967,
+  "via": "label"
+ },
+ "Q10716690": {
+  "start": 1984,
+  "end": 1990,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q107570784": {
+  "start": 2011,
+  "end": 2021,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q1075802": {
+  "start": 1993,
+  "end": 1998,
+  "via": "description"
+ },
+ "Q10859812": {
+  "start": 1960,
+  "end": 1980,
+  "via": "description"
+ },
+ "Q1088711": {
+  "start": 1994,
+  "end": 2001,
+  "via": "description"
+ },
+ "Q1088751": {
+  "start": 1940,
+  "end": 1996,
+  "via": "description"
+ },
+ "Q1093538": {
+  "start": 1986,
+  "end": 1998,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q1093649": {
+  "start": 1994,
+  "end": 2006,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q1093703": {
+  "start": 1947,
+  "end": 1981,
+  "via": "description"
+ },
+ "Q110197291": {
+  "start": 1981,
+  "end": 1993,
+  "via": "description"
+ },
+ "Q110197292": {
+  "start": 1993,
+  "end": 2006,
+  "via": "description"
+ },
+ "Q110291946": {
+  "start": 2006,
+  "end": 2013,
+  "via": "label"
+ },
+ "Q1109155": {
+  "start": 1979,
+  "end": null,
+  "via": "description"
+ },
+ "Q111019635": {
+  "start": 2013,
+  "end": 2023,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q111019741": {
+  "start": 2013,
+  "end": 2023,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q11171806": {
+  "start": 2003,
+  "end": 2016,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q1120173": {
+  "start": 1924,
+  "end": 1929,
+  "via": "description"
+ },
+ "Q112111632": {
+  "start": 2021,
+  "end": 2023,
+  "via": "P580 on P2043, P582 on P2043"
+ },
+ "Q11212731": {
+  "start": 1941,
+  "end": 1988,
+  "via": "description"
+ },
+ "Q1126576": {
+  "start": 1965,
+  "end": 1969,
+  "via": "description"
+ },
+ "Q1130052": {
+  "start": 1997,
+  "end": 2014,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q1130587": {
+  "start": 2015,
+  "end": null,
+  "via": "P580 on P279"
+ },
+ "Q1130681": {
+  "start": 1955,
+  "end": 1966,
+  "via": "description"
+ },
+ "Q1130811": {
+  "start": 2002,
+  "end": 2003,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q1130996": {
+  "start": 2003,
+  "end": 2010,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q113159378": {
+  "start": 2015,
+  "end": null,
+  "via": "P580 on P279"
+ },
+ "Q11316937": {
+  "start": 2013,
+  "end": 2021,
+  "via": "P580 on P2043, P582 on P2043"
+ },
+ "Q1132584": {
+  "start": 2004,
+  "end": 2012,
+  "via": "description"
+ },
+ "Q11338232": {
+  "start": 2000,
+  "end": 2008,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q1134042": {
+  "start": 1970,
+  "end": 2012,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q1140003": {
+  "start": 1989,
+  "end": 2012,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q1142339": {
+  "start": 1968,
+  "end": 2019,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q1144957": {
+  "start": 1899,
+  "end": 1902,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q1149475": {
+  "start": 2002,
+  "end": 2012,
+  "via": "P580 on P2048, P582 on P2048"
+ },
+ "Q115210552": {
+  "start": 1982,
+  "end": 1991,
+  "via": "description"
+ },
+ "Q1155877": {
+  "start": 1924,
+  "end": 1929,
+  "via": "description"
+ },
+ "Q1155910": {
+  "start": 2004,
+  "end": null,
+  "via": "description"
+ },
+ "Q115867933": {
+  "start": 1975,
+  "end": 1979,
+  "via": "label"
+ },
+ "Q116498790": {
+  "start": 1901,
+  "end": 1912,
+  "via": "P580 on P527, P582 on P527"
+ },
+ "Q1165231": {
+  "start": 2005,
+  "end": 2012,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q1165443": {
+  "start": 1998,
+  "end": 2019,
+  "via": "P580 on P1071, P582 on P1071"
+ },
+ "Q11692091": {
+  "start": 2000,
+  "end": 2011,
+  "via": "description"
+ },
+ "Q117429310": {
+  "start": 1970,
+  "end": 1972,
+  "via": "label"
+ },
+ "Q117429373": {
+  "start": 1973,
+  "end": 1977,
+  "via": "description"
+ },
+ "Q11764777": {
+  "start": 1977,
+  "end": 1993,
+  "via": "description"
+ },
+ "Q118220416": {
+  "start": 1993,
+  "end": 2006,
+  "via": "description"
+ },
+ "Q118220453": {
+  "start": 1993,
+  "end": 2006,
+  "via": "description"
+ },
+ "Q119625145": {
+  "start": 1998,
+  "end": 2013,
+  "via": "label"
+ },
+ "Q119890456": {
+  "start": 1902,
+  "end": 1903,
+  "via": "description"
+ },
+ "Q12062534": {
+  "start": 2010,
+  "end": 2017,
+  "via": "P580 on P2348, P582 on P2348"
+ },
+ "Q120707657": {
+  "start": 1967,
+  "end": 1968,
+  "via": "label"
+ },
+ "Q1208796": {
+  "start": 1999,
+  "end": 2016,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q121562": {
+  "start": 1974,
+  "end": 1984,
+  "via": "description"
+ },
+ "Q121593921": {
+  "start": 1975,
+  "end": 1978,
+  "via": "label"
+ },
+ "Q12217486": {
+  "start": 1970,
+  "end": 1979,
+  "via": "label"
+ },
+ "Q123311118": {
+  "start": 1908,
+  "end": 1910,
+  "via": "description"
+ },
+ "Q123311145": {
+  "start": 1907,
+  "end": 1909,
+  "via": "description"
+ },
+ "Q123311154": {
+  "start": 1922,
+  "end": 1928,
+  "via": "description"
+ },
+ "Q1234107": {
+  "start": 1962,
+  "end": 1965,
+  "via": "description"
+ },
+ "Q1234126": {
+  "start": 1982,
+  "end": 1989,
+  "via": "description"
+ },
+ "Q1234174": {
+  "start": 1946,
+  "end": 1949,
+  "via": "description"
+ },
+ "Q12415566": {
+  "start": 2009,
+  "end": 2014,
+  "via": "description"
+ },
+ "Q124536262": {
+  "start": null,
+  "end": 2013,
+  "via": "P582 on P176"
+ },
+ "Q124572479": {
+  "start": 2010,
+  "end": 2015,
+  "via": "description"
+ },
+ "Q125316218": {
+  "start": 1927,
+  "end": null,
+  "via": "description"
+ },
+ "Q1261428": {
+  "start": 2006,
+  "end": 2012,
+  "via": "description"
+ },
+ "Q1268524": {
+  "start": 1987,
+  "end": 1991,
+  "via": "description"
+ },
+ "Q1271445": {
+  "start": 2002,
+  "end": 2005,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q12740284": {
+  "start": 1960,
+  "end": 1995,
+  "via": "description, P582 on P793"
+ },
+ "Q1284007": {
+  "start": 1991,
+  "end": 2002,
+  "via": "P580 on P279, P582 on P279"
+ },
+ "Q1285327": {
+  "start": 1926,
+  "end": 1933,
+  "via": "description"
+ },
+ "Q128873": {
+  "start": 1990,
+  "end": 1993,
+  "via": "description"
+ },
+ "Q1291757": {
+  "start": 1963,
+  "end": null,
+  "via": "description"
+ },
+ "Q1292503": {
+  "start": 1995,
+  "end": 2001,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q130383635": {
+  "start": 1985,
+  "end": 1988,
+  "via": "label"
+ },
+ "Q130386454": {
+  "start": 1985,
+  "end": 1988,
+  "via": "label"
+ },
+ "Q131339964": {
+  "start": 1998,
+  "end": null,
+  "via": "P580 on P516"
+ },
+ "Q131343421": {
+  "start": 2016,
+  "end": 2023,
+  "via": "P580 on P527, P582 on P527"
+ },
+ "Q131471422": {
+  "start": 1924,
+  "end": null,
+  "via": "description"
+ },
+ "Q1316729": {
+  "start": 1929,
+  "end": 1934,
+  "via": "description"
+ },
+ "Q1338466": {
+  "start": 2005,
+  "end": 2012,
+  "via": "description"
+ },
+ "Q1342273": {
+  "start": 1962,
+  "end": 1980,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q1343719": {
+  "start": 2012,
+  "end": 2019,
+  "via": "description"
+ },
+ "Q1347004": {
+  "start": 1969,
+  "end": 1976,
+  "via": "description"
+ },
+ "Q1352054": {
+  "start": 2000,
+  "end": 2005,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q135486787": {
+  "start": 1962,
+  "end": null,
+  "via": "description"
+ },
+ "Q135552983": {
+  "start": 1969,
+  "end": 1972,
+  "via": "label"
+ },
+ "Q1355779": {
+  "start": 1973,
+  "end": 1999,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q135616237": {
+  "start": 1973,
+  "end": 1978,
+  "via": "label"
+ },
+ "Q1356220": {
+  "start": 1986,
+  "end": 1993,
+  "via": "description"
+ },
+ "Q135727311": {
+  "start": 1998,
+  "end": 2005,
+  "via": "description"
+ },
+ "Q135727678": {
+  "start": 2005,
+  "end": 2014,
+  "via": "description"
+ },
+ "Q135728094": {
+  "start": 2014,
+  "end": 2021,
+  "via": "description"
+ },
+ "Q135728097": {
+  "start": 2021,
+  "end": null,
+  "via": "description"
+ },
+ "Q135761216": {
+  "start": 1975,
+  "end": 1980,
+  "via": "label"
+ },
+ "Q135987951": {
+  "start": 1981,
+  "end": 1989,
+  "via": "label"
+ },
+ "Q1360881": {
+  "start": 1972,
+  "end": null,
+  "via": "P580 on P793"
+ },
+ "Q1362760": {
+  "start": 1983,
+  "end": 1995,
+  "via": "P580 on P793, P582 on P516"
+ },
+ "Q136677702": {
+  "start": 2025,
+  "end": null,
+  "via": "description"
+ },
+ "Q1374737": {
+  "start": 2006,
+  "end": 2009,
+  "via": "P580 on P279, P582 on P279"
+ },
+ "Q137591949": {
+  "start": 1953,
+  "end": 1955,
+  "via": "label"
+ },
+ "Q138796778": {
+  "start": 1914,
+  "end": 1923,
+  "via": "description"
+ },
+ "Q138866639": {
+  "start": 1971,
+  "end": 1976,
+  "via": "label"
+ },
+ "Q1389601": {
+  "start": 1978,
+  "end": 2002,
+  "via": "description"
+ },
+ "Q139819021": {
+  "start": 1971,
+  "end": 1976,
+  "via": "label"
+ },
+ "Q139843358": {
+  "start": 1961,
+  "end": 1964,
+  "via": "label"
+ },
+ "Q139940950": {
+  "start": 1926,
+  "end": 1930,
+  "via": "description"
+ },
+ "Q1402888": {
+  "start": 2004,
+  "end": 2022,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q1406171": {
+  "start": 2002,
+  "end": 2008,
+  "via": "description"
+ },
+ "Q140629039": {
+  "start": 1919,
+  "end": 1926,
+  "via": "description"
+ },
+ "Q1407609": {
+  "start": 1948,
+  "end": 1953,
+  "via": "description"
+ },
+ "Q1407637": {
+  "start": 1963,
+  "end": 1968,
+  "via": "description"
+ },
+ "Q1407704": {
+  "start": 1952,
+  "end": 1953,
+  "via": "description"
+ },
+ "Q141104867": {
+  "start": 1994,
+  "end": 2003,
+  "via": "label"
+ },
+ "Q141108111": {
+  "start": 2003,
+  "end": 2010,
+  "via": "label"
+ },
+ "Q141128167": {
+  "start": 1963,
+  "end": 1966,
+  "via": "description"
+ },
+ "Q1412098": {
+  "start": 2001,
+  "end": null,
+  "via": "P580 on P516"
+ },
+ "Q141497221": {
+  "start": 2019,
+  "end": 2022,
+  "via": "label"
+ },
+ "Q141566879": {
+  "start": 1977,
+  "end": 1990,
+  "via": "label"
+ },
+ "Q141794": {
+  "start": 1909,
+  "end": 1922,
+  "via": "description"
+ },
+ "Q1418315": {
+  "start": 1992,
+  "end": 1999,
+  "via": "description"
+ },
+ "Q1419007": {
+  "start": 2012,
+  "end": null,
+  "via": "P580 on P279"
+ },
+ "Q1420047": {
+  "start": 1976,
+  "end": 2004,
+  "via": "description"
+ },
+ "Q1421661": {
+  "start": 2026,
+  "end": null,
+  "via": "P580 on P279"
+ },
+ "Q1424429": {
+  "start": 1957,
+  "end": 1972,
+  "via": "description"
+ },
+ "Q1428966": {
+  "start": 1989,
+  "end": 1994,
+  "via": "description"
+ },
+ "Q143134": {
+  "start": 1951,
+  "end": 1962,
+  "via": "description"
+ },
+ "Q1436972": {
+  "start": 1955,
+  "end": 1968,
+  "via": "description"
+ },
+ "Q1437002": {
+  "start": 1972,
+  "end": 1976,
+  "via": "description"
+ },
+ "Q1439980": {
+  "start": 1927,
+  "end": 1930,
+  "via": "description"
+ },
+ "Q1447622": {
+  "start": 1926,
+  "end": 1930,
+  "via": "description"
+ },
+ "Q1451157": {
+  "start": 1992,
+  "end": 2011,
+  "via": "description"
+ },
+ "Q14551965": {
+  "start": 2006,
+  "end": 2014,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q1468178": {
+  "start": 2009,
+  "end": 2012,
+  "via": "description"
+ },
+ "Q14702858": {
+  "start": 1913,
+  "end": 1915,
+  "via": "description"
+ },
+ "Q1471140": {
+  "start": 1982,
+  "end": 1988,
+  "via": "description"
+ },
+ "Q1472272": {
+  "start": 1953,
+  "end": 1975,
+  "via": "description"
+ },
+ "Q1473304": {
+  "start": 1966,
+  "end": 1979,
+  "via": "description"
+ },
+ "Q1473317": {
+  "start": 2006,
+  "end": 2020,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q1474219": {
+  "start": 1929,
+  "end": 1935,
+  "via": "description"
+ },
+ "Q1496020": {
+  "start": 1927,
+  "end": 1931,
+  "via": "description"
+ },
+ "Q1498471": {
+  "start": 1961,
+  "end": 1965,
+  "via": "description"
+ },
+ "Q1500251": {
+  "start": 1961,
+  "end": 1973,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q1506812": {
+  "start": 2005,
+  "end": 2012,
+  "via": "description"
+ },
+ "Q1507706": {
+  "start": 1958,
+  "end": 1969,
+  "via": "description"
+ },
+ "Q1508836": {
+  "start": 1965,
+  "end": 1973,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q1510174": {
+  "start": 2003,
+  "end": 2011,
+  "via": "description"
+ },
+ "Q15110360": {
+  "start": 1905,
+  "end": 1909,
+  "via": "description"
+ },
+ "Q15110391": {
+  "start": 1911,
+  "end": 1925,
+  "via": "description"
+ },
+ "Q1511429": {
+  "start": 1993,
+  "end": 1996,
+  "via": "P580 on P279, description"
+ },
+ "Q15116557": {
+  "start": 1906,
+  "end": 1910,
+  "via": "description"
+ },
+ "Q1512177": {
+  "start": 1928,
+  "end": 1934,
+  "via": "description"
+ },
+ "Q1517099": {
+  "start": 1977,
+  "end": 1984,
+  "via": "description"
+ },
+ "Q1518795": {
+  "start": 1991,
+  "end": 1995,
+  "via": "description"
+ },
+ "Q1519939": {
+  "start": 2000,
+  "end": 2005,
+  "via": "description"
+ },
+ "Q1538410": {
+  "start": 1964,
+  "end": 1967,
+  "via": "description"
+ },
+ "Q15393293": {
+  "start": 1938,
+  "end": 1943,
+  "via": "description"
+ },
+ "Q15393306": {
+  "start": 1958,
+  "end": 1960,
+  "via": "description"
+ },
+ "Q15393320": {
+  "start": 1929,
+  "end": 1936,
+  "via": "description"
+ },
+ "Q15393326": {
+  "start": 1936,
+  "end": 1944,
+  "via": "description"
+ },
+ "Q15393693": {
+  "start": 1965,
+  "end": 1967,
+  "via": "description"
+ },
+ "Q15394012": {
+  "start": 1928,
+  "end": 1929,
+  "via": "description"
+ },
+ "Q15394021": {
+  "start": 1927,
+  "end": 1928,
+  "via": "description"
+ },
+ "Q15402162": {
+  "start": 1965,
+  "end": 1972,
+  "via": "description"
+ },
+ "Q1541682": {
+  "start": 2006,
+  "end": 2013,
+  "via": "description"
+ },
+ "Q1542087": {
+  "start": 2014,
+  "end": null,
+  "via": "P580 on P176"
+ },
+ "Q15427485": {
+  "start": 1934,
+  "end": 1936,
+  "via": "description"
+ },
+ "Q1548674": {
+  "start": 1948,
+  "end": 1971,
+  "via": "description"
+ },
+ "Q15487020": {
+  "start": 1937,
+  "end": 1941,
+  "via": "description"
+ },
+ "Q15487762": {
+  "start": 1938,
+  "end": 1939,
+  "via": "description"
+ },
+ "Q1548916": {
+  "start": 1973,
+  "end": 1997,
+  "via": "description"
+ },
+ "Q1569892": {
+  "start": 1970,
+  "end": 1975,
+  "via": "description"
+ },
+ "Q1576663": {
+  "start": 1950,
+  "end": 1960,
+  "via": "P580 on P2348, P582 on P2348"
+ },
+ "Q1581540": {
+  "start": 1995,
+  "end": null,
+  "via": "description"
+ },
+ "Q15834859": {
+  "start": 1932,
+  "end": 1933,
+  "via": "description"
+ },
+ "Q15921870": {
+  "start": 1982,
+  "end": 1989,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q15972281": {
+  "start": 1958,
+  "end": 1960,
+  "via": "description"
+ },
+ "Q15977234": {
+  "start": 2008,
+  "end": 2012,
+  "via": "description"
+ },
+ "Q16039828": {
+  "start": 1974,
+  "end": 1989,
+  "via": "label"
+ },
+ "Q16040478": {
+  "start": 1955,
+  "end": 1956,
+  "via": "description"
+ },
+ "Q16040480": {
+  "start": 1956,
+  "end": 1958,
+  "via": "description"
+ },
+ "Q16041093": {
+  "start": 1997,
+  "end": 2003,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q16041198": {
+  "start": 1984,
+  "end": 1997,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q1619367": {
+  "start": 1957,
+  "end": 2014,
+  "via": "description"
+ },
+ "Q1624340": {
+  "start": 1985,
+  "end": 2011,
+  "via": "P580 on P144, P582 on P144"
+ },
+ "Q1624341": {
+  "start": 1963,
+  "end": 1965,
+  "via": "description"
+ },
+ "Q1626569": {
+  "start": 1995,
+  "end": 2001,
+  "via": "description"
+ },
+ "Q1626675": {
+  "start": 1963,
+  "end": 1964,
+  "via": "description"
+ },
+ "Q1626684": {
+  "start": 1966,
+  "end": 1970,
+  "via": "description"
+ },
+ "Q16320346": {
+  "start": null,
+  "end": 2014,
+  "via": "P2669 on P527"
+ },
+ "Q16325434": {
+  "start": 2014,
+  "end": 2021,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q1633820": {
+  "start": 1935,
+  "end": 1938,
+  "via": "description"
+ },
+ "Q1633863": {
+  "start": 1940,
+  "end": 1942,
+  "via": "description"
+ },
+ "Q1635568": {
+  "start": 2022,
+  "end": null,
+  "via": "P580 on P279"
+ },
+ "Q1635616": {
+  "start": 1996,
+  "end": 2000,
+  "via": "description"
+ },
+ "Q1652882": {
+  "start": 1954,
+  "end": 1970,
+  "via": "description"
+ },
+ "Q1658078": {
+  "start": 1996,
+  "end": 2006,
+  "via": "description"
+ },
+ "Q165830": {
+  "start": 1912,
+  "end": null,
+  "via": "description"
+ },
+ "Q16595562": {
+  "start": 1983,
+  "end": 1989,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q16595566": {
+  "start": 1998,
+  "end": 2001,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q16595574": {
+  "start": 2007,
+  "end": 2015,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q16595579": {
+  "start": 1995,
+  "end": 2002,
+  "via": "description"
+ },
+ "Q16595583": {
+  "start": 2002,
+  "end": 2010,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q16595586": {
+  "start": 2008,
+  "end": 2016,
+  "via": "description"
+ },
+ "Q1660291": {
+  "start": 1974,
+  "end": 1975,
+  "via": "label"
+ },
+ "Q16673002": {
+  "start": 1947,
+  "end": 1965,
+  "via": "description"
+ },
+ "Q16735809": {
+  "start": 2023,
+  "end": null,
+  "via": "P580 on P176"
+ },
+ "Q1678526": {
+  "start": 2010,
+  "end": 2019,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q1680207": {
+  "start": 1975,
+  "end": 1982,
+  "via": "description"
+ },
+ "Q1694689": {
+  "start": 1978,
+  "end": 1980,
+  "via": "description"
+ },
+ "Q1698418": {
+  "start": 1967,
+  "end": 1973,
+  "via": "description"
+ },
+ "Q17145711": {
+  "start": 2013,
+  "end": null,
+  "via": "P580 on P516"
+ },
+ "Q1716828": {
+  "start": 1962,
+  "end": 1965,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q1726174": {
+  "start": 1956,
+  "end": 1958,
+  "via": "description"
+ },
+ "Q17379569": {
+  "start": 1978,
+  "end": 1983,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q1739972": {
+  "start": 1985,
+  "end": 2000,
+  "via": "description"
+ },
+ "Q174366": {
+  "start": 2000,
+  "end": 2010,
+  "via": "description"
+ },
+ "Q17461003": {
+  "start": 2014,
+  "end": null,
+  "via": "description"
+ },
+ "Q1746925": {
+  "start": 1928,
+  "end": 1932,
+  "via": "description"
+ },
+ "Q1749138": {
+  "start": 2010,
+  "end": 2017,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q17521207": {
+  "start": 1932,
+  "end": 1934,
+  "via": "description"
+ },
+ "Q1752779": {
+  "start": 1990,
+  "end": 1997,
+  "via": "description"
+ },
+ "Q1752896": {
+  "start": 1979,
+  "end": 1984,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q17575633": {
+  "start": 1983,
+  "end": 1985,
+  "via": "description"
+ },
+ "Q17592303": {
+  "start": 1933,
+  "end": 1934,
+  "via": "description"
+ },
+ "Q17638042": {
+  "start": 1984,
+  "end": 1989,
+  "via": "description"
+ },
+ "Q1768347": {
+  "start": 1996,
+  "end": 2003,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q1782600": {
+  "start": 1925,
+  "end": 1929,
+  "via": "description"
+ },
+ "Q1790025": {
+  "start": 1931,
+  "end": 1936,
+  "via": "description"
+ },
+ "Q18011551": {
+  "start": null,
+  "end": 2021,
+  "via": "P2669 on P527"
+ },
+ "Q180270": {
+  "start": 2012,
+  "end": null,
+  "via": "description"
+ },
+ "Q1804278": {
+  "start": 1973,
+  "end": 1979,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q1805834": {
+  "start": null,
+  "end": 2001,
+  "via": "P582 on P176"
+ },
+ "Q18145995": {
+  "start": 2002,
+  "end": 2014,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q1818526": {
+  "start": 2002,
+  "end": 2016,
+  "via": "P580 on P279, P582 on P279"
+ },
+ "Q1820023": {
+  "start": 1971,
+  "end": 1978,
+  "via": "description"
+ },
+ "Q1820293": {
+  "start": 2003,
+  "end": 2015,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q1825719": {
+  "start": 1949,
+  "end": 1954,
+  "via": "description"
+ },
+ "Q18412531": {
+  "start": 1907,
+  "end": 1910,
+  "via": "description"
+ },
+ "Q18510094": {
+  "start": 1912,
+  "end": 1914,
+  "via": "description"
+ },
+ "Q1851695": {
+  "start": 1981,
+  "end": 1994,
+  "via": "description"
+ },
+ "Q1851864": {
+  "start": 1996,
+  "end": 1999,
+  "via": "description"
+ },
+ "Q18589871": {
+  "start": 2007,
+  "end": null,
+  "via": "description"
+ },
+ "Q18589872": {
+  "start": 1995,
+  "end": 2001,
+  "via": "description, P582 on P516"
+ },
+ "Q18610895": {
+  "start": 2004,
+  "end": 2010,
+  "via": "description"
+ },
+ "Q1871280": {
+  "start": 1974,
+  "end": 1982,
+  "via": "description"
+ },
+ "Q187798": {
+  "start": 1982,
+  "end": 1983,
+  "via": "description"
+ },
+ "Q1881453": {
+  "start": 1934,
+  "end": 1936,
+  "via": "description"
+ },
+ "Q188162": {
+  "start": 2004,
+  "end": 2007,
+  "via": "description"
+ },
+ "Q1921175": {
+  "start": 1930,
+  "end": 1938,
+  "via": "description"
+ },
+ "Q1921308": {
+  "start": 1989,
+  "end": 2001,
+  "via": "description"
+ },
+ "Q1921320": {
+  "start": 2001,
+  "end": 2011,
+  "via": "description"
+ },
+ "Q1921351": {
+  "start": 1996,
+  "end": 2013,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q1921354": {
+  "start": 1934,
+  "end": 1936,
+  "via": "description"
+ },
+ "Q1922450": {
+  "start": 1956,
+  "end": 1970,
+  "via": "description"
+ },
+ "Q1924133": {
+  "start": 1925,
+  "end": 1927,
+  "via": "description"
+ },
+ "Q1939855": {
+  "start": 1997,
+  "end": 2017,
+  "via": "description"
+ },
+ "Q195318": {
+  "start": 1974,
+  "end": 1989,
+  "via": "description"
+ },
+ "Q196120": {
+  "start": 1934,
+  "end": 1935,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q1968408": {
+  "start": 2003,
+  "end": 2007,
+  "via": "description"
+ },
+ "Q19787640": {
+  "start": 2015,
+  "end": null,
+  "via": "P580 on P176"
+ },
+ "Q1980591": {
+  "start": 2001,
+  "end": null,
+  "via": "P580 on P516"
+ },
+ "Q1986979": {
+  "start": 1961,
+  "end": 1967,
+  "via": "description"
+ },
+ "Q1993748": {
+  "start": 2006,
+  "end": 2019,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q1993805": {
+  "start": 2026,
+  "end": null,
+  "via": "P580 on P279"
+ },
+ "Q19978000": {
+  "start": 1960,
+  "end": 1962,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q20018599": {
+  "start": 1923,
+  "end": 1926,
+  "via": "description"
+ },
+ "Q20062650": {
+  "start": 1926,
+  "end": 1940,
+  "via": "description"
+ },
+ "Q20182738": {
+  "start": 1960,
+  "end": 1971,
+  "via": "description"
+ },
+ "Q2018846": {
+  "start": 1995,
+  "end": 2003,
+  "via": "description"
+ },
+ "Q2025180": {
+  "start": 1984,
+  "end": 1993,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q2031285": {
+  "start": 1968,
+  "end": 2004,
+  "via": "P580 on P279, P582 on P279"
+ },
+ "Q204573": {
+  "start": 1999,
+  "end": 2016,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q20538511": {
+  "start": 1993,
+  "end": null,
+  "via": "P580 on P17"
+ },
+ "Q2065205": {
+  "start": 1955,
+  "end": 1963,
+  "via": "description"
+ },
+ "Q20653715": {
+  "start": 2000,
+  "end": 2007,
+  "via": "label"
+ },
+ "Q207976": {
+  "start": 2001,
+  "end": 2001,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q20825949": {
+  "start": 2007,
+  "end": 2015,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q20826182": {
+  "start": 1849,
+  "end": 1915,
+  "via": "description"
+ },
+ "Q20889503": {
+  "start": 1975,
+  "end": 1978,
+  "via": "P580 on P1071, P582 on P1071"
+ },
+ "Q20916608": {
+  "start": 2021,
+  "end": null,
+  "via": "P580 on P2283"
+ },
+ "Q20965597": {
+  "start": 2015,
+  "end": 2021,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q20973686": {
+  "start": 1926,
+  "end": 1930,
+  "via": "description"
+ },
+ "Q209927": {
+  "start": 1935,
+  "end": null,
+  "via": "description"
+ },
+ "Q2099843": {
+  "start": 1951,
+  "end": 1953,
+  "via": "description"
+ },
+ "Q2103975": {
+  "start": 1960,
+  "end": 1964,
+  "via": "description"
+ },
+ "Q2104548": {
+  "start": 1963,
+  "end": 1989,
+  "via": "label"
+ },
+ "Q2119417": {
+  "start": 2012,
+  "end": 2022,
+  "via": "P580 on P2049, P582 on P2049"
+ },
+ "Q21208921": {
+  "start": 2013,
+  "end": 2020,
+  "via": "P580 on P2043, P582 on P2043"
+ },
+ "Q21233165": {
+  "start": 2011,
+  "end": 2021,
+  "via": "description"
+ },
+ "Q2124121": {
+  "start": 1931,
+  "end": 1935,
+  "via": "description"
+ },
+ "Q213239": {
+  "start": 1931,
+  "end": 1933,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q2140029": {
+  "start": 1991,
+  "end": 1998,
+  "via": "description"
+ },
+ "Q2143864": {
+  "start": 1995,
+  "end": 1999,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q21484854": {
+  "start": 1934,
+  "end": 1937,
+  "via": "description"
+ },
+ "Q215715": {
+  "start": 1983,
+  "end": null,
+  "via": "P580 on P516"
+ },
+ "Q220235": {
+  "start": 1953,
+  "end": 1972,
+  "via": "description"
+ },
+ "Q221754": {
+  "start": 2005,
+  "end": 2011,
+  "via": "description"
+ },
+ "Q2262352": {
+  "start": 1975,
+  "end": 1985,
+  "via": "description"
+ },
+ "Q22677640": {
+  "start": 1936,
+  "end": 1939,
+  "via": "description"
+ },
+ "Q22752926": {
+  "start": 2016,
+  "end": 2021,
+  "via": "P580 on P2048, P582 on P2048"
+ },
+ "Q2299889": {
+  "start": 2005,
+  "end": 2012,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q23042032": {
+  "start": 1932,
+  "end": 1949,
+  "via": "description"
+ },
+ "Q23306999": {
+  "start": 2021,
+  "end": null,
+  "via": "P580 on P2283"
+ },
+ "Q2342984": {
+  "start": 1969,
+  "end": 1981,
+  "via": "description"
+ },
+ "Q2348005": {
+  "start": 1920,
+  "end": 1924,
+  "via": "description"
+ },
+ "Q2352340": {
+  "start": 2000,
+  "end": 2009,
+  "via": "label"
+ },
+ "Q23637310": {
+  "start": 2017,
+  "end": 2023,
+  "via": "description"
+ },
+ "Q23737533": {
+  "start": 2006,
+  "end": 2015,
+  "via": "description"
+ },
+ "Q2385422": {
+  "start": 1962,
+  "end": 1965,
+  "via": "description"
+ },
+ "Q2385783": {
+  "start": 1964,
+  "end": 1967,
+  "via": "description"
+ },
+ "Q23901144": {
+  "start": 1975,
+  "end": null,
+  "via": "description"
+ },
+ "Q24056154": {
+  "start": null,
+  "end": 2018,
+  "via": "P2669 on P527"
+ },
+ "Q243543": {
+  "start": 1966,
+  "end": 1991,
+  "via": "P580 on P279, P582 on P279"
+ },
+ "Q2447201": {
+  "start": 2006,
+  "end": 2017,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q2454440": {
+  "start": 1927,
+  "end": 1934,
+  "via": "description"
+ },
+ "Q2454466": {
+  "start": 1937,
+  "end": 1938,
+  "via": "label"
+ },
+ "Q2485222": {
+  "start": 1904,
+  "end": 1905,
+  "via": "label"
+ },
+ "Q24883053": {
+  "start": 2016,
+  "end": 2019,
+  "via": "P580 on P2043, P582 on P2043"
+ },
+ "Q24907907": {
+  "start": 2016,
+  "end": 2022,
+  "via": "P580 on P2048, P582 on P2048"
+ },
+ "Q251000": {
+  "start": 1906,
+  "end": 1910,
+  "via": "description"
+ },
+ "Q2529490": {
+  "start": 1935,
+  "end": null,
+  "via": "description"
+ },
+ "Q25302491": {
+  "start": 1939,
+  "end": 1940,
+  "via": "description"
+ },
+ "Q25384611": {
+  "start": 1953,
+  "end": 1961,
+  "via": "description"
+ },
+ "Q25384809": {
+  "start": 1957,
+  "end": 1959,
+  "via": "description"
+ },
+ "Q25385820": {
+  "start": 1959,
+  "end": 1984,
+  "via": "description"
+ },
+ "Q25437260": {
+  "start": 1968,
+  "end": 1986,
+  "via": "description"
+ },
+ "Q255946": {
+  "start": 1994,
+  "end": 2014,
+  "via": "description"
+ },
+ "Q2603908": {
+  "start": 1955,
+  "end": 1965,
+  "via": "description"
+ },
+ "Q2628434": {
+  "start": 2010,
+  "end": 2018,
+  "via": "description"
+ },
+ "Q2639656": {
+  "start": 1999,
+  "end": 2001,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q2651124": {
+  "start": 1988,
+  "end": 2001,
+  "via": "description"
+ },
+ "Q266622": {
+  "start": 1914,
+  "end": 1920,
+  "via": "description"
+ },
+ "Q266681": {
+  "start": 1964,
+  "end": 1975,
+  "via": "description"
+ },
+ "Q2672675": {
+  "start": 2005,
+  "end": 2010,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q2674754": {
+  "start": 2000,
+  "end": 2002,
+  "via": "description"
+ },
+ "Q26883263": {
+  "start": 1934,
+  "end": 1936,
+  "via": "description"
+ },
+ "Q2709643": {
+  "start": 1969,
+  "end": 2002,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q27103854": {
+  "start": 2016,
+  "end": null,
+  "via": "description"
+ },
+ "Q2736893": {
+  "start": 1912,
+  "end": 1920,
+  "via": "description"
+ },
+ "Q2749282": {
+  "start": 1953,
+  "end": 1962,
+  "via": "description"
+ },
+ "Q27639038": {
+  "start": 2007,
+  "end": null,
+  "via": "description"
+ },
+ "Q2768484": {
+  "start": 1962,
+  "end": 1964,
+  "via": "description"
+ },
+ "Q278016": {
+  "start": 1956,
+  "end": 1975,
+  "via": "description"
+ },
+ "Q2786171": {
+  "start": 2003,
+  "end": null,
+  "via": "description"
+ },
+ "Q2791004": {
+  "start": 1951,
+  "end": 1964,
+  "via": "description"
+ },
+ "Q28016544": {
+  "start": 2016,
+  "end": 2023,
+  "via": "description"
+ },
+ "Q282151": {
+  "start": 2003,
+  "end": 2006,
+  "via": "description"
+ },
+ "Q283500": {
+  "start": 1964,
+  "end": 1975,
+  "via": "description"
+ },
+ "Q28662977": {
+  "start": 2017,
+  "end": null,
+  "via": "P580 on P1071"
+ },
+ "Q28684061": {
+  "start": 2016,
+  "end": 2022,
+  "via": "P580 on P3039, P582 on P3039"
+ },
+ "Q28744342": {
+  "start": 2017,
+  "end": 2022,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q287647": {
+  "start": 2001,
+  "end": 2010,
+  "via": "description"
+ },
+ "Q28790462": {
+  "start": 2017,
+  "end": 2024,
+  "via": "description"
+ },
+ "Q289098": {
+  "start": 1991,
+  "end": null,
+  "via": "description"
+ },
+ "Q289168": {
+  "start": 1962,
+  "end": 1968,
+  "via": "description"
+ },
+ "Q28956871": {
+  "start": 2017,
+  "end": 2020,
+  "via": "P580 on P2043, P582 on P2043"
+ },
+ "Q290857": {
+  "start": 1958,
+  "end": 1963,
+  "via": "description"
+ },
+ "Q294677": {
+  "start": 1958,
+  "end": 1974,
+  "via": "description"
+ },
+ "Q294685": {
+  "start": 1979,
+  "end": 1987,
+  "via": "description"
+ },
+ "Q294695": {
+  "start": 1969,
+  "end": 1977,
+  "via": "description"
+ },
+ "Q294714": {
+  "start": 1975,
+  "end": 1979,
+  "via": "description"
+ },
+ "Q29625928": {
+  "start": 1932,
+  "end": 1970,
+  "via": "description"
+ },
+ "Q2974503": {
+  "start": 1929,
+  "end": 1932,
+  "via": "description"
+ },
+ "Q2980988": {
+  "start": 2009,
+  "end": 2015,
+  "via": "description"
+ },
+ "Q3021439": {
+  "start": 1949,
+  "end": 1951,
+  "via": "description"
+ },
+ "Q304563": {
+  "start": 1982,
+  "end": 1991,
+  "via": "description"
+ },
+ "Q3069661": {
+  "start": 1957,
+  "end": 1962,
+  "via": "description"
+ },
+ "Q3069663": {
+  "start": 1954,
+  "end": 1960,
+  "via": "description"
+ },
+ "Q3071124": {
+  "start": 1962,
+  "end": null,
+  "via": "description"
+ },
+ "Q3071161": {
+  "start": 1960,
+  "end": null,
+  "via": "description"
+ },
+ "Q3071270": {
+  "start": 1972,
+  "end": null,
+  "via": "description"
+ },
+ "Q3077085": {
+  "start": 2010,
+  "end": null,
+  "via": "description"
+ },
+ "Q309258": {
+  "start": null,
+  "end": 2020,
+  "via": "P2669 on P527"
+ },
+ "Q31197634": {
+  "start": 1984,
+  "end": 1990,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q31836118": {
+  "start": 1920,
+  "end": 1922,
+  "via": "description"
+ },
+ "Q31839420": {
+  "start": 1927,
+  "end": 1931,
+  "via": "description"
+ },
+ "Q31839430": {
+  "start": 1920,
+  "end": 1925,
+  "via": "description"
+ },
+ "Q3216998": {
+  "start": 1941,
+  "end": 1947,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q32361672": {
+  "start": 1990,
+  "end": 2024,
+  "via": "description"
+ },
+ "Q32361673": {
+  "start": 1979,
+  "end": 1992,
+  "via": "description"
+ },
+ "Q324127": {
+  "start": null,
+  "end": 2023,
+  "via": "P2669 on P527"
+ },
+ "Q328139": {
+  "start": 1996,
+  "end": 2004,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q3306293": {
+  "start": 1939,
+  "end": 1940,
+  "via": "description"
+ },
+ "Q331694": {
+  "start": null,
+  "end": 2021,
+  "via": "P2669 on P527"
+ },
+ "Q334040": {
+  "start": 1970,
+  "end": 2006,
+  "via": "description"
+ },
+ "Q337148": {
+  "start": 2002,
+  "end": 2017,
+  "via": "P580 on P1071, P582 on P1071"
+ },
+ "Q338545": {
+  "start": 1969,
+  "end": 1978,
+  "via": "description"
+ },
+ "Q339524": {
+  "start": 1981,
+  "end": 1983,
+  "via": "description"
+ },
+ "Q34001920": {
+  "start": 2017,
+  "end": 2021,
+  "via": "P580 on P2043, P582 on P2043"
+ },
+ "Q3425081": {
+  "start": 2003,
+  "end": null,
+  "via": "P580 on P516"
+ },
+ "Q344813": {
+  "start": 1989,
+  "end": 1995,
+  "via": "description"
+ },
+ "Q3502403": {
+  "start": 2012,
+  "end": 2021,
+  "via": "P580 on P3039, P582 on P3039"
+ },
+ "Q3502419": {
+  "start": 1958,
+  "end": 1963,
+  "via": "description"
+ },
+ "Q3560516": {
+  "start": 1993,
+  "end": 2002,
+  "via": "description"
+ },
+ "Q3560561": {
+  "start": 1982,
+  "end": 1993,
+  "via": "description"
+ },
+ "Q3565043": {
+  "start": 2003,
+  "end": 2021,
+  "via": "description"
+ },
+ "Q3629928": {
+  "start": 1927,
+  "end": 1938,
+  "via": "description"
+ },
+ "Q3704925": {
+  "start": 1911,
+  "end": 1914,
+  "via": "description"
+ },
+ "Q3744464": {
+  "start": 1980,
+  "end": null,
+  "via": "description"
+ },
+ "Q3773180": {
+  "start": 1950,
+  "end": 1957,
+  "via": "description"
+ },
+ "Q3802508": {
+  "start": 1960,
+  "end": 1972,
+  "via": "description"
+ },
+ "Q383664": {
+  "start": 1972,
+  "end": 1979,
+  "via": "description"
+ },
+ "Q383827": {
+  "start": 2007,
+  "end": 2015,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q384874": {
+  "start": 2012,
+  "end": 2013,
+  "via": "description"
+ },
+ "Q3854879": {
+  "start": null,
+  "end": 2020,
+  "via": "P2669 on P527"
+ },
+ "Q3882834": {
+  "start": 1912,
+  "end": 1916,
+  "via": "description"
+ },
+ "Q3882852": {
+  "start": 1916,
+  "end": 1922,
+  "via": "description"
+ },
+ "Q3882856": {
+  "start": 1936,
+  "end": 1940,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q3893266": {
+  "start": 1895,
+  "end": 1902,
+  "via": "description"
+ },
+ "Q39059234": {
+  "start": 2016,
+  "end": 2017,
+  "via": "label"
+ },
+ "Q390958": {
+  "start": 2002,
+  "end": 2010,
+  "via": "description"
+ },
+ "Q391853": {
+  "start": 1968,
+  "end": 1997,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q392016": {
+  "start": 1994,
+  "end": 2001,
+  "via": "description"
+ },
+ "Q392071": {
+  "start": 2006,
+  "end": 2015,
+  "via": "description"
+ },
+ "Q3980358": {
+  "start": 1936,
+  "end": 1939,
+  "via": "description"
+ },
+ "Q4036097": {
+  "start": 1955,
+  "end": 1959,
+  "via": "description"
+ },
+ "Q4044016": {
+  "start": 2004,
+  "end": 2017,
+  "via": "description"
+ },
+ "Q40686734": {
+  "start": 1967,
+  "end": 1972,
+  "via": "description"
+ },
+ "Q4130605": {
+  "start": 1985,
+  "end": null,
+  "via": "description"
+ },
+ "Q4130617": {
+  "start": 2003,
+  "end": 2009,
+  "via": "description"
+ },
+ "Q4131652": {
+  "start": 2010,
+  "end": null,
+  "via": "description"
+ },
+ "Q4176357": {
+  "start": 2001,
+  "end": 2004,
+  "via": "description"
+ },
+ "Q420806": {
+  "start": 1997,
+  "end": 2010,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q430517": {
+  "start": 1905,
+  "end": 1907,
+  "via": "description"
+ },
+ "Q44954522": {
+  "start": 1964,
+  "end": 1967,
+  "via": "description"
+ },
+ "Q46102": {
+  "start": 1936,
+  "end": 1940,
+  "via": "description"
+ },
+ "Q461469": {
+  "start": null,
+  "end": 2020,
+  "via": "P2669 on P527"
+ },
+ "Q467767": {
+  "start": 1957,
+  "end": 1975,
+  "via": "description"
+ },
+ "Q473018": {
+  "start": 1907,
+  "end": 1914,
+  "via": "description"
+ },
+ "Q4738294": {
+  "start": 1923,
+  "end": 1932,
+  "via": "description"
+ },
+ "Q4811015": {
+  "start": 1997,
+  "end": 2000,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q482530": {
+  "start": 1990,
+  "end": 1995,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q482572": {
+  "start": 1985,
+  "end": null,
+  "via": "description"
+ },
+ "Q4826116": {
+  "start": 1916,
+  "end": 1920,
+  "via": "description"
+ },
+ "Q48746330": {
+  "start": 2010,
+  "end": null,
+  "via": "P580 on P516"
+ },
+ "Q49384": {
+  "start": 1997,
+  "end": 2012,
+  "via": "P580 on P279, P582 on P279"
+ },
+ "Q49386": {
+  "start": 2005,
+  "end": 2018,
+  "via": "description"
+ },
+ "Q494744": {
+  "start": 1966,
+  "end": 1985,
+  "via": "description"
+ },
+ "Q498843": {
+  "start": 2004,
+  "end": 2019,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q500035": {
+  "start": 1982,
+  "end": 1991,
+  "via": "P580 on P279, P582 on P279"
+ },
+ "Q500665": {
+  "start": 2006,
+  "end": null,
+  "via": "description"
+ },
+ "Q504166": {
+  "start": 1986,
+  "end": 1995,
+  "via": "description"
+ },
+ "Q5051930": {
+  "start": 1975,
+  "end": null,
+  "via": "description"
+ },
+ "Q5094379": {
+  "start": 1966,
+  "end": 1970,
+  "via": "description"
+ },
+ "Q5094382": {
+  "start": 1970,
+  "end": 1982,
+  "via": "description"
+ },
+ "Q5094387": {
+  "start": 1969,
+  "end": 1978,
+  "via": "description"
+ },
+ "Q5122855": {
+  "start": 1998,
+  "end": 2005,
+  "via": "description"
+ },
+ "Q5122856": {
+  "start": 1935,
+  "end": 1938,
+  "via": "description"
+ },
+ "Q515001": {
+  "start": 1928,
+  "end": 1931,
+  "via": "label"
+ },
+ "Q5180036": {
+  "start": 1909,
+  "end": 1910,
+  "via": "description"
+ },
+ "Q520673": {
+  "start": 2003,
+  "end": 2012,
+  "via": "description"
+ },
+ "Q5209131": {
+  "start": 1998,
+  "end": 2015,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q525684": {
+  "start": 1997,
+  "end": 2002,
+  "via": "description"
+ },
+ "Q5257063": {
+  "start": 1970,
+  "end": 1995,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q5287833": {
+  "start": 1963,
+  "end": 1964,
+  "via": "description"
+ },
+ "Q538649": {
+  "start": 1980,
+  "end": 2002,
+  "via": "description"
+ },
+ "Q53998175": {
+  "start": 1951,
+  "end": 1963,
+  "via": "description"
+ },
+ "Q5467671": {
+  "start": 1971,
+  "end": 1980,
+  "via": "description"
+ },
+ "Q5467866": {
+  "start": 2004,
+  "end": 2014,
+  "via": "description"
+ },
+ "Q5467867": {
+  "start": 1993,
+  "end": 2004,
+  "via": "description"
+ },
+ "Q5467868": {
+  "start": 1964,
+  "end": 1973,
+  "via": "description"
+ },
+ "Q5467962": {
+  "start": 1977,
+  "end": 1979,
+  "via": "label"
+ },
+ "Q55606989": {
+  "start": 2006,
+  "end": null,
+  "via": "description"
+ },
+ "Q55622562": {
+  "start": 1998,
+  "end": 2005,
+  "via": "description"
+ },
+ "Q556323": {
+  "start": 1951,
+  "end": 1958,
+  "via": "description"
+ },
+ "Q558488": {
+  "start": 1934,
+  "end": 1939,
+  "via": "description"
+ },
+ "Q5620018": {
+  "start": 1992,
+  "end": 1994,
+  "via": "description"
+ },
+ "Q56306227": {
+  "start": 1994,
+  "end": 1999,
+  "via": "label"
+ },
+ "Q5659727": {
+  "start": 1971,
+  "end": 1973,
+  "via": "description"
+ },
+ "Q578057": {
+  "start": 1977,
+  "end": 1995,
+  "via": "description"
+ },
+ "Q582111": {
+  "start": 1998,
+  "end": null,
+  "via": "description"
+ },
+ "Q583315": {
+  "start": 1914,
+  "end": 1920,
+  "via": "description"
+ },
+ "Q59188835": {
+  "start": 1958,
+  "end": 1961,
+  "via": "description"
+ },
+ "Q5946250": {
+  "start": 1911,
+  "end": 1916,
+  "via": "description"
+ },
+ "Q596504": {
+  "start": 1948,
+  "end": 1965,
+  "via": "description"
+ },
+ "Q59749207": {
+  "start": 1963,
+  "end": 1965,
+  "via": "description"
+ },
+ "Q59823750": {
+  "start": 2010,
+  "end": null,
+  "via": "description"
+ },
+ "Q59823936": {
+  "start": 2016,
+  "end": null,
+  "via": "description"
+ },
+ "Q59910644": {
+  "start": 2017,
+  "end": null,
+  "via": "P580 on P176"
+ },
+ "Q59910894": {
+  "start": 2009,
+  "end": 2016,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q59911711": {
+  "start": 2004,
+  "end": 2009,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q59912105": {
+  "start": 1998,
+  "end": 2004,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q59912113": {
+  "start": 1989,
+  "end": 1998,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q6005605": {
+  "start": 1973,
+  "end": 1995,
+  "via": "description"
+ },
+ "Q6051791": {
+  "start": 2008,
+  "end": null,
+  "via": "description"
+ },
+ "Q6054392": {
+  "start": 2004,
+  "end": 2008,
+  "via": "description"
+ },
+ "Q60738960": {
+  "start": 1909,
+  "end": 1912,
+  "via": "description"
+ },
+ "Q610395": {
+  "start": 2010,
+  "end": null,
+  "via": "description"
+ },
+ "Q614939": {
+  "start": 1958,
+  "end": 1968,
+  "via": "description"
+ },
+ "Q6151318": {
+  "start": 1998,
+  "end": 2020,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q615865": {
+  "start": 1975,
+  "end": 1988,
+  "via": "description"
+ },
+ "Q6183045": {
+  "start": 1969,
+  "end": 1977,
+  "via": "P580 on P31, P582 on P31"
+ },
+ "Q621117": {
+  "start": 2000,
+  "end": 2010,
+  "via": "description"
+ },
+ "Q623570": {
+  "start": 1948,
+  "end": 1957,
+  "via": "description"
+ },
+ "Q627562": {
+  "start": 1931,
+  "end": 1939,
+  "via": "description"
+ },
+ "Q628604": {
+  "start": 1937,
+  "end": 1941,
+  "via": "description"
+ },
+ "Q628614": {
+  "start": 1933,
+  "end": 1937,
+  "via": "description"
+ },
+ "Q631909": {
+  "start": 1933,
+  "end": 1934,
+  "via": "description"
+ },
+ "Q63196659": {
+  "start": 2019,
+  "end": null,
+  "via": "description"
+ },
+ "Q63348916": {
+  "start": 2006,
+  "end": 2014,
+  "via": "label"
+ },
+ "Q63348922": {
+  "start": 2017,
+  "end": null,
+  "via": "label"
+ },
+ "Q6341705": {
+  "start": 1940,
+  "end": null,
+  "via": "description"
+ },
+ "Q6392526": {
+  "start": 2008,
+  "end": 2017,
+  "via": "description"
+ },
+ "Q643635": {
+  "start": 1957,
+  "end": 2002,
+  "via": "P580 on P279, P582 on P279"
+ },
+ "Q6438673": {
+  "start": 1931,
+  "end": 1937,
+  "via": "description"
+ },
+ "Q644305": {
+  "start": 1970,
+  "end": 1981,
+  "via": "description"
+ },
+ "Q646355": {
+  "start": 2004,
+  "end": 2007,
+  "via": "description"
+ },
+ "Q647404": {
+  "start": 2019,
+  "end": null,
+  "via": "P580 on P1071"
+ },
+ "Q647842": {
+  "start": 1998,
+  "end": 2010,
+  "via": "description"
+ },
+ "Q647845": {
+  "start": 1905,
+  "end": 1907,
+  "via": "description"
+ },
+ "Q65122611": {
+  "start": 1934,
+  "end": null,
+  "via": "description"
+ },
+ "Q65147581": {
+  "start": 2019,
+  "end": 2023,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q652712": {
+  "start": 1991,
+  "end": 1996,
+  "via": "description"
+ },
+ "Q652717": {
+  "start": 2009,
+  "end": 2022,
+  "via": "P580 on P2048, P582 on P2048"
+ },
+ "Q659251": {
+  "start": null,
+  "end": 2001,
+  "via": "P2669 on P527"
+ },
+ "Q662438": {
+  "start": 1912,
+  "end": 1920,
+  "via": "description"
+ },
+ "Q675225": {
+  "start": 2003,
+  "end": 2008,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q6818152": {
+  "start": 1956,
+  "end": 1959,
+  "via": "description"
+ },
+ "Q697152": {
+  "start": 1979,
+  "end": null,
+  "via": "description"
+ },
+ "Q7085743": {
+  "start": 1964,
+  "end": 1965,
+  "via": "description"
+ },
+ "Q7185876": {
+  "start": 1980,
+  "end": 1983,
+  "via": "description"
+ },
+ "Q7205858": {
+  "start": 1949,
+  "end": 1978,
+  "via": "description"
+ },
+ "Q723312": {
+  "start": 1958,
+  "end": 1960,
+  "via": "description"
+ },
+ "Q728034": {
+  "start": 1988,
+  "end": 2000,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q7292685": {
+  "start": 1994,
+  "end": 2001,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q729322": {
+  "start": 1991,
+  "end": 1996,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q729971": {
+  "start": 1951,
+  "end": 1956,
+  "via": "description"
+ },
+ "Q7312730": {
+  "start": 1998,
+  "end": null,
+  "via": "description"
+ },
+ "Q734598": {
+  "start": 1938,
+  "end": 1943,
+  "via": "description"
+ },
+ "Q735069": {
+  "start": 1986,
+  "end": 2003,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q743470": {
+  "start": 2004,
+  "end": 2006,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q749805": {
+  "start": 1953,
+  "end": 1959,
+  "via": "description"
+ },
+ "Q750039": {
+  "start": 2005,
+  "end": 2017,
+  "via": "description"
+ },
+ "Q750050": {
+  "start": 1972,
+  "end": 1973,
+  "via": "description"
+ },
+ "Q750528": {
+  "start": 1988,
+  "end": 1990,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q751540": {
+  "start": 2006,
+  "end": null,
+  "via": "description"
+ },
+ "Q758729": {
+  "start": 1994,
+  "end": 2024,
+  "via": "P580 on P2348, P582 on P2348"
+ },
+ "Q758735": {
+  "start": 2010,
+  "end": 2018,
+  "via": "P580 on P2348, P582 on P2348"
+ },
+ "Q7651293": {
+  "start": 2007,
+  "end": 2022,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q771181": {
+  "start": 1961,
+  "end": 1963,
+  "via": "description"
+ },
+ "Q776618": {
+  "start": 1978,
+  "end": 1988,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q777710": {
+  "start": 1972,
+  "end": 1984,
+  "via": "description"
+ },
+ "Q780597": {
+  "start": 1965,
+  "end": 1975,
+  "via": "description"
+ },
+ "Q780956": {
+  "start": 1937,
+  "end": 1939,
+  "via": "description"
+ },
+ "Q781034": {
+  "start": 1954,
+  "end": 1957,
+  "via": "description"
+ },
+ "Q781043": {
+  "start": 1937,
+  "end": 1939,
+  "via": "description"
+ },
+ "Q781051": {
+  "start": 1951,
+  "end": 1956,
+  "via": "description"
+ },
+ "Q7830740": {
+  "start": 2013,
+  "end": 2023,
+  "via": "P580 on P2048, P582 on P2048"
+ },
+ "Q7830915": {
+  "start": 1980,
+  "end": 1989,
+  "via": "label"
+ },
+ "Q7830917": {
+  "start": 1990,
+  "end": 1999,
+  "via": "label"
+ },
+ "Q7830918": {
+  "start": 1935,
+  "end": 1969,
+  "via": "label"
+ },
+ "Q7950098": {
+  "start": 2018,
+  "end": null,
+  "via": "P580 on P144"
+ },
+ "Q796444": {
+  "start": 1972,
+  "end": 1981,
+  "via": "description"
+ },
+ "Q796446": {
+  "start": 1981,
+  "end": 1987,
+  "via": "description"
+ },
+ "Q796486": {
+  "start": 2010,
+  "end": 2017,
+  "via": "description"
+ },
+ "Q800021": {
+  "start": 1937,
+  "end": 1942,
+  "via": "description"
+ },
+ "Q80088527": {
+  "start": null,
+  "end": 2019,
+  "via": "P582 on P793"
+ },
+ "Q8051686": {
+  "start": 1921,
+  "end": 1925,
+  "via": "description"
+ },
+ "Q818413": {
+  "start": 1909,
+  "end": 1912,
+  "via": "description"
+ },
+ "Q818414": {
+  "start": 1923,
+  "end": 1925,
+  "via": "description"
+ },
+ "Q818416": {
+  "start": 1913,
+  "end": 1914,
+  "via": "description"
+ },
+ "Q818417": {
+  "start": 1912,
+  "end": 1914,
+  "via": "description"
+ },
+ "Q818419": {
+  "start": 1914,
+  "end": 1921,
+  "via": "description"
+ },
+ "Q818421": {
+  "start": 1909,
+  "end": 1910,
+  "via": "description"
+ },
+ "Q818423": {
+  "start": 1909,
+  "end": 1912,
+  "via": "description"
+ },
+ "Q818424": {
+  "start": 1912,
+  "end": 1920,
+  "via": "description"
+ },
+ "Q818425": {
+  "start": 1907,
+  "end": 1910,
+  "via": "description"
+ },
+ "Q818427": {
+  "start": 1915,
+  "end": 1918,
+  "via": "description"
+ },
+ "Q818428": {
+  "start": 1905,
+  "end": 1908,
+  "via": "description"
+ },
+ "Q818429": {
+  "start": 1918,
+  "end": 1923,
+  "via": "description"
+ },
+ "Q818431": {
+  "start": 1912,
+  "end": 1918,
+  "via": "description"
+ },
+ "Q818432": {
+  "start": 1906,
+  "end": 1910,
+  "via": "description"
+ },
+ "Q818433": {
+  "start": 1909,
+  "end": 1914,
+  "via": "description"
+ },
+ "Q818435": {
+  "start": 1906,
+  "end": 1909,
+  "via": "description"
+ },
+ "Q818437": {
+  "start": 1912,
+  "end": 1914,
+  "via": "description"
+ },
+ "Q818438": {
+  "start": 1912,
+  "end": 1921,
+  "via": "description"
+ },
+ "Q818439": {
+  "start": 1918,
+  "end": 1923,
+  "via": "description"
+ },
+ "Q818441": {
+  "start": 1899,
+  "end": 1901,
+  "via": "description"
+ },
+ "Q818447": {
+  "start": 1902,
+  "end": 1905,
+  "via": "description"
+ },
+ "Q818448": {
+  "start": 1886,
+  "end": 1894,
+  "via": "description"
+ },
+ "Q818451": {
+  "start": 1908,
+  "end": 1910,
+  "via": "description"
+ },
+ "Q818452": {
+  "start": 1900,
+  "end": 1901,
+  "via": "description"
+ },
+ "Q818459": {
+  "start": 1894,
+  "end": 1901,
+  "via": "description"
+ },
+ "Q8191719": {
+  "start": 1961,
+  "end": 1967,
+  "via": "description"
+ },
+ "Q82094936": {
+  "start": 1995,
+  "end": 2001,
+  "via": "label"
+ },
+ "Q8214109": {
+  "start": 2000,
+  "end": 2008,
+  "via": "description"
+ },
+ "Q825252": {
+  "start": 1938,
+  "end": null,
+  "via": "description"
+ },
+ "Q8271454": {
+  "start": 1984,
+  "end": 2001,
+  "via": "description"
+ },
+ "Q830369": {
+  "start": 1998,
+  "end": null,
+  "via": "description"
+ },
+ "Q835043": {
+  "start": 2007,
+  "end": 2013,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q844767": {
+  "start": 1983,
+  "end": 1987,
+  "via": "description"
+ },
+ "Q844774": {
+  "start": 1979,
+  "end": 1983,
+  "via": "description"
+ },
+ "Q844777": {
+  "start": 1972,
+  "end": 1979,
+  "via": "description"
+ },
+ "Q846139": {
+  "start": 1969,
+  "end": 1983,
+  "via": "description"
+ },
+ "Q849935": {
+  "start": null,
+  "end": 2015,
+  "via": "P2669 on P527"
+ },
+ "Q851905": {
+  "start": null,
+  "end": 2016,
+  "via": "P2669 on P527"
+ },
+ "Q859501": {
+  "start": 1934,
+  "end": null,
+  "via": "description"
+ },
+ "Q864151": {
+  "start": 1961,
+  "end": 1965,
+  "via": "description"
+ },
+ "Q864496": {
+  "start": 1954,
+  "end": 1959,
+  "via": "description"
+ },
+ "Q8685871": {
+  "start": 1957,
+  "end": 1960,
+  "via": "description"
+ },
+ "Q869000": {
+  "start": 1928,
+  "end": 1939,
+  "via": "description"
+ },
+ "Q890287": {
+  "start": 1951,
+  "end": 1955,
+  "via": "description"
+ },
+ "Q890349": {
+  "start": 1963,
+  "end": 1971,
+  "via": "description"
+ },
+ "Q893580": {
+  "start": 1952,
+  "end": 1959,
+  "via": "description"
+ },
+ "Q897994": {
+  "start": 1911,
+  "end": null,
+  "via": "P580 on P527"
+ },
+ "Q90023710": {
+  "start": 1964,
+  "end": 1967,
+  "via": "label"
+ },
+ "Q90097877": {
+  "start": 1959,
+  "end": 1960,
+  "via": "label"
+ },
+ "Q90416964": {
+  "start": 2004,
+  "end": 2006,
+  "via": "label"
+ },
+ "Q90882055": {
+  "start": 1961,
+  "end": 1971,
+  "via": "label"
+ },
+ "Q90883477": {
+  "start": 1960,
+  "end": 1964,
+  "via": "label"
+ },
+ "Q90925923": {
+  "start": 1992,
+  "end": 2000,
+  "via": "description"
+ },
+ "Q90960971": {
+  "start": 2014,
+  "end": null,
+  "via": "description"
+ },
+ "Q90991692": {
+  "start": 2003,
+  "end": 2008,
+  "via": "label"
+ },
+ "Q90995292": {
+  "start": 1971,
+  "end": 1973,
+  "via": "label"
+ },
+ "Q90995696": {
+  "start": 1965,
+  "end": 1970,
+  "via": "label"
+ },
+ "Q90996509": {
+  "start": 2008,
+  "end": 2010,
+  "via": "label"
+ },
+ "Q916237": {
+  "start": 1948,
+  "end": 1968,
+  "via": "description"
+ },
+ "Q917677": {
+  "start": 1947,
+  "end": 1961,
+  "via": "description"
+ },
+ "Q927839": {
+  "start": 2007,
+  "end": 2020,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q930510": {
+  "start": 2000,
+  "end": 2010,
+  "via": "P580 on P516, P582 on P516"
+ },
+ "Q933636": {
+  "start": 1968,
+  "end": 1974,
+  "via": "description"
+ },
+ "Q936953": {
+  "start": 1999,
+  "end": 2004,
+  "via": "description"
+ },
+ "Q937568": {
+  "start": 1911,
+  "end": 1914,
+  "via": "description"
+ },
+ "Q938781": {
+  "start": 1988,
+  "end": 1997,
+  "via": "description"
+ },
+ "Q9396954": {
+  "start": 1925,
+  "end": 1929,
+  "via": "description"
+ },
+ "Q946230": {
+  "start": 1979,
+  "end": 1993,
+  "via": "description"
+ },
+ "Q955780": {
+  "start": 1954,
+  "end": 1989,
+  "via": "description"
+ },
+ "Q956861": {
+  "start": 2021,
+  "end": null,
+  "via": "P580 on P2283"
+ },
+ "Q962634": {
+  "start": 1990,
+  "end": 2004,
+  "via": "description"
+ },
+ "Q962694": {
+  "start": 1998,
+  "end": 2021,
+  "via": "P580 on P176, P582 on P176"
+ },
+ "Q96375886": {
+  "start": 1960,
+  "end": 1972,
+  "via": "description"
+ },
+ "Q964775": {
+  "start": 1978,
+  "end": 1993,
+  "via": "P580 on P793, P582 on P793"
+ },
+ "Q969104": {
+  "start": 2002,
+  "end": 2009,
+  "via": "description"
+ },
+ "Q971157": {
+  "start": 1965,
+  "end": 1972,
+  "via": "description"
+ },
+ "Q97374899": {
+  "start": 2018,
+  "end": null,
+  "via": "description"
+ },
+ "Q978705": {
+  "start": 2011,
+  "end": 2017,
+  "via": "description"
+ },
+ "Q982827": {
+  "start": 1933,
+  "end": 1937,
+  "via": "description"
+ },
+ "Q99522444": {
+  "start": 1939,
+  "end": 1941,
+  "via": "description"
+ },
+ "Q999463": {
+  "start": 1947,
+  "end": 1965,
+  "via": "description"
+ }
+}
