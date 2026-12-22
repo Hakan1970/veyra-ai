@@ -31,10 +31,18 @@ jobs:
             https://huggingface.co/Topurrra/rtdetr-license-plate-detection-onnx/resolve/main/plate_rtdetr.onnx
       - name: Windows-Installer bauen
         working-directory: desktop
+        shell: bash
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: |
           npm install --no-audit --no-fund
+          # Visual-C++-Laufzeit für onnxruntime-node mitliefern (App-lokale Bereitstellung ist von Microsoft erlaubt).
+          # Ohne sie scheitert die native Kennzeichen-Erkennung auf PCs ohne installiertes VC++-Redistributable.
+          mkdir -p vcredist
+          for f in msvcp140.dll msvcp140_1.dll msvcp140_2.dll vcruntime140.dll vcruntime140_1.dll; do
+            if [ -f "/c/Windows/System32/$f" ]; then cp "/c/Windows/System32/$f" vcredist/; cp "/c/Windows/System32/$f" node_modules/onnxruntime-node/bin/napi-v6/win32/x64/; fi
+          done
+          ls -la vcredist
           npm version "0.2.${{ github.run_number }}" --no-git-tag-version --allow-same-version
           npx electron-builder --win --x64 --publish never
       - name: Release veröffentlichen

@@ -8,9 +8,11 @@ import { logWarn } from "./log";
  * (offline, kein CORS), bleibt es weichgezeichnet: lieber kein Bild als ein lesbares Kennzeichen.
  */
 const ORT_VERSION = "1.31.1";
-const local = !!(window as any).veyraDesktop?.detectPlates; // Windows-App: Modell liegt lokal bei
+// Windows-App: Modell liegt bei und läuft nativ. Scheitert das (z. B. fehlende Systembibliothek), Browser-Variante.
+let local = !!(window as any).veyraDesktop?.detectPlates;
 const ORT_BASE = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
-const MODEL_URL = "https://huggingface.co/Topurrra/rtdetr-license-plate-detection-onnx/resolve/main/plate_rtdetr.onnx";
+const MODEL_URL = (window as any).veyraDesktop ? new URL("/models/plate_rtdetr.onnx", location.href).href
+  : "https://huggingface.co/Topurrra/rtdetr-license-plate-detection-onnx/resolve/main/plate_rtdetr.onnx";
 const SIZE = 640;
 
 type Box = [number, number, number, number]; // x, y, w, h in Pixeln
@@ -92,7 +94,12 @@ export async function detectPlates(img: HTMLImageElement): Promise<Box[]> {
   const px = ctx.getImageData(0, 0, SIZE, SIZE).data;
   const n = SIZE * SIZE, f = new Float32Array(3 * n);
   for (let i = 0; i < n; i++) { f[i] = px[i * 4] / 255; f[n + i] = px[i * 4 + 1] / 255; f[2 * n + i] = px[i * 4 + 2] / 255; }
-  const { logits, boxes } = await (local ? runDesktop(f) : runWeb(f));
+  let res;
+  if (local) {
+    try { res = await runDesktop(f); }
+    catch (e) { local = false; logWarn("Fotos", "Native Kennzeichen-Erkennung nicht verfügbar, nutze Browser-Variante:", e); }
+  }
+  const { logits, boxes } = res ?? await runWeb(f);
   const scored = Array.from(logits, (l, i) => ({ i, p: 1 / (1 + Math.exp(-l)) })).sort((a, b) => b.p - a.p);
   const top = scored[0]?.p ?? 0;
   // Modellkarte: Scores sind gestaucht (bester Treffer ~0,1–0,15), Rangfolge stimmt. Daher niedrige Schwelle.

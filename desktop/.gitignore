@@ -2,3 +2,4 @@ app/
 models/
 release/
 node_modules/
+vcredist/

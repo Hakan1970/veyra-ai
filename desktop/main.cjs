@@ -23,17 +23,25 @@ if (!app.requestSingleInstanceLock()) app.quit();
 let win;
 
 // ---------- Kennzeichen-Erkennung ----------
-let ortSession;
-async function plateSession() {
+let ortSession, ortFailed;
+function plateSession() {
+  if (ortFailed) return Promise.reject(ortFailed); // nicht bei jedem Foto neu versuchen
   if (!ortSession) {
-    const ort = require("onnxruntime-node");
-    ortSession = ort.InferenceSession.create(MODEL, { graphOptimizationLevel: "all" }).then(s => ({ ort, s }));
-    ortSession.catch(() => { ortSession = undefined; });
+    ortSession = (async () => {
+      const ort = require("onnxruntime-node");
+      const s = await ort.InferenceSession.create(MODEL, { graphOptimizationLevel: "all" });
+      mainLog("INFO", "Kennzeichen-Erkennung bereit (ONNX Runtime nativ)");
+      return { ort, s };
+    })().catch(e => {
+      ortFailed = e; ortSession = undefined;
+      mainLog("FEHLER", "Kennzeichen-Modell nativ nicht ladbar, die App nutzt die Browser-Variante: " + e.message);
+      throw e;
+    });
   }
   return ortSession;
 }
 ipcMain.handle("plates:detect", async (_e, buf) => {
-  const { ort, s } = await plateSession().catch(e => { mainLog("FEHLER", "Kennzeichen-Modell nicht ladbar: " + e.message); throw e; });
+  const { ort, s } = await plateSession();
   const input = new ort.Tensor("float32", new Float32Array(buf), [1, 3, 640, 640]);
   const out = await s.run({ pixel_values: input });
   return { logits: Float32Array.from(out.logits.data), boxes: Float32Array.from(out.pred_boxes.data) };
@@ -50,7 +58,15 @@ function logFile() {
 function writeLog(line) {
   try { fs.mkdirSync(LOG_DIR, { recursive: true }); fs.appendFileSync(logFile(), line + "\r\n"); } catch { /* Datenträger voll o. Ä. */ }
 }
-const mainLog = (lvl, msg) => writeLog(`${new Date().toTimeString().slice(0, 8)}  ${lvl.padEnd(9)}  [Hauptprozess]  ${msg}`);
+const mainBacklog = [];
+const mainLog = (lvl, msg) => {
+  writeLog(`${new Date().toTimeString().slice(0, 8)}  ${lvl.padEnd(9)}  [Hauptprozess]  ${msg}`);
+  // Auch in der Infoleiste der App zeigen (Fehlerzähler).
+  const e = { level: lvl === "FEHLER" ? "error" : lvl === "WARNUNG" ? "warn" : "info", msg };
+  if (win && !win.isDestroyed() && win.webContents && !win.webContents.isLoading()) win.webContents.send("log:main", e);
+  else mainBacklog.push(e);
+};
+ipcMain.handle("log:backlog", () => mainBacklog.splice(0));
 ipcMain.on("log:write", (_e, line) => writeLog(String(line).slice(0, 8000)));
 ipcMain.handle("log:folder", () => { fs.mkdirSync(LOG_DIR, { recursive: true }); return shell.openPath(LOG_DIR); });
 process.on("uncaughtException", e => mainLog("FEHLER", e.stack || String(e)));
@@ -135,6 +151,7 @@ app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   protocol.handle("app", req => {
     const p = decodeURIComponent(new URL(req.url).pathname);
+    if (p === "/models/plate_rtdetr.onnx") return net.fetch(pathToFileURL(MODEL).toString());
     const file = path.normalize(path.join(APP_DIR, p === "/" ? "index.html" : p));
     if (!file.startsWith(APP_DIR)) return new Response("Forbidden", { status: 403 });
     return net.fetch(pathToFileURL(file).toString());

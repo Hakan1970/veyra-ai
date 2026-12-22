@@ -35,6 +35,10 @@ const NOISY: Record<string, number> = { Fotos: 3 };
 const noisyCount: Record<string, number> = {};
 
 export function log(level: Level, src: string, ...parts: unknown[]) {
+  record(level, src, true, ...parts);
+}
+
+function record(level: Level, src: string, toFile: boolean, ...parts: unknown[]) {
   if (src in NOISY) {
     const n = (noisyCount[src] = (noisyCount[src] ?? 0) + 1);
     if (n === NOISY[src] + 1) { parts = [`Weitere Meldungen „${src}“ werden bis zum Neustart ausgeblendet.`]; level = "info"; }
@@ -44,7 +48,7 @@ export function log(level: Level, src: string, ...parts: unknown[]) {
   entries.push(e);
   if (entries.length > MAX) entries.splice(0, entries.length - MAX);
   persist();
-  try { desk()?.log?.(line(e)); } catch { /* egal */ }
+  if (toFile) try { desk()?.log?.(line(e)); } catch { /* egal */ }
   schedule();
 }
 export const logError = (src: string, ...p: unknown[]) => log("error", src, ...p);
@@ -170,5 +174,7 @@ export function installLog() {
   window.addEventListener("online", () => logInfo("Netz", "Wieder online"));
   window.addEventListener("offline", () => logWarn("Netz", "Keine Internetverbindung"));
   logInfo("App", `Start (${desk() ? "Windows-App" : "Browser"})`);
+  // Hauptprozess schreibt selbst in die Datei; hier nur anzeigen.
+  desk()?.onMainLog?.((e: { level: Level; msg: string }) => record(e.level, "Hauptprozess", false, e.msg));
   desk()?.version?.().then((v: string) => logInfo("App", `Version ${v}`)).catch(() => {});
 }

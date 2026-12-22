@@ -77,6 +77,15 @@
         "owner": "Hakan1970",
         "repo": "veyra-ai"
       }
+    ],
+    "extraFiles": [
+      {
+        "from": "vcredist",
+        "to": ".",
+        "filter": [
+          "*.dll"
+        ]
+      }
     ]
   }
 }
