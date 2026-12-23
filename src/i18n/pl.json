@@ -321,8 +321,6 @@
  "Power steering": "Wspomaganie kierownicy",
  "Front assist": "Asystent przedni",
  "Timeout on “{0}”": "Przekroczono czas oczekiwania dla „{0}”",
- "The adapter does not respond like an ELM327. Is it an ELM327, OBDLink or vLinker adapter?": "Adapter nie odpowiada jak ELM327. Czy to adapter ELM327, OBDLink lub vLinker?",
- "Adapter connected, but no vehicle found. Ignition on? Plug firmly in the OBD socket?": "Adapter połączony, ale brak kontaktu z pojazdem. Czy zapłon jest włączony? Czy wtyczka jest dobrze osadzona w gnieździe OBD?",
  "Voltage not readable": "Nie można odczytać napięcia",
  "UDS is only available over CAN": "UDS dostępne tylko przez CAN",
  "No response from the control unit": "Brak odpowiedzi sterownika",
@@ -644,5 +642,18 @@
  "Diesel": "Diesel",
  "Hybrid": "Hybryda",
  "Electric": "Elektryczny",
- "simulated": "symulowany"
+ "simulated": "symulowany",
+ "The car did not answer the fault memory request. Please scan again.": "Pojazd nie odpowiedział na odczyt pamięci usterek. Uruchom skanowanie ponownie.",
+ "The adapter has stopped responding": "Adapter przestał odpowiadać",
+ "Connection to the adapter interrupted": "Połączenie z adapterem przerwane",
+ "Connection closed": "Połączenie zakończone",
+ "The adapter does not respond like an ELM327. Autocom and Delphi devices (DS150E, CDP+) are not supported. Suitable adapters are ELM327, OBDLink and vLinker.": "Adapter nie odpowiada jak ELM327. Urządzenia Autocom i Delphi (DS150E, CDP+) nie są obsługiwane. Odpowiednie adaptery: ELM327, OBDLink i vLinker.",
+ "Bluetooth is switched off or not available on this device.": "Bluetooth jest wyłączony lub niedostępny na tym urządzeniu.",
+ "Reconnecting …": "Ponowne łączenie …",
+ "Searching for vehicle …": "Szukanie pojazdu …",
+ "Adapter connected, but the car is not responding. Switch the ignition on and push the adapter firmly into the OBD socket.": "Adapter połączony, ale pojazd nie odpowiada. Włącz zapłon i wciśnij adapter mocno w gniazdo OBD.",
+ "Car not responding": "Pojazd nie odpowiada",
+ "Search for vehicle again": "Szukaj pojazdu ponownie",
+ "Searching for Bluetooth devices …": "Szukanie urządzeń Bluetooth …",
+ "OBD adapter": "Adapter OBD"
 }

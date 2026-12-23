@@ -321,8 +321,6 @@
  "Power steering": "Direksiyon desteği",
  "Front assist": "Ön sürüş asistanı",
  "Timeout on “{0}”": "“{0}” komutunda zaman aşımı",
- "The adapter does not respond like an ELM327. Is it an ELM327, OBDLink or vLinker adapter?": "Adaptör bir ELM327 gibi yanıt vermiyor. ELM327, OBDLink veya vLinker adaptörü mü?",
- "Adapter connected, but no vehicle found. Ignition on? Plug firmly in the OBD socket?": "Adaptör bağlı, ancak araca ulaşılamadı. Kontak açık mı? Fiş OBD soketine tam oturuyor mu?",
  "Voltage not readable": "Voltaj okunamıyor",
  "UDS is only available over CAN": "UDS yalnızca CAN üzerinden kullanılabilir",
  "No response from the control unit": "Kontrol ünitesinden yanıt yok",
@@ -644,5 +642,18 @@
  "Diesel": "Dizel",
  "Hybrid": "Hibrit",
  "Electric": "Elektrik",
- "simulated": "simüle"
+ "simulated": "simüle",
+ "The car did not answer the fault memory request. Please scan again.": "Araç, hata belleği sorgusuna yanıt vermedi. Lütfen yeniden tarayın.",
+ "The adapter has stopped responding": "Adaptör artık yanıt vermiyor",
+ "Connection to the adapter interrupted": "Adaptör bağlantısı kesildi",
+ "Connection closed": "Bağlantı sonlandırıldı",
+ "The adapter does not respond like an ELM327. Autocom and Delphi devices (DS150E, CDP+) are not supported. Suitable adapters are ELM327, OBDLink and vLinker.": "Adaptör bir ELM327 gibi yanıt vermiyor. Autocom ve Delphi cihazları (DS150E, CDP+) desteklenmez. Uygun adaptörler: ELM327, OBDLink ve vLinker.",
+ "Bluetooth is switched off or not available on this device.": "Bu cihazda Bluetooth kapalı veya mevcut değil.",
+ "Reconnecting …": "Yeniden bağlanıyor …",
+ "Searching for vehicle …": "Araç aranıyor …",
+ "Adapter connected, but the car is not responding. Switch the ignition on and push the adapter firmly into the OBD socket.": "Adaptör bağlı, ancak araç yanıt vermiyor. Kontağı açın ve adaptörü OBD soketine sıkıca takın.",
+ "Car not responding": "Araç yanıt vermiyor",
+ "Search for vehicle again": "Aracı yeniden ara",
+ "Searching for Bluetooth devices …": "Bluetooth cihazları aranıyor …",
+ "OBD adapter": "OBD adaptörü"
 }

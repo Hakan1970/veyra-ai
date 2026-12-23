@@ -87,8 +87,6 @@ const TEXTS = {
   serialTitle: "Diagnoseadapter wählen (USB / Bluetooth-COM)",
   serialPair: "Bluetooth-Adapter vorher in Windows koppeln (Einstellungen → Bluetooth). Windows legt dann einen COM-Port an.",
   serialSupported: "Unterstützt: ELM327-kompatible Adapter (vLinker, OBDLink, ELM327). Delphi/Autocom-Geräte (DS150E) sind nicht kompatibel.",
-  bleTitle: "Bluetooth-LE-Adapter wählen",
-  bleHint: "Adapter einstecken, Zündung an. Wird er nicht gelistet, über „USB / COM“ verbinden.",
   updateTitle: "Update bereit",
   updateReady: "Veyra AI {0} ist bereit.",
   updateDetail: "Jetzt neu starten und installieren? Sonst wird das Update beim nächsten Beenden installiert.",
@@ -122,22 +120,23 @@ function setupDevices(ses) {
   });
 }
 
+/**
+ * Bluetooth LE: die App zeigt die Geräteliste selbst an (laufend aktualisiert) und meldet die Wahl zurück.
+ * Electron ruft das Ereignis bei jedem neuen Gerät mit der ganzen Liste und einem neuen Callback auf.
+ */
+let answerBluetooth;
 function setupBluetooth(wc) {
-  let pending, found = new Map(), timer;
   wc.on("select-bluetooth-device", (event, devices, callback) => {
     event.preventDefault();
-    if (pending !== callback) { pending = callback; found = new Map(); clearTimeout(timer); timer = undefined; }
-    for (const d of devices) found.set(d.deviceId, d.deviceName || d.deviceId);
-    if (timer) return;
-    // Ergebnisse sammeln sich über einige Sekunden an.
-    timer = setTimeout(async () => {
-      const items = [...found].map(([id, label]) => ({ id, label }));
-      const cb = pending; pending = undefined; timer = undefined;
-      const i = await choose(TEXTS.bleTitle, items, TEXTS.bleHint);
-      cb(i >= 0 ? items[i].id : "");
-    }, 5000);
+    answerBluetooth = callback;
+    wc.send("ble:devices", devices.map(d => ({ id: d.deviceId, name: d.deviceName || "" })));
   });
 }
+ipcMain.on("ble:pick", (_e, id) => {
+  const answer = answerBluetooth;
+  answerBluetooth = undefined;
+  if (answer) answer(String(id || "")); // leer = abgebrochen
+});
 
 function createWindow() {
   win = new BrowserWindow({

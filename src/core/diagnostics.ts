@@ -4,7 +4,7 @@ import { log } from "../ui/log";
  * Wählt automatisch den tiefsten Weg, den Adapter und Datenpaket erlauben:
  * UDS je Steuergerät (Herstellerdiagnose) oder generisches OBD-II.
  */
-import { l, tr } from "./lang";
+import { l, tr, TextError } from "./lang";
 import type { DiagnosticAdapter, Dtc, DtcStatus, EcuNode, Lang, Vehicle } from "./types";
 import { decodeDtc, decodePid, parseDtcResponse, parseSupportedPids, parseVin, PIDS } from "../protocol/obd2";
 import { DID, SID, checkResponse, readDid } from "../protocol/uds";
@@ -84,7 +84,10 @@ async function scanObd(a: DiagnosticAdapter, v: Vehicle, lang: Lang, progress: (
     const [mode, status] = modes[i];
     progress(i, modes.length, `Mode ${mode.toString(16).padStart(2, "0")}`);
     const isCan = (a as any).can ?? true;
-    for (const r of await a.obdRequest([mode])) {
+    const answers = await a.obdRequest([mode]);
+    // Über CAN muss jedes Motorsteuergerät antworten, auch ohne Fehler. Schweigen darf nicht als „keine Fehler“ gelten.
+    if (mode === 0x03 && isCan && !answers.length) throw new TextError(l("Das Auto hat die Abfrage des Fehlerspeichers nicht beantwortet. Bitte erneut scannen.", "The car did not answer the fault memory request. Please scan again."));
+    for (const r of answers) {
       const n = nodes.get(r.header) ?? { id: r.header, name: name(r.header), system: r.header === "7E9" ? "transmission" : "engine", status: "ok", dtcs: [] } as EcuNode;
       for (const code of parseDtcResponse(r.data, isCan)) {
         const existing = n.dtcs.find(d => d.code === code);

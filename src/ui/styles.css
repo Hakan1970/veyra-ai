@@ -255,6 +255,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 14px; padding
 .opt { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--raise); cursor: pointer; text-align: left; min-height: 64px; }
 .opt:hover:not(:disabled) { border-color: var(--accent); }
 .opt:disabled { opacity: .5; cursor: not-allowed; }
+.ble-list { max-height: 46vh; overflow-y: auto; } .link-note { margin: 12px clamp(16px, 3vw, 36px) 0; } .link-note span { flex: 1 1 240px; }
 .opt span { display: grid; } .opt small { color: var(--muted); font-size: 13px; }
 .run-meta { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
 .tog { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; min-height: 44px; }

@@ -100,11 +100,16 @@ export function mount(root: HTMLElement) {
     openConnect: () => c.set("modal", { kind: "connect" }),
     connect: k => c.connect(k as "ble" | "usb" | "demo"),
     disconnect: () => { c.disconnect(); c.set("modal", undefined); },
+    pickBle: id => c.pickBle(id),
+    searchVehicle: () => c.searchVehicle(),
     closeModal: () => {
       if (c.modal?.kind === "run" && c.modal.run.phase === "running") return;
+      const abort = c.modal?.kind === "connect" && c.adapterState === "connecting";
       c.set("modal", undefined);
+      if (abort) c.disconnect();
     },
-    scrim: (_, el) => { if (el === lastTarget) actions.closeModal("", el); },
+    // Ein Klick daneben soll einen laufenden Verbindungsversuch nicht abbrechen.
+    scrim: (_, el) => { if (el === lastTarget && c.adapterState !== "connecting") actions.closeModal("", el); },
     confirmOk: () => { const m = c.modal; c.set("modal", undefined); if (m?.kind === "confirm") m.onOk(); },
     go: r => { location.hash = r; },
     scan: () => c.runScan(),
