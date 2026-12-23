@@ -5,6 +5,7 @@
  * kommen weiter aus den Datenpaketen in vehicles.ts.
  */
 import raw from "./catalog.json";
+import { CURATED_YEARS } from "./years";
 
 export type CatalogRegion = "eu" | "asia" | "usa" | "other";
 
@@ -72,6 +73,12 @@ export const CATALOG_WMI_COUNT = WMI.size;
 export function brandForVin(vin: string) {
   const v = vin.trim().toUpperCase();
   return (v[2] === "9" ? WMI.get(v.slice(0, 3) + v.slice(11, 14)) : undefined) ?? WMI.get(v.slice(0, 3));
+}
+
+// Fehlende Bauzeiten aus der gepflegten Liste ergänzen, Angaben aus Wikidata gehen vor.
+for (const m of CATALOG_MODELS) {
+  const y = m.from || m.to ? undefined : CURATED_YEARS.get(`${m.brand}/${m.name}`);
+  if (y) [m.from, m.to] = y;
 }
 
 const byBrand = new Map<string, CatalogModel[]>();

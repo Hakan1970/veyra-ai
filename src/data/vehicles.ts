@@ -82,15 +82,31 @@ export const MODELS: ModelDef[] = [
 ];
 
 /** Auswahl im Formular: gepflegte Modelle (mit Motoren) plus alle Modelle/Generationen der Datenbank. */
-export interface ModelOption { name: string; years: string; def?: ModelDef; catalog?: CatalogModel }
+export interface ModelOption { name: string; years: string; from?: number; to?: number; def?: ModelDef; catalog?: CatalogModel }
+
+/** Baujahre, die in der Fahrzeugauswahl immer zuerst stehen (Hakan, 23.12.2026). */
+export const PREFERRED_YEARS = [2000, 2016] as const;
+
+/**
+ * Rang in der Auswahl: 0 = Baubeginn im bevorzugten Zeitraum, 1 = vorher begonnen, aber bis in den Zeitraum gebaut,
+ * 2 = neuer, 3 = älter, 4 = Baujahr unbekannt.
+ */
+export function periodRank({ from, to }: { from?: number; to?: number }) {
+  const [a, b] = PREFERRED_YEARS;
+  if (!from && !to) return 4;
+  if (!from) return to! >= a ? 1 : 3;
+  if (from > b) return 2;
+  return from >= a ? 0 : to && to >= a ? 1 : 3;
+}
 
 const key = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
 export function modelsForMake(makeId: string): ModelOption[] {
-  const own = MODELS.filter(m => m.make === makeId).map(def => ({ name: def.name, years: `${def.years[0]}–${def.years[1]}`, def }));
+  const own = MODELS.filter(m => m.make === makeId).map(def => ({ name: def.name, years: `${def.years[0]}–${def.years[1]}`, from: def.years[0], to: def.years[1], def }));
   const seen = new Set(own.map(o => key(o.name)));
-  const cat = catalogModels(makeId).filter(m => !seen.has(key(m.name))).map(m => ({ name: m.name, years: yearsLabel(m), catalog: m }));
-  return [...own, ...cat];
+  const cat = catalogModels(makeId).filter(m => !seen.has(key(m.name))).map(m => ({ name: m.name, years: yearsLabel(m), from: m.from, to: m.to, catalog: m }));
+  return [...own, ...cat].sort((a: ModelOption, b: ModelOption) => periodRank(a) - periodRank(b)
+    || (a.from ?? 0) - (b.from ?? 0) || a.name.localeCompare(b.name, "de", { numeric: true }));
 }
 
 /** Steuergeräteliste je Datenpaket (hier: VAG MQB). Adressen = UDS über CAN. */

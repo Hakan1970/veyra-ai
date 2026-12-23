@@ -1,10 +1,12 @@
+// Manche Einträge (z. B. die Marke BMW, Q796364) haben nur noch ein sprachübergreifendes Label ("mul").
 // SPARQL-Abfragen für Wikidata (CC0). Klassen: Q3231690 = Automodell, Q59773381 = Automodellreihe.
 export const MODELS_QUERY = `
-SELECT ?m ?cls ?en ?de ?brand ?mfr ?start ?end ?series WHERE {
+SELECT ?m ?cls ?en ?de ?mul ?brand ?mfr ?start ?end ?series WHERE {
   VALUES ?cls { wd:Q3231690 wd:Q59773381 }
   ?m wdt:P31 ?cls .
   OPTIONAL { ?m rdfs:label ?en FILTER(LANG(?en)="en") }
   OPTIONAL { ?m rdfs:label ?de FILTER(LANG(?de)="de") }
+  OPTIONAL { ?m rdfs:label ?mul FILTER(LANG(?mul)="mul") }
   OPTIONAL { ?m wdt:P1716 ?brand }
   OPTIONAL { ?m wdt:P176 ?mfr }
   OPTIONAL { ?m wdt:P571|wdt:P580|wdt:P729|wdt:P5204|wdt:P2754|wdt:P577 ?start }
@@ -13,10 +15,11 @@ SELECT ?m ?cls ?en ?de ?brand ?mfr ?start ?end ?series WHERE {
 }`;
 
 export const brandsQuery = (ids) => `
-SELECT ?e ?en ?de ?parentLabel WHERE {
+SELECT ?e ?en ?de ?mul ?parentLabel WHERE {
   VALUES ?e { ${ids.map(i => "wd:" + i).join(" ")} }
   OPTIONAL { ?e rdfs:label ?en FILTER(LANG(?en)="en") }
   OPTIONAL { ?e rdfs:label ?de FILTER(LANG(?de)="de") }
+  OPTIONAL { ?e rdfs:label ?mul FILTER(LANG(?mul)="mul") }
   OPTIONAL { ?e wdt:P749 ?parent . ?parent rdfs:label ?parentLabel FILTER(LANG(?parentLabel)="en") }
 }`;
 
