@@ -68,6 +68,13 @@ for (const [id, y] of Object.entries(ext("wd-deep/wd_years.json") ?? {})) {
   if (!m.start.length && y.start) m.start.push(y.start);
   if (!m.end.length && y.end) m.end.push(y.end);
 }
+// Artikel, die ein anderes Modell mitbehandeln und deshalb falsche Jahre liefern (ix35/Tucson, C3 Aircross/Brasilien).
+const DEWIKI_SKIP = new Set(["Q1807564", "Q5122860"]);
+// Danach Produktionszeiträume aus den Infoboxen der deutschen Wikipedia, wieder nur wo noch nichts bekannt ist.
+for (const [id, [from, to]] of Object.entries(ext("dewiki/years.json") ?? {})) {
+  const m = wd.get(id); if (!m || DEWIKI_SKIP.has(id) || m.start.length || m.end.length) continue;
+  m.start.push(from); if (to) m.end.push(to);
+}
 const ALIASES = ext("wd-deep/wd_aliases.json") ?? {};
 const ENG = ext("wd-deep/wd_engines.json") ?? { engines: [], modelEngines: {} };
 const entIds = [...new Set([...wd.values()].flatMap(m => [...m.brands, ...m.mfrs]))].sort();
