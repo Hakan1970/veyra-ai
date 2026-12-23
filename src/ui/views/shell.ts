@@ -14,9 +14,11 @@ export function vehicleTitle(c: Controller) {
   return `${MAKES.find(m => m.id === v.make)?.name ?? v.make} ${v.model}`;
 }
 
+export const adapterName = (c: Controller) => c.isDemo ? c.t("adapterDemo") : c.adapter?.info.name ?? "";
+
 export function statusPill(c: Controller) {
   const s = c.adapterState;
-  const label = s === "connected" ? c.adapter!.info.name : s === "connecting" ? c.t("connecting") : c.t("notConnected");
+  const label = s === "connected" ? adapterName(c) : s === "connecting" ? c.t("connecting") : c.t("notConnected");
   return html`<button class="pill ${s}" data-act="openConnect">${icon(c.adapter?.info.kind === "elm327-serial" ? "usb" : c.adapter?.info.isDemo ? "plug" : "bt")}<span>${label}</span>${c.isDemo ? html`<b class="tag demo">${c.t("demo")}</b>` : ""}</button>`;
 }
 
@@ -34,20 +36,20 @@ export function shell(c: Controller, main: unknown) {
   <aside class="side">
     <div class="brand"><span class="mark">${icon("scan")}</span><span>${c.t("appName")}</span></div>
     <nav>${NAV.map(([r, ic]) => nav(r, ic))}</nav>
-    <div class="side-foot">${c.db.settings.user} · ${ROLE_NAME[c.db.settings.role][c.lang]}</div>
+    <div class="side-foot">${c.db.settings.user} · ${c.tr(ROLE_NAME[c.db.settings.role])}</div>
   </aside>
   <div class="body">
     <header class="top">
       <a href="#vehicle" class="veh">${icon("car")}<span><b>${vehicleTitle(c)}</b>${c.vehicle?.plate ? html`<small>${c.vehicle.plate}</small>` : ""}</span></a>
       <div class="top-r">${c.voltage !== undefined ? voltReadout(c) : html`<span id="volt"></span>`}${statusPill(c)}</div>
     </header>
-    ${c.isDemo ? html`<div class="demo-bar">${icon("alert")}<span class="long">${c.t("demoNote")}</span><span class="short">${c.lang === "de" ? "Demo · simulierte Daten" : "Demo · simulated data"}</span></div>` : ""}
+    ${c.isDemo ? html`<div class="demo-bar">${icon("alert")}<span class="long">${c.t("demoNote")}</span><span class="short">${c.l("Demo · simulierte Daten", "Demo · simulated data")}</span></div>` : ""}
     ${["vehicle", "coding", "history", "settings"].includes(c.route) ? html`<nav class="more-links">${(["vehicle", "coding", "history", "settings"] as Route[]).map(r => html`<a href="#${r}" class="${c.route === r ? "on" : ""}">${c.t(("nav_" + r) as any)}</a>`)}</nav>` : ""}
     <main id="main">${main}</main>
   </div>
   <nav class="tabbar" aria-label="Navigation">
     ${tab("home")}${tab("diag")}
-    <a href="#ai" class="fab ${c.route === "ai" ? "on" : ""}" aria-label="${c.t("nav_ai")}" ${c.route === "ai" ? raw('aria-current="page"') : ""}>${icon("spark")}<span class="fab-l">KI</span></a>
+    <a href="#ai" class="fab ${c.route === "ai" ? "on" : ""}" aria-label="${c.t("nav_ai")}" ${c.route === "ai" ? raw('aria-current="page"') : ""}>${icon("spark")}<span class="fab-l">${c.l("KI", "AI")}</span></a>
     ${tab("service")}
     <a href="#history" aria-label="${c.t("nav_more")}" class="${more ? "on" : ""}">${icon("more")}<span>${c.t("nav_more")}</span></a>
   </nav>

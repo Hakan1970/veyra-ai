@@ -4,7 +4,7 @@
  */
 const { app, dialog } = require("electron");
 
-function setupUpdates(getWin, log) {
+function setupUpdates(getWin, log, TEXTS) {
   if (!app.isPackaged || process.env.PORTABLE_EXECUTABLE_DIR) return;
   let autoUpdater;
   try { ({ autoUpdater } = require("electron-updater")); } catch (e) { log("WARNUNG", "Update-Modul fehlt: " + e.message); return; }
@@ -16,9 +16,9 @@ function setupUpdates(getWin, log) {
   autoUpdater.on("update-downloaded", async i => {
     log("INFO", `Update ${i.version} bereit`);
     const r = await dialog.showMessageBox(getWin(), {
-      type: "info", title: "Update bereit", message: `Veyra AI ${i.version} ist bereit.`,
-      detail: "Jetzt neu starten und installieren? Sonst wird das Update beim nächsten Beenden installiert.",
-      buttons: ["Jetzt neu starten", "Später"], defaultId: 0, cancelId: 1, noLink: true,
+      type: "info", title: TEXTS.updateTitle, message: TEXTS.updateReady.replace("{0}", i.version),
+      detail: TEXTS.updateDetail,
+      buttons: [TEXTS.updateNow, TEXTS.updateLater], defaultId: 0, cancelId: 1, noLink: true,
     });
     if (r.response === 0) autoUpdater.quitAndInstall();
   });

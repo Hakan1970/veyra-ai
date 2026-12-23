@@ -80,15 +80,32 @@ app.on("render-process-gone", (_e, wc, d) => {
 app.on("child-process-gone", (_e, d) => mainLog("WARNUNG", `Prozess beendet: ${d.type} ${d.reason}`));
 mainLog("INFO", `Start Veyra AI ${app.getVersion()} · Windows ${process.getSystemVersion()} · Electron ${process.versions.electron}`);
 
+// ---------- Dialogtexte (die App schickt sie in ihrer Sprache, siehe src/ui/desktop-texts.ts) ----------
+const TEXTS = {
+  noAdapter: "Kein Adapter gefunden.",
+  cancel: "Abbrechen",
+  serialTitle: "Diagnoseadapter wählen (USB / Bluetooth-COM)",
+  serialPair: "Bluetooth-Adapter vorher in Windows koppeln (Einstellungen → Bluetooth). Windows legt dann einen COM-Port an.",
+  serialSupported: "Unterstützt: ELM327-kompatible Adapter (vLinker, OBDLink, ELM327). Delphi/Autocom-Geräte (DS150E) sind nicht kompatibel.",
+  bleTitle: "Bluetooth-LE-Adapter wählen",
+  bleHint: "Adapter einstecken, Zündung an. Wird er nicht gelistet, über „USB / COM“ verbinden.",
+  updateTitle: "Update bereit",
+  updateReady: "Veyra AI {0} ist bereit.",
+  updateDetail: "Jetzt neu starten und installieren? Sonst wird das Update beim nächsten Beenden installiert.",
+  updateNow: "Jetzt neu starten",
+  updateLater: "Später",
+};
+ipcMain.on("texts", (_e, t) => { for (const k of Object.keys(TEXTS)) if (typeof t?.[k] === "string") TEXTS[k] = t[k].slice(0, 500); });
+
 // ---------- Geräteauswahl (Adapter) ----------
 async function choose(title, items, detail) {
   if (!items.length) {
-    await dialog.showMessageBox(win, { type: "info", title, message: "Kein Adapter gefunden.", detail, buttons: ["OK"] });
+    await dialog.showMessageBox(win, { type: "info", title, message: TEXTS.noAdapter, detail, buttons: ["OK"] });
     return -1;
   }
   const r = await dialog.showMessageBox(win, {
     type: "question", title, message: title, detail,
-    buttons: [...items.map(i => i.label), "Abbrechen"], cancelId: items.length, noLink: true,
+    buttons: [...items.map(i => i.label), TEXTS.cancel], cancelId: items.length, noLink: true,
   });
   return r.response < items.length ? r.response : -1;
 }
@@ -100,9 +117,7 @@ function setupDevices(ses) {
   ses.on("select-serial-port", async (event, ports, _wc, callback) => {
     event.preventDefault();
     const items = ports.map(p => ({ id: p.portId, label: `${p.portName ?? ""} ${p.displayName ? "– " + p.displayName : ""}`.trim() }));
-    const i = await choose("Diagnoseadapter wählen (USB / Bluetooth-COM)", items,
-      "Bluetooth-Adapter vorher in Windows koppeln (Einstellungen → Bluetooth). Windows legt dann einen COM-Port an.\n" +
-      "Unterstützt: ELM327-kompatible Adapter (vLinker, OBDLink, ELM327). Delphi/Autocom-Geräte (DS150E) sind nicht kompatibel.");
+    const i = await choose(TEXTS.serialTitle, items, `${TEXTS.serialPair}\n${TEXTS.serialSupported}`);
     callback(i >= 0 ? items[i].id : "");
   });
 }
@@ -118,7 +133,7 @@ function setupBluetooth(wc) {
     timer = setTimeout(async () => {
       const items = [...found].map(([id, label]) => ({ id, label }));
       const cb = pending; pending = undefined; timer = undefined;
-      const i = await choose("Bluetooth-LE-Adapter wählen", items, "Adapter einstecken, Zündung an. Wird er nicht gelistet, über „USB / COM“ verbinden.");
+      const i = await choose(TEXTS.bleTitle, items, TEXTS.bleHint);
       cb(i >= 0 ? items[i].id : "");
     }, 5000);
   });
@@ -158,7 +173,7 @@ app.whenReady().then(() => {
   });
   setupDevices(session.defaultSession);
   createWindow();
-  require("./updater.cjs").setupUpdates(() => win, mainLog);
+  require("./updater.cjs").setupUpdates(() => win, mainLog, TEXTS);
   // Modell im Hintergrund vorladen, damit das erste Foto schnell geprüft ist.
   plateSession().catch(() => {});
 });

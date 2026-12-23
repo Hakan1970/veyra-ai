@@ -3,32 +3,35 @@
  * Verknüpft Fehlercodes über Steuergeräte hinweg anhand von Teilsystem-Tags und Messwerten
  * und erzeugt einen Befund im selben Schema wie der Claude-Provider.
  */
-import type { AiProvider, Cause, DiagnosisCase, DiagnosisReport, Dtc, Lang, ReferenceValue, TestStep } from "../core/types";
+import type { AiProvider, Cause, DiagnosisCase, DiagnosisReport, Dtc, DtcStatus, Lang } from "../core/types";
+import { l, tr, type L } from "../core/lang";
+import { UI } from "../ui/i18n";
 import { lookupDtc } from "../data/dtc";
 import { groupOf } from "../core/diagnostics";
 
-const NO_SOURCE = { de: "Keine lizenzierte Herstellerquelle hinterlegt", en: "No licensed OEM source on file" };
-const GENERAL = { de: "Allgemeiner Richtwert, nicht herstellerspezifisch", en: "General guide value, not OEM-specific" };
+export const NO_SOURCE = l("Keine lizenzierte Herstellerquelle hinterlegt", "No licensed OEM source on file");
+const GENERAL = l("Allgemeiner Richtwert, nicht herstellerspezifisch", "General guide value, not OEM-specific");
 
+const STATUS: Record<DtcStatus, L> = { active: UI.status_active, pending: UI.status_pending, stored: UI.status_stored, permanent: UI.status_permanent };
+
+interface Step { step: L; tool?: L; expected?: L }
+interface Ref { parameter: L; value: L; source: L }
 interface Finding {
   weight: number;
-  cause: { de: string; en: string };
-  why: { de: string; en: string };
-  tests: { de: TestStep; en: TestStep }[];
-  tools: { de: string; en: string }[];
-  refs: { de: ReferenceValue; en: ReferenceValue }[];
-  repair: { de: string; en: string };
-  verify: { de: string; en: string };
-  correlation?: { de: string; en: string };
+  cause: L;
+  why: L;
+  tests: Step[];
+  tools: L[];
+  refs: Ref[];
+  repair: L;
+  verify: L;
+  correlation?: L;
 }
 
-const t = (de: string, en: string) => ({ de, en });
-const step = (de: [string, string?, string?], en: [string, string?, string?]) => ({
-  de: { step: de[0], tool: de[1], expected: de[2] }, en: { step: en[0], tool: en[1], expected: en[2] },
-});
-const ref = (p: [string, string], v: string, src: { de: string; en: string }) => ({
-  de: { parameter: p[0], value: v, source: src.de }, en: { parameter: p[1], value: v, source: src.en },
-});
+const step = (text: L, tool?: L, expected?: L): Step => ({ step: text, tool, expected });
+const ref = (parameter: L, value: L, source: L): Ref => ({ parameter, value, source });
+/** Werte ohne Wörter, die in jeder Sprache gleich aussehen. */
+const same = (v: string) => l(v, v);
 
 export class RuleEngine implements AiProvider {
   readonly id = "rules" as const;
@@ -48,28 +51,28 @@ export class RuleEngine implements AiProvider {
     if (ecusWithVolt.size >= 2 || lowV) {
       findings.push({
         weight: 0.35 + Math.min(0.35, ecusWithVolt.size * 0.1) + (lowV ? 0.15 : 0),
-        cause: t("Starterbatterie schwach oder Masseverbindung mangelhaft", "Weak starter battery or poor ground connection"),
-        why: t(
-          `${ecusWithVolt.size} Steuergeräte melden Unterspannung oder Kommunikationsstörungen (${volt.map(d => d.code).join(", ")}). Das deutet auf eine gemeinsame Ursache in der Spannungsversorgung, nicht auf ${ecusWithVolt.size} einzelne Defekte.`,
-          `${ecusWithVolt.size} control units report undervoltage or communication faults (${volt.map(d => d.code).join(", ")}). This points to one shared supply cause, not ${ecusWithVolt.size} separate defects.`),
+        cause: l("Starterbatterie schwach oder Masseverbindung mangelhaft", "Weak starter battery or poor ground connection"),
+        why: l(
+          "{0} Steuergeräte melden Unterspannung oder Kommunikationsstörungen ({1}). Das deutet auf eine gemeinsame Ursache in der Spannungsversorgung, nicht auf {0} einzelne Defekte.",
+          "{0} control units report undervoltage or communication faults ({1}). This points to one shared supply cause, not {0} separate defects.",
+          ecusWithVolt.size, volt.map(d => d.code).join(", ")),
         tests: [
-          step(["Ruhespannung nach mind. 2 h Standzeit messen", "Multimeter", "≥ 12,5 V"], ["Measure rest voltage after at least 2 h", "Multimeter", "≥ 12.5 V"]),
-          step(["Batterietest mit Lasttester (CCA)", "Batterietester", "≥ 80 % Nenn-CCA"], ["Battery load test (CCA)", "Battery tester", "≥ 80 % rated CCA"]),
-          step(["Ladespannung bei 2000 1/min messen", "Multimeter", "13,8–14,8 V"], ["Measure charging voltage at 2000 rpm", "Multimeter", "13.8–14.8 V"]),
-          step(["Spannungsfall Masse Motor–Karosserie beim Start", "Multimeter", "< 0,3 V"], ["Voltage drop engine–body ground while cranking", "Multimeter", "< 0.3 V"]),
-          step(["Ruhestrom messen nach Busruhe", "Stromzange", "< 50 mA"], ["Measure parasitic draw after bus sleep", "Clamp meter", "< 50 mA"]),
+          step(l("Ruhespannung nach mind. 2 h Standzeit messen", "Measure rest voltage after at least 2 h"), l("Multimeter", "Multimeter"), l("≥ 12,5 V", "≥ 12.5 V")),
+          step(l("Batterietest mit Lasttester (CCA)", "Battery load test (CCA)"), l("Batterietester", "Battery tester"), l("≥ 80 % Nenn-CCA", "≥ 80 % rated CCA")),
+          step(l("Ladespannung bei 2000 1/min messen", "Measure charging voltage at 2000 rpm"), l("Multimeter", "Multimeter"), l("13,8–14,8 V", "13.8–14.8 V")),
+          step(l("Spannungsfall Masse Motor–Karosserie beim Start", "Voltage drop engine–body ground while cranking"), l("Multimeter", "Multimeter"), l("< 0,3 V", "< 0.3 V")),
+          step(l("Ruhestrom messen nach Busruhe", "Measure parasitic draw after bus sleep"), l("Stromzange", "Clamp meter"), l("< 50 mA", "< 50 mA")),
         ],
-        tools: [t("Multimeter", "Multimeter"), t("Batterietester", "Battery tester"), t("Stromzange", "Clamp meter")],
+        tools: [l("Multimeter", "Multimeter"), l("Batterietester", "Battery tester"), l("Stromzange", "Clamp meter")],
         refs: [
-          ref(["Ruhespannung voll geladen", "Rest voltage fully charged"], "12,6–12,8 V", GENERAL),
-          ref(["Ladespannung", "Charging voltage"], "13,8–14,8 V", GENERAL),
-          ref(["Ruhestrom", "Parasitic draw"], "< 50 mA", GENERAL),
+          ref(l("Ruhespannung voll geladen", "Rest voltage fully charged"), l("12,6–12,8 V", "12.6–12.8 V"), GENERAL),
+          ref(l("Ladespannung", "Charging voltage"), l("13,8–14,8 V", "13.8–14.8 V"), GENERAL),
+          ref(l("Ruhestrom", "Parasitic draw"), same("< 50 mA"), GENERAL),
         ],
-        repair: t("Batterie laden bzw. ersetzen, Massepunkte reinigen; neue Batterie im Energiemanagement anlernen.", "Charge or replace the battery, clean ground points; register a new battery with energy management."),
-        verify: t("Fehlerspeicher löschen, Fahrzeug 24 h ruhen lassen, erneut scannen: keine Unterspannungseinträge.", "Clear faults, let the vehicle rest 24 h, rescan: no undervoltage entries."),
-        correlation: t(
-          `Unterspannung erklärt die Folgefehler in ${[...new Set(volt.map(d => d.ecuName))].join(", ")}.`,
-          `Undervoltage explains the follow-on faults in ${[...new Set(volt.map(d => d.ecuName))].join(", ")}.`),
+        repair: l("Batterie laden bzw. ersetzen, Massepunkte reinigen; neue Batterie im Energiemanagement anlernen.", "Charge or replace the battery, clean ground points; register a new battery with energy management."),
+        verify: l("Fehlerspeicher löschen, Fahrzeug 24 h ruhen lassen, erneut scannen: keine Unterspannungseinträge.", "Clear faults, let the vehicle rest 24 h, rescan: no undervoltage entries."),
+        correlation: l("Unterspannung erklärt die Folgefehler in {0}.", "Undervoltage explains the follow-on faults in {0}.",
+          [...new Set(volt.map(d => d.ecuName))].join(", ")),
       });
     }
 
@@ -83,41 +86,56 @@ export class RuleEngine implements AiProvider {
       if (inj.length) {
         findings.push({
           weight: 0.5 + (mis.length ? 0.2 : 0) + (elec ? 0.1 : 0),
-          cause: t(`Einspritzventil Zylinder ${cyl}${elec ? " (Ansteuerung oder Ventil)" : ""}`, `Injector cylinder ${cyl}${elec ? " (circuit or injector)" : ""}`),
-          why: t(
-            `Aussetzer und Injektor-Fehler betreffen denselben Zylinder ${cyl} (${[...mis, ...inj].map(d => d.code).join(", ")}). ${elec ? "Der Stromkreis-Eintrag spricht für Leitung, Stecker oder Spule des Ventils." : "Die Laufruhe-Abweichung spricht für eine Mengenabweichung des Ventils."}${c.live.rail ? ` Raildruck aktuell ${c.live.rail.toLocaleString("de-DE")} bar.` : ""}`,
-            `Misfire and injector faults affect the same cylinder ${cyl} (${[...mis, ...inj].map(d => d.code).join(", ")}). ${elec ? "The circuit entry points to wiring, connector or the injector coil." : "The balance deviation points to a quantity deviation."}${c.live.rail ? ` Rail pressure currently ${c.live.rail} bar.` : ""}`),
+          cause: elec
+            ? l("Einspritzventil Zylinder {0} (Ansteuerung oder Ventil)", "Injector cylinder {0} (circuit or injector)", cyl)
+            : l("Einspritzventil Zylinder {0}", "Injector cylinder {0}", cyl),
+          why: l(
+            "Aussetzer und Injektor-Fehler betreffen denselben Zylinder {0} ({1}). {2} {3}",
+            "Misfire and injector faults affect the same cylinder {0} ({1}). {2} {3}",
+            cyl, [...mis, ...inj].map(d => d.code).join(", "),
+            elec ? l("Der Stromkreis-Eintrag spricht für Leitung, Stecker oder Spule des Ventils.", "The circuit entry points to wiring, connector or the injector coil.")
+              : l("Die Laufruhe-Abweichung spricht für eine Mengenabweichung des Ventils.", "The balance deviation points to a quantity deviation."),
+            c.live.rail ? l("Raildruck aktuell {0} bar.", "Rail pressure currently {0} bar.", c.live.rail) : ""),
           tests: [
-            step([`Laufruhe-/Mengenkorrektur Zylinder ${cyl} mit den anderen vergleichen`, "Diagnose (Messwerte)", "Abweichung deutlich größer als bei übrigen Zylindern"], [`Compare balance/quantity correction of cylinder ${cyl} with the others`, "Diagnostics (live data)", "Deviation clearly larger than other cylinders"]),
-            step(["Stecker und Leitung zum Injektor auf Korrosion und Scheuerstellen prüfen", "Sichtprüfung", "Keine Beschädigung"], ["Inspect injector connector and wiring for corrosion and chafing", "Visual", "No damage"]),
-            step(["Widerstand/Kapazität des Injektors messen", "Multimeter", "Laut Herstellerwert"], ["Measure injector resistance/capacitance", "Multimeter", "Per OEM value"]),
-            step([diesel ? "Rücklaufmengenmessung (Leak-off) aller Injektoren" : "Injektor mit Nachbarzylinder tauschen, prüfen ob Fehler wandert", diesel ? "Rücklaufmengen-Messset" : "Werkzeug", diesel ? "Zylinder 1 nicht deutlich über den anderen" : "Fehler wandert mit dem Injektor"],
-                 [diesel ? "Leak-off test on all injectors" : "Swap injector with neighbour, check if fault follows", diesel ? "Leak-off test kit" : "Hand tools", diesel ? "Cylinder 1 not clearly above others" : "Fault follows the injector"]),
-            step(["Kompression prüfen, falls Injektor in Ordnung", "Kompressionstester", "Abweichung zwischen Zylindern < 10 %"], ["Check compression if injector is fine", "Compression tester", "Deviation between cylinders < 10 %"]),
+            step(l("Laufruhe-/Mengenkorrektur Zylinder {0} mit den anderen vergleichen", "Compare balance/quantity correction of cylinder {0} with the others", cyl),
+              l("Diagnose (Messwerte)", "Diagnostics (live data)"),
+              l("Abweichung deutlich größer als bei übrigen Zylindern", "Deviation clearly larger than other cylinders")),
+            step(l("Stecker und Leitung zum Injektor auf Korrosion und Scheuerstellen prüfen", "Inspect injector connector and wiring for corrosion and chafing"), l("Sichtprüfung", "Visual"), l("Keine Beschädigung", "No damage")),
+            step(l("Widerstand/Kapazität des Injektors messen", "Measure injector resistance/capacitance"), l("Multimeter", "Multimeter"), l("Laut Herstellerwert", "Per OEM value")),
+            diesel
+              ? step(l("Rücklaufmengenmessung (Leak-off) aller Injektoren", "Leak-off test on all injectors"), l("Rücklaufmengen-Messset", "Leak-off test kit"),
+                  l("Zylinder {0} nicht deutlich über den anderen", "Cylinder {0} not clearly above the others", cyl))
+              : step(l("Injektor mit Nachbarzylinder tauschen, prüfen ob Fehler wandert", "Swap injector with neighbour, check if fault follows"), l("Werkzeug", "Hand tools"),
+                  l("Fehler wandert mit dem Injektor", "Fault follows the injector")),
+            step(l("Kompression prüfen, falls Injektor in Ordnung", "Check compression if injector is fine"), l("Kompressionstester", "Compression tester"), l("Abweichung zwischen Zylindern < 10 %", "Deviation between cylinders < 10 %")),
           ],
-          tools: [t("Multimeter", "Multimeter"), t(diesel ? "Rücklaufmengen-Messset" : "Zündfunkenprüfer", diesel ? "Leak-off test kit" : "Spark tester"), t("Kompressionstester", "Compression tester")],
+          tools: [l("Multimeter", "Multimeter"), diesel ? l("Rücklaufmengen-Messset", "Leak-off test kit") : l("Zündfunkenprüfer", "Spark tester"), l("Kompressionstester", "Compression tester")],
           refs: [
-            ref(["Injektor-Widerstand / Kapazität", "Injector resistance / capacitance"], "–", NO_SOURCE),
-            ref(["Raildruck Leerlauf", "Rail pressure at idle"], diesel ? "ca. 250–350 bar" : "–", diesel ? GENERAL : NO_SOURCE),
+            ref(l("Injektor-Widerstand / Kapazität", "Injector resistance / capacitance"), same("–"), NO_SOURCE),
+            ref(l("Raildruck Leerlauf", "Rail pressure at idle"), diesel ? l("ca. 250–350 bar", "approx. 250–350 bar") : same("–"), diesel ? GENERAL : NO_SOURCE),
           ],
-          repair: t(`Injektor Zylinder ${cyl} instand setzen oder ersetzen, Dichtring und Spannpratze erneuern, neuen IMA-Code codieren und Mengenadaption zurücksetzen.`,
-                    `Repair or replace injector cylinder ${cyl}, renew seal and clamp, code the new IMA value and reset quantity adaption.`),
-          verify: t("Fehler löschen, Probefahrt mit Leerlauf und Teillast, Laufruhewerte aller Zylinder im Toleranzband, kein erneuter Aussetzer.", "Clear faults, test drive at idle and part load, balance values of all cylinders within tolerance, no further misfire."),
-          correlation: mis.length ? t(`Aussetzer Zylinder ${cyl} ist Folge des Injektor-Fehlers, kein eigenständiger Zündfehler.`, `Cylinder ${cyl} misfire is a consequence of the injector fault, not a separate ignition fault.`) : undefined,
+          repair: l("Injektor Zylinder {0} instand setzen oder ersetzen, Dichtring und Spannpratze erneuern, neuen IMA-Code codieren und Mengenadaption zurücksetzen.",
+                    "Repair or replace injector cylinder {0}, renew seal and clamp, code the new IMA value and reset quantity adaption.", cyl),
+          verify: l("Fehler löschen, Probefahrt mit Leerlauf und Teillast, Laufruhewerte aller Zylinder im Toleranzband, kein erneuter Aussetzer.", "Clear faults, test drive at idle and part load, balance values of all cylinders within tolerance, no further misfire."),
+          correlation: mis.length ? l("Aussetzer Zylinder {0} ist Folge des Injektor-Fehlers, kein eigenständiger Zündfehler.", "Cylinder {0} misfire is a consequence of the injector fault, not a separate ignition fault.", cyl) : undefined,
         });
       } else {
         findings.push({
           weight: 0.45,
-          cause: diesel ? t(`Einspritzung oder Kompression Zylinder ${cyl}`, `Injection or compression cylinder ${cyl}`) : t(`Zündspule oder Zündkerze Zylinder ${cyl}`, `Ignition coil or spark plug cylinder ${cyl}`),
-          why: t(`Aussetzer nur auf Zylinder ${cyl} (${mis.map(d => d.code).join(", ")}) ohne weitere Einträge.`, `Misfire only on cylinder ${cyl} (${mis.map(d => d.code).join(", ")}) without other entries.`),
+          cause: diesel
+            ? l("Einspritzung oder Kompression Zylinder {0}", "Injection or compression cylinder {0}", cyl)
+            : l("Zündspule oder Zündkerze Zylinder {0}", "Ignition coil or spark plug cylinder {0}", cyl),
+          why: l("Aussetzer nur auf Zylinder {0} ({1}) ohne weitere Einträge.", "Misfire only on cylinder {0} ({1}) without other entries.", cyl, mis.map(d => d.code).join(", ")),
           tests: [
-            step([diesel ? "Laufruhewerte vergleichen, Injektor prüfen" : "Zündspule mit Nachbarzylinder tauschen", undefined, diesel ? "Abweichung erkennbar" : "Fehler wandert mit"], [diesel ? "Compare balance values, test injector" : "Swap coil with neighbour", undefined, diesel ? "Deviation visible" : "Fault follows"]),
-            step(["Kompression prüfen", "Kompressionstester", "< 10 % Abweichung"], ["Check compression", "Compression tester", "< 10 % deviation"]),
+            diesel
+              ? step(l("Laufruhewerte vergleichen, Injektor prüfen", "Compare balance values, test injector"), undefined, l("Abweichung erkennbar", "Deviation visible"))
+              : step(l("Zündspule mit Nachbarzylinder tauschen", "Swap coil with neighbour"), undefined, l("Fehler wandert mit", "Fault follows")),
+            step(l("Kompression prüfen", "Check compression"), l("Kompressionstester", "Compression tester"), l("< 10 % Abweichung", "< 10 % deviation")),
           ],
-          tools: [t("Kompressionstester", "Compression tester")],
-          refs: [ref(["Kompression", "Compression"], "–", NO_SOURCE)],
-          repair: t("Defektes Bauteil ersetzen.", "Replace the defective part."),
-          verify: t("Aussetzerzähler über 10 min Leerlauf und Probefahrt = 0.", "Misfire counter over 10 min idle and test drive = 0."),
+          tools: [l("Kompressionstester", "Compression tester")],
+          refs: [ref(l("Kompression", "Compression"), same("–"), NO_SOURCE)],
+          repair: l("Defektes Bauteil ersetzen.", "Replace the defective part."),
+          verify: l("Aussetzerzähler über 10 min Leerlauf und Probefahrt = 0.", "Misfire counter over 10 min idle and test drive = 0."),
         });
       }
     }
@@ -127,14 +145,16 @@ export class RuleEngine implements AiProvider {
       const ltft = c.live.ltft1;
       findings.push({
         weight: 0.4 + (ltft !== undefined && Math.abs(ltft) > 10 ? 0.2 : 0),
-        cause: t("Falschluft oder Luftmassenmesser", "Vacuum leak or mass air flow sensor"),
-        why: t(`Gemisch-/Luftmassen-Einträge${ltft !== undefined ? `, Langzeitkorrektur ${ltft} %` : ""}.`, `Mixture/airflow entries${ltft !== undefined ? `, long term trim ${ltft} %` : ""}.`),
-        tests: [step(["Rauchtest Ansaugtrakt", "Rauchgenerator", "Kein Austritt"], ["Smoke test intake", "Smoke machine", "No leak"]),
-                step(["Luftmasse bei Leerlauf mit Hubraum-Richtwert vergleichen", "Diagnose", "ca. 2–3 g/s je Liter"], ["Compare MAF at idle to displacement guide", "Diagnostics", "approx. 2–3 g/s per litre"])],
-        tools: [t("Rauchgenerator", "Smoke machine")],
-        refs: [ref(["Luftmasse Leerlauf", "MAF at idle"], "ca. 2–3 g/s je Liter Hubraum", GENERAL)],
-        repair: t("Undichtigkeit beheben bzw. Luftmassenmesser ersetzen, Gemischadaption zurücksetzen.", "Fix leak or replace MAF, reset mixture adaption."),
-        verify: t("Gemischkorrektur nach Probefahrt innerhalb ±10 %.", "Fuel trims within ±10 % after test drive."),
+        cause: l("Falschluft oder Luftmassenmesser", "Vacuum leak or mass air flow sensor"),
+        why: ltft !== undefined
+          ? l("Gemisch-/Luftmassen-Einträge, Langzeitkorrektur {0} %.", "Mixture/airflow entries, long term trim {0} %.", ltft)
+          : l("Gemisch-/Luftmassen-Einträge.", "Mixture/airflow entries."),
+        tests: [step(l("Rauchtest Ansaugtrakt", "Smoke test intake"), l("Rauchgenerator", "Smoke machine"), l("Kein Austritt", "No leak")),
+                step(l("Luftmasse bei Leerlauf mit Hubraum-Richtwert vergleichen", "Compare MAF at idle to displacement guide"), l("Diagnose", "Diagnostics"), l("ca. 2–3 g/s je Liter", "approx. 2–3 g/s per litre"))],
+        tools: [l("Rauchgenerator", "Smoke machine")],
+        refs: [ref(l("Luftmasse Leerlauf", "MAF at idle"), l("ca. 2–3 g/s je Liter Hubraum", "approx. 2–3 g/s per litre of displacement"), GENERAL)],
+        repair: l("Undichtigkeit beheben bzw. Luftmassenmesser ersetzen, Gemischadaption zurücksetzen.", "Fix leak or replace MAF, reset mixture adaption."),
+        verify: l("Gemischkorrektur nach Probefahrt innerhalb ±10 %.", "Fuel trims within ±10 % after test drive."),
       });
     }
 
@@ -142,60 +162,61 @@ export class RuleEngine implements AiProvider {
     if (has("dpf").length) {
       findings.push({
         weight: 0.5,
-        cause: t("Partikelfilter beladen oder Differenzdrucksensor fehlerhaft", "DPF loaded or differential pressure sensor faulty"),
-        why: t("DPF-Einträge im Motorsteuergerät.", "DPF entries in engine control."),
-        tests: [step(["Beladung, Differenzdruck und letzte Regeneration auslesen", "Diagnose", "Beladung unter Grenzwert"], ["Read soot load, differential pressure and last regeneration", "Diagnostics", "Load below limit"]),
-                step(["Schläuche des Differenzdrucksensors prüfen", "Sichtprüfung", "Dicht, nicht vertauscht"], ["Check DPF pressure hoses", "Visual", "Tight, not swapped"])],
-        tools: [t("Diagnosegerät", "Scan tool")],
-        refs: [ref(["Rußbeladung Grenzwert", "Soot load limit"], "–", NO_SOURCE)],
-        repair: t("Stand-Regeneration durchführen; bei zu hoher Beladung Filter tauschen.", "Run stationary regeneration; replace filter if load too high."),
-        verify: t("Beladung nach Regeneration nahe 0 g, Fehler kehrt nicht zurück.", "Soot load near 0 g after regeneration, fault does not return."),
+        cause: l("Partikelfilter beladen oder Differenzdrucksensor fehlerhaft", "DPF loaded or differential pressure sensor faulty"),
+        why: l("DPF-Einträge im Motorsteuergerät.", "DPF entries in engine control."),
+        tests: [step(l("Beladung, Differenzdruck und letzte Regeneration auslesen", "Read soot load, differential pressure and last regeneration"), l("Diagnose", "Diagnostics"), l("Beladung unter Grenzwert", "Load below limit")),
+                step(l("Schläuche des Differenzdrucksensors prüfen", "Check DPF pressure hoses"), l("Sichtprüfung", "Visual"), l("Dicht, nicht vertauscht", "Tight, not swapped"))],
+        tools: [l("Diagnosegerät", "Scan tool")],
+        refs: [ref(l("Rußbeladung Grenzwert", "Soot load limit"), same("–"), NO_SOURCE)],
+        repair: l("Stand-Regeneration durchführen; bei zu hoher Beladung Filter tauschen.", "Run stationary regeneration; replace filter if load too high."),
+        verify: l("Beladung nach Regeneration nahe 0 g, Fehler kehrt nicht zurück.", "Soot load near 0 g after regeneration, fault does not return."),
       });
     }
 
     // 5) Rest: Einzelcodes ohne Verknüpfung
-    const explained = new Set(findings.flatMap(f => (f.why.de.match(/[PCBU][0-9A-F]{4}/g) ?? [])));
+    const explained = new Set(findings.flatMap(f => (tr(f.why, "de").match(/[PCBU][0-9A-F]{4}/g) ?? [])));
     for (const d of all.filter(d => !explained.has(d.code))) {
       const info = lookupDtc(d.code, group);
       findings.push({
         weight: info ? 0.15 + info.severity * 0.05 : 0.1,
-        cause: info ? t(info.de, info.en) : t(`${d.code} – keine Beschreibung im Datenpaket`, `${d.code} – no description in data package`),
-        why: t(`Einzeleintrag in ${d.ecuName}, Status ${d.status}.`, `Single entry in ${d.ecuName}, status ${d.status}.`),
-        tests: [step([`Prüfplan für ${d.code} laut Herstellerunterlagen`, undefined, undefined], [`Test plan for ${d.code} per OEM documentation`, undefined, undefined])],
+        cause: info ? l(info.de, info.en) : l("{0} – keine Beschreibung im Datenpaket", "{0} – no description in data package", d.code),
+        why: l("Einzeleintrag in {0}, Status: {1}.", "Single entry in {0}, status: {1}.", d.ecuName, STATUS[d.status]),
+        tests: [step(l("Prüfplan für {0} laut Herstellerunterlagen", "Test plan for {0} per OEM documentation", d.code))],
         tools: [], refs: [],
-        repair: t("Nach Prüfplan.", "Per test plan."),
-        verify: t("Fehler löschen und erneut scannen.", "Clear and rescan."),
+        repair: l("Nach Prüfplan.", "Per test plan."),
+        verify: l("Fehler löschen und erneut scannen.", "Clear and rescan."),
       });
     }
 
     findings.sort((a, b) => b.weight - a.weight);
     const total = findings.reduce((s, f) => s + f.weight, 0) || 1;
-    const causes: Cause[] = findings.map(f => ({ title: f.cause[lang], probability: Math.round((f.weight / total) * 100) / 100, reasoning: f.why[lang] }));
+    const causes: Cause[] = findings.map(f => ({ title: tr(f.cause, lang), probability: Math.round((f.weight / total) * 100) / 100, reasoning: tr(f.why, lang) }));
     const top = findings[0];
     const nDtc = all.length;
 
     if (!top) {
       return {
-        summary: lang === "de" ? "Keine Fehlercodes gespeichert." : "No fault codes stored.",
-        mostLikelyCause: lang === "de" ? "Kein Befund aus dem Fehlerspeicher" : "No finding from fault memory",
-        technicalExplanation: lang === "de" ? "Alle erreichbaren Steuergeräte melden keine Einträge. Bei Beschwerden Live-Daten unter den Bedingungen des Symptoms aufzeichnen." : "All reachable control units report no entries. If there is a complaint, record live data under the symptom conditions.",
+        summary: tr(l("Keine Fehlercodes gespeichert.", "No fault codes stored."), lang),
+        mostLikelyCause: tr(l("Kein Befund aus dem Fehlerspeicher", "No finding from fault memory"), lang),
+        technicalExplanation: tr(l("Alle erreichbaren Steuergeräte melden keine Einträge. Bei Beschwerden Live-Daten unter den Bedingungen des Symptoms aufzeichnen.", "All reachable control units report no entries. If there is a complaint, record live data under the symptom conditions."), lang),
         causes: [], testPlan: [], tools: [], referenceValues: [], repair: "–", verification: "–", correlations: [], engine: "rules", createdAt: Date.now(),
       };
     }
 
+    const counts = [nDtc, new Set(all.map(d => d.ecuId)).size, findings.length > 1 ? l("2 unabhängige Ursachen", "2 independent causes") : l("eine Ursache", "one cause")];
     return {
-      summary: lang === "de"
-        ? `${nDtc} Fehlereinträge in ${new Set(all.map(d => d.ecuId)).size} Steuergeräten. Wahrscheinlich ${findings.length > 1 ? `${Math.min(findings.length, 2)} unabhängige Ursachen` : "eine Ursache"}${c.symptom ? `, passend zum Symptom „${c.symptom}“` : ""}.`
-        : `${nDtc} fault entries in ${new Set(all.map(d => d.ecuId)).size} control units. Likely ${findings.length > 1 ? `${Math.min(findings.length, 2)} independent causes` : "one cause"}${c.symptom ? `, consistent with the complaint "${c.symptom}"` : ""}.`,
-      mostLikelyCause: top.cause[lang],
-      technicalExplanation: top.why[lang],
+      summary: tr(c.symptom
+        ? l("{0} Fehlereinträge in {1} Steuergeräten. Wahrscheinlich {2}, passend zum Symptom „{3}“.", "{0} fault entries in {1} control units. Likely {2}, consistent with the complaint “{3}”.", ...counts, c.symptom)
+        : l("{0} Fehlereinträge in {1} Steuergeräten. Wahrscheinlich {2}.", "{0} fault entries in {1} control units. Likely {2}.", ...counts), lang),
+      mostLikelyCause: tr(top.cause, lang),
+      technicalExplanation: tr(top.why, lang),
       causes,
-      testPlan: top.tests.map(x => x[lang]),
-      tools: [...new Set(findings.slice(0, 2).flatMap(f => f.tools.map(x => x[lang])))],
-      referenceValues: findings.slice(0, 2).flatMap(f => f.refs.map(r => r[lang])),
-      repair: top.repair[lang],
-      verification: top.verify[lang],
-      correlations: findings.map(f => f.correlation?.[lang]).filter((x): x is string => !!x),
+      testPlan: top.tests.map(x => ({ step: tr(x.step, lang), tool: x.tool && tr(x.tool, lang), expected: x.expected && tr(x.expected, lang) })),
+      tools: [...new Set(findings.slice(0, 2).flatMap(f => f.tools.map(x => tr(x, lang))))],
+      referenceValues: findings.slice(0, 2).flatMap(f => f.refs.map(r => ({ parameter: tr(r.parameter, lang), value: tr(r.value, lang), source: tr(r.source, lang) }))),
+      repair: tr(top.repair, lang),
+      verification: tr(top.verify, lang),
+      correlations: findings.map(f => f.correlation && tr(f.correlation, lang)).filter((x): x is string => !!x),
       engine: "rules",
       createdAt: Date.now(),
     };

@@ -2,6 +2,8 @@ import type { Controller } from "../controller";
 import type { Capability } from "../../core/types";
 import { html, fmt } from "../html";
 import { ROLE_NAME } from "../../safety/guard";
+import { adapterName } from "./shell";
+import { LANGS } from "../../core/lang";
 import { FUNCTIONS } from "../../data/functions";
 import { MAKES } from "../../data/vehicles";
 import { CATALOG_META, CATALOG_MODELS } from "../../data/catalog/catalog";
@@ -15,18 +17,18 @@ export function settingsView(c: Controller) {
   return html`
   <div class="page-h"><h1>${c.t("nav_settings")}</h1></div>
   <form class="card fields" data-form="settings">
-    <label class="field"><span>${c.t("language")}</span><select id="set-lang" name="lang" data-save>${opt("de", s.lang, "Deutsch")}${opt("en", s.lang, "English")}</select></label>
+    <label class="field"><span>${c.t("language")}</span><select id="set-lang" name="lang" data-save>${Object.entries(LANGS).map(([id, x]) => opt(id, s.lang, x.name))}</select></label>
     <label class="field"><span>${c.t("theme")}</span><select id="set-theme" name="theme" data-save>${opt("dark", s.theme, c.t("dark"))}${opt("light", s.theme, c.t("light"))}${opt("system", s.theme, c.t("system"))}</select></label>
     <label class="field"><span>${c.t("user")}</span><input id="set-user" name="user" value="${s.user}" data-save></label>
-    <label class="field"><span>${c.t("role")}</span><select id="set-role" name="role" data-save>${(["mechanic", "technician", "master", "admin"] as const).map(r => opt(r, s.role, ROLE_NAME[r][c.lang]))}</select></label>
+    <label class="field"><span>${c.t("role")}</span><select id="set-role" name="role" data-save>${(["mechanic", "technician", "master", "admin"] as const).map(r => opt(r, s.role, c.tr(ROLE_NAME[r])))}</select></label>
     <label class="field"><span>${c.t("aiEngine")}</span><select id="set-ai" name="ai" data-save>${opt("rules", s.ai, c.t("aiRules"))}${opt("claude", s.ai, "Claude (Opus 5.5)")}</select></label>
     <label class="field"><span>${c.t("apiKey")}</span><input id="set-key" name="apiKey" type="password" value="${s.apiKey}" autocomplete="off" data-save></label>
-    <p class="hint wide">${c.t("apiKeyHint")}${c.sandboxed ? " " + (c.lang === "de" ? "In der Vorschau sind Verbindungen zu fremden Servern gesperrt; Claude funktioniert in der direkt geöffneten Datei." : "In the preview, connections to other servers are blocked; Claude works in the file opened directly.") : ""}</p>
+    <p class="hint wide">${c.t("apiKeyHint")}${c.sandboxed ? " " + (c.l("In der Vorschau sind Verbindungen zu fremden Servern gesperrt; Claude funktioniert in der direkt geöffneten Datei.", "In the preview, connections to other servers are blocked; Claude works in the file opened directly.")) : ""}</p>
   </form>
 
   <section class="card">
-    <div class="card-h"><h2>${c.t("capabilities")}</h2><span class="muted">${c.adapter ? c.adapter.info.name : c.t("notConnected")}</span></div>
-    ${c.adapter ? html`<dl class="kv"><div><dt>${c.t("protocol")}</dt><dd>${c.adapter.info.protocol ?? "–"}</dd></div><div><dt>${c.t("firmware")}</dt><dd>${c.adapter.info.firmware ?? "–"}</dd></div></dl>` : ""}
+    <div class="card-h"><h2>${c.t("capabilities")}</h2><span class="muted">${c.adapter ? adapterName(c) : c.t("notConnected")}</span></div>
+    ${c.adapter ? html`<dl class="kv"><div><dt>${c.t("protocol")}</dt><dd>${c.isDemo ? `${c.adapter.info.protocol} (${c.l("simuliert", "simulated")})` : c.adapter.info.protocol ?? "–"}</dd></div><div><dt>${c.t("firmware")}</dt><dd>${c.adapter.info.firmware ?? "–"}</dd></div></dl>` : ""}
     <ul class="caps">${CAPS.map(cap => html`<li class="${c.adapter?.capabilities.has(cap) ? "on" : ""}"><i></i>${cap}</li>`)}</ul>
   </section>
 
@@ -35,10 +37,10 @@ export function settingsView(c: Controller) {
     <dl class="kv">
       <div><dt>${c.t("make")}</dt><dd>${MAKES.length} (${MAKES.filter(m => m.dataPackage).length} ${c.t("dataPackage")})</dd></div>
       <div><dt>${c.t("model")}</dt><dd>${fmt(CATALOG_MODELS.length, 0)}</dd></div>
-      <div><dt>${c.lang === "de" ? "Fahrzeugdaten" : "Vehicle data"}</dt><dd>${CATALOG_META.sources.map(s => `${s.name} (${s.license})`).join(", ")} · ${CATALOG_META.generated}</dd></div>
+      <div><dt>${c.l("Fahrzeugdaten", "Vehicle data")}</dt><dd>${CATALOG_META.sources.map(s => `${s.name} (${s.license})`).join(", ")} · ${CATALOG_META.generated}</dd></div>
       <div><dt>${c.t("faults")}</dt><dd>${dtcCount()}</dd></div>
       <div><dt>${c.t("nav_service")}</dt><dd>${FUNCTIONS.length}</dd></div>
-      <div><dt>Version</dt><dd>0.1 Prototyp</dd></div>
+      <div><dt>Version</dt><dd>0.1 ${c.l("Prototyp", "Prototype")}</dd></div>
     </dl>
   </section>`;
 }

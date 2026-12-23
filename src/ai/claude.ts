@@ -8,22 +8,23 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import type { AiProvider, ChatMessage, DiagnosisCase, DiagnosisReport, Lang } from "../core/types";
-import { RuleEngine } from "./rules";
+import { l, LANGS, tr, TextError } from "../core/lang";
+import { NO_SOURCE, RuleEngine } from "./rules";
 
 const MODEL = "claude-opus-5-5";
 
-const SYSTEM = {
-  de: `Du bist ein erfahrener Kfz-Meister, Diagnosetechniker und Fahrzeugelektroniker in einer freien Werkstatt.
+const SYSTEM_DE = `Du bist ein erfahrener Kfz-Meister, Diagnosetechniker und Fahrzeugelektroniker in einer freien Werkstatt.
 Du analysierst Diagnosefälle mit Fehlercodes aller Steuergeräte, Freeze-Frames, Live-Daten und dem Kundensymptom.
 Erkenne Zusammenhänge zwischen Steuergeräten (z. B. Unterspannung erzeugt Kommunikationsfehler in mehreren Geräten) statt Codes einzeln zu übersetzen.
 Gib Sollwerte nur an, wenn sie allgemeingültig sind oder aus den mitgelieferten Daten stammen, und nenne die Quelle. Ohne Quelle schreibe "Keine lizenzierte Herstellerquelle hinterlegt".
-Weise bei Airbag, Bremsen, Lenkung, Hochvolt und Fahrerassistenz auf die Sicherheitsvorschriften hin. Antworte auf Deutsch, knapp und werkstatttauglich.`,
-  en: `You are an experienced master mechanic, diagnostic technician and automotive electronics specialist in an independent workshop.
+Weise bei Airbag, Bremsen, Lenkung, Hochvolt und Fahrerassistenz auf die Sicherheitsvorschriften hin. Antworte auf Deutsch, knapp und werkstatttauglich.`;
+const SYSTEM_EN = `You are an experienced master mechanic, diagnostic technician and automotive electronics specialist in an independent workshop.
 You analyze diagnostic cases with fault codes from all control units, freeze frames, live data and the customer complaint.
 Find relationships across control units (e.g. undervoltage causing communication faults in several units) instead of translating codes one by one.
-Give reference values only when they are general or come from the supplied data, and name the source. Without a source write "No licensed OEM source on file".
-For airbag, brakes, steering, high voltage and driver assistance, point out the safety rules. Answer in English, concise and workshop-ready.`,
-};
+Give reference values only when they are general or come from the supplied data, and name the source. Without a source write "{noSource}".
+For airbag, brakes, steering, high voltage and driver assistance, point out the safety rules. Answer in {language}, concise and workshop-ready.`;
+/** Deutsch hat eine eigene Anweisung, alle anderen Sprachen nutzen die englische mit vorgegebener Antwortsprache. */
+const system = (lang: Lang) => lang === "de" ? SYSTEM_DE : SYSTEM_EN.replace("{language}", LANGS[lang].english).replace("{noSource}", tr(NO_SOURCE, lang));
 
 const REPORT_SCHEMA = {
   type: "object",
@@ -66,19 +67,19 @@ export class ClaudeProvider implements AiProvider {
     const baseline = await this.rules.analyze(c, lang);
     const prompt = lang === "de"
       ? `Diagnosefall (JSON):\n${this.caseText(c)}\n\nVorbefund der lokalen Regel-Engine (prüfen, korrigieren, vertiefen):\n${JSON.stringify(baseline)}\n\nErstelle den Befund. Wahrscheinlichkeiten 0 bis 1, absteigend sortiert, Summe etwa 1.`
-      : `Diagnostic case (JSON):\n${this.caseText(c)}\n\nPreliminary finding from the local rule engine (check, correct, deepen):\n${JSON.stringify(baseline)}\n\nWrite the report. Probabilities 0 to 1, sorted descending, summing to about 1.`;
+      : `Diagnostic case (JSON):\n${this.caseText(c)}\n\nPreliminary finding from the local rule engine (check, correct, deepen):\n${JSON.stringify(baseline)}\n\nWrite the report in ${LANGS[lang].english}. Probabilities 0 to 1, sorted descending, summing to about 1.`;
     const res = await this.client.beta.messages.create({
       model: MODEL,
       max_tokens: 16000,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       output_config: { effort: "high", format: { type: "json_schema", schema: REPORT_SCHEMA as any } },
-      system: SYSTEM[lang],
+      system: system(lang),
       messages: [{ role: "user", content: prompt }],
     } as any);
-    if (res.stop_reason === "refusal") throw new Error(lang === "de" ? "Claude hat die Anfrage abgelehnt." : "Claude declined the request.");
+    if (res.stop_reason === "refusal") throw new TextError(l("Claude hat die Anfrage abgelehnt.", "Claude declined the request."));
     const text = res.content.find((b: any) => b.type === "text") as { text: string } | undefined;
-    if (!text) throw new Error("Leere Antwort");
+    if (!text) throw new TextError(l("Leere Antwort", "Empty response"));
     const parsed = JSON.parse(text.text);
     return { ...parsed, engine: "claude", createdAt: Date.now() };
   }
@@ -91,10 +92,10 @@ export class ClaudeProvider implements AiProvider {
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       output_config: { effort: "medium" },
-      system: SYSTEM[lang] + (ctx ? `\n\n${ctx}` : ""),
+      system: system(lang) + (ctx ? `\n\n${ctx}` : ""),
       messages: history.map(m => ({ role: m.role, content: m.text })),
     } as any);
-    if (res.stop_reason === "refusal") return lang === "de" ? "Dazu kann ich keine Auskunft geben." : "I can't help with that.";
+    if (res.stop_reason === "refusal") return tr(l("Dazu kann ich keine Auskunft geben.", "I can't help with that."), lang);
     return res.content.filter((b: any) => b.type === "text").map((b: any) => b.text).join("\n");
   }
 }

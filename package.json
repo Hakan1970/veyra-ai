@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts-fix.mjs",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "i18n:check": "node tools/i18n/check.mjs"
   },
   "keywords": [],
   "author": "",

@@ -4,6 +4,7 @@
  * damit alle Abläufe ohne Fahrzeug getestet werden können.
  * Die Oberfläche kennzeichnet diesen Modus überall als "Demo".
  */
+import { l, TextError } from "../core/lang";
 import type { AdapterInfo, Capability, DiagnosticAdapter, EcuAddress, EcuResponse } from "../core/types";
 import { SID } from "../protocol/uds";
 
@@ -50,7 +51,7 @@ function buildEcus(): SimEcu[] {
 }
 
 export class SimulatorAdapter implements DiagnosticAdapter {
-  info: AdapterInfo = { kind: "simulator", name: "Demo-Fahrzeug", protocol: "ISO 15765-4 CAN 11/500 (simuliert)", isDemo: true };
+  info: AdapterInfo = { kind: "simulator", name: "Demo-Fahrzeug", protocol: "ISO 15765-4 CAN 11/500", isDemo: true };
   capabilities = new Set<Capability>(["obd2", "obd2.clear", "voltage", "uds.read", "uds.write", "uds.routine", "uds.security", "uds.flash"]);
   ecus = buildEcus();
   charger = false;
@@ -132,7 +133,7 @@ export class SimulatorAdapter implements DiagnosticAdapter {
   async udsRequest(addr: EcuAddress, p: number[]): Promise<number[]> {
     await sleep(30 + Math.random() * 40);
     const ecu = this.ecus.find(e => e.addr.tx === addr.tx);
-    if (!ecu) throw new Error("Keine Antwort vom Steuergerät");
+    if (!ecu) throw new TextError(l("Keine Antwort vom Steuergerät", "No response from the control unit"));
     const neg = (nrc: number) => [0x7f, p[0], nrc];
     switch (p[0]) {
       case SID.DiagnosticSessionControl: return [0x50, p[1], 0x00, 0x32, 0x01, 0xf4];
