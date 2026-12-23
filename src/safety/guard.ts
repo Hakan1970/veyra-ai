@@ -4,6 +4,7 @@
  * mit Spannungsüberwachung, Sicherung, Verifikation, Wiederherstellung und Protokoll aus.
  */
 import type { AuditEntry, Availability, DiagnosticAdapter, EcuAddress, FunctionDef, Lang, Role, Vehicle } from "../core/types";
+import { errorText, l, tr, TextError, type L } from "../core/lang";
 import { MAKES, packageFor } from "../data/vehicles";
 import { SID, checkResponse, readDid, writeDid, startRoutine } from "../protocol/uds";
 
@@ -19,24 +20,24 @@ export interface GuardContext {
 
 export function availability(f: FunctionDef, ctx: GuardContext): Availability {
   const reasons: Availability["reasons"] = [];
-  if (!ctx.adapter) reasons.push({ de: "Kein Adapter verbunden", en: "No adapter connected" });
+  if (!ctx.adapter) reasons.push(l("Kein Adapter verbunden", "No adapter connected"));
   else {
     const missing = f.requires.filter(c => !ctx.adapter!.capabilities.has(c));
-    if (missing.length) reasons.push({ de: `Adapter unterstützt nicht: ${missing.join(", ")}`, en: `Adapter lacks: ${missing.join(", ")}` });
+    if (missing.length) reasons.push(l("Adapter unterstützt nicht: {0}", "Adapter lacks: {0}", missing.join(", ")));
   }
   const group = ctx.vehicle ? MAKES.find(m => m.id === ctx.vehicle!.make)?.group : undefined;
-  if (!f.dataPackages.length) reasons.push({ de: "Kein Herstellerdatenpaket lizenziert", en: "No OEM data package licensed" });
+  if (!f.dataPackages.length) reasons.push(l("Kein Herstellerdatenpaket lizenziert", "No OEM data package licensed"));
   else if (!f.dataPackages.includes("*") && (!group || !f.dataPackages.includes(group) || !packageFor(ctx.vehicle!.make)))
-    reasons.push({ de: "Für diese Marke ist kein Datenpaket hinterlegt", en: "No data package for this make" });
-  if (!roleAllows(ctx.role, f.minRole)) reasons.push({ de: `Erfordert Rolle ${ROLE_NAME[f.minRole].de}`, en: `Requires role ${ROLE_NAME[f.minRole].en}` });
+    reasons.push(l("Für diese Marke ist kein Datenpaket hinterlegt", "No data package for this make"));
+  if (!roleAllows(ctx.role, f.minRole)) reasons.push(l("Erfordert Rolle {0}", "Requires role {0}", ROLE_NAME[f.minRole]));
   return { available: reasons.length === 0, reasons };
 }
 
-export const ROLE_NAME: Record<Role, { de: string; en: string }> = {
-  mechanic: { de: "Mechaniker", en: "Mechanic" },
-  technician: { de: "Techniker", en: "Technician" },
-  master: { de: "Meister", en: "Master technician" },
-  admin: { de: "Admin", en: "Admin" },
+export const ROLE_NAME: Record<Role, L> = {
+  mechanic: l("Mechaniker", "Mechanic"),
+  technician: l("Techniker", "Technician"),
+  master: l("Meister", "Master technician"),
+  admin: l("Admin", "Admin"),
 };
 
 // ---------- Ablauf-Engine ----------
@@ -67,7 +68,7 @@ export class ProcedureRunner {
   constructor(private adapter: DiagnosticAdapter, private ecu: EcuAddress, private lang: Lang) {}
 
   private async uds(p: number[]) {
-    if (!this.adapter.udsRequest) throw new Error("UDS nicht verfügbar");
+    if (!this.adapter.udsRequest) throw new TextError(l("UDS nicht verfügbar", "UDS not available"));
     return checkResponse(p[0], await this.adapter.udsRequest(this.ecu, p));
   }
 
@@ -81,7 +82,8 @@ export class ProcedureRunner {
   async run(f: FunctionDef, inputs: Record<string, string>, ev: RunEvents): Promise<RunResult> {
     let before = "";
     let after = "";
-    const fail = (i: number, note: string): RunResult => {
+    const fail = (i: number, why: string | L): RunResult => {
+      const note = typeof why === "string" ? why : tr(why, this.lang);
       ev.onStep(i, "failed", note);
       return { ok: false, audit: { action: f.id, detail: note, before, after, result: "failed" } };
     };
@@ -90,7 +92,7 @@ export class ProcedureRunner {
       ev.onStep(i, "running");
       // Spannung vor jedem Schritt prüfen – Abbruch, bevor etwas geschrieben wird.
       if (!(await this.voltageOk(f.minVoltage, ev))) {
-        return fail(i, this.lang === "de" ? `Spannung unter ${f.minVoltage} V – Ladegerät anschließen` : `Voltage below ${f.minVoltage} V – connect a charger`);
+        return fail(i, l("Spannung unter {0} V – Ladegerät anschließen", "Voltage below {0} V – connect a charger", f.minVoltage));
       }
       try {
         if (s.kind === "check") {
@@ -100,8 +102,8 @@ export class ProcedureRunner {
           before = await this.backup(f);
         } else if (s.kind === "instruction") {
           ev.onStep(i, "waiting");
-          if (!(await ev.confirm(s.text[this.lang]))) {
-            ev.onStep(i, "failed", this.lang === "de" ? "Abgebrochen" : "Cancelled");
+          if (!(await ev.confirm(tr(s.text, this.lang)))) {
+            ev.onStep(i, "failed", tr(l("Abgebrochen", "Cancelled"), this.lang));
             return { ok: false, audit: { action: f.id, detail: "aborted by user", before, after, result: "aborted" } };
           }
         } else if (s.kind === "execute") {
@@ -112,14 +114,14 @@ export class ProcedureRunner {
             const want = Object.keys(inputs).sort().map(k => inputs[k].toUpperCase()).join(",");
             if (after !== want) {
               await this.restore(f, before);
-              return fail(i, this.lang === "de" ? "Gegenlesen abweichend – Sicherung wiederhergestellt" : "Read-back mismatch – backup restored");
+              return fail(i, l("Gegenlesen abweichend – Sicherung wiederhergestellt", "Read-back mismatch – backup restored"));
             }
           }
         }
         ev.onStep(i, "done");
       } catch (e) {
         if (before && s.kind === "execute") await this.restore(f, before).catch(() => {});
-        return fail(i, (e as Error).message);
+        return fail(i, errorText(e, this.lang));
       }
     }
     return { ok: true, audit: { action: f.id, detail: JSON.stringify(inputs), before, after, result: "ok" } };

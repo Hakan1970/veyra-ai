@@ -1,3 +1,4 @@
+import { l, tr, TextError, type L } from "../core/lang";
 import { log } from "../ui/log";
 /**
  * Treiber für ELM327-kompatible Adapter (auch STN11xx / OBDLink).
@@ -21,14 +22,14 @@ export class Elm327Adapter implements DiagnosticAdapter {
   private resync = false;
   /** AT-Befehle, die der Adapter mit „?“ ablehnt (typisch für günstige „v2.1“-Klone). */
   readonly unsupported = new Set<string>();
-  private lostCb: ((r: string) => void)[] = [];
+  private lostCb: ((r: L) => void)[] = [];
   /** Verbindung abgerissen: Controller informieren. */
-  onLost(cb: (r: string) => void) { this.lostCb.push(cb); }
+  onLost(cb: (r: L) => void) { this.lostCb.push(cb); }
 
   constructor(private transport: ByteTransport, kind: "elm327-ble" | "elm327-serial") {
     this.info = { kind, name: "ELM327", isDemo: false };
     transport.onData(t => this.onData(t));
-    transport.onLost?.(r => { log("error", "Adapter", r); this.pending?.reject(new Error(r)); this.pending = undefined; this.lostCb.forEach(f => f(r)); });
+    transport.onLost?.(r => { log("error", "Adapter", tr(r, "de")); this.pending?.reject(new TextError(r)); this.pending = undefined; this.lostCb.forEach(f => f(r)); });
   }
 
   private onData(text: string) {
@@ -60,7 +61,7 @@ export class Elm327Adapter implements DiagnosticAdapter {
           this.pending = undefined;
           this.resync = true;
           log("error", "Adapter", `Zeitüberschreitung bei "${cmd}" nach ${timeout} ms`, this.buffer ? `(empfangen: ${JSON.stringify(this.buffer.slice(0, 120))})` : "(keine Antwort)");
-          reject(new Error(`Zeitüberschreitung bei "${cmd}"`));
+          reject(new TextError(l("Zeitüberschreitung bei „{0}“", "Timeout on “{0}”", cmd)));
         }, timeout);
         this.pending = { resolve, reject, timer };
         this.transport.write(cmd + "\r").catch(reject);
@@ -89,7 +90,7 @@ export class Elm327Adapter implements DiagnosticAdapter {
     while (!/ELM|OBD|STN|v\d/i.test(id) && typeof t.nextRate === "function" && await t.nextRate()) {
       id = await this.send("ATZ", 3000).catch(() => "");
     }
-    if (!/ELM|OBD|STN|v\d/i.test(id)) throw new Error("Adapter antwortet nicht wie ein ELM327. Ist es ein ELM327-, OBDLink- oder vLinker-Adapter?");
+    if (!/ELM|OBD|STN|v\d/i.test(id)) throw new TextError(l("Adapter antwortet nicht wie ein ELM327. Ist es ein ELM327-, OBDLink- oder vLinker-Adapter?", "The adapter does not respond like an ELM327. Is it an ELM327, OBDLink or vLinker adapter?"));
     this.info.name = this.transport.label;
     this.info.firmware = id.replace(/[\r\n]+/g, " ").trim();
     const sti = await this.send("STI", 2000).catch(() => "");
@@ -99,7 +100,7 @@ export class Elm327Adapter implements DiagnosticAdapter {
     // Erste Anfrage löst die automatische Protokollsuche aus.
     const first = await this.send("0100", 15000);
     if (/UNABLE TO CONNECT|BUS INIT:?\s*\.*\s*ERROR|CAN ERROR|NO DATA/i.test(first)) {
-      throw new Error("Adapter verbunden, aber kein Fahrzeug erreicht. Zündung an? Stecker fest in der OBD-Buchse?");
+      throw new TextError(l("Adapter verbunden, aber kein Fahrzeug erreicht. Zündung an? Stecker fest in der OBD-Buchse?", "Adapter connected, but no vehicle found. Ignition on? Plug firmly in the OBD socket?"));
     }
     const dp = await this.send("ATDPN");
     const code = dp.trim().replace(/^A/, "");
@@ -114,7 +115,7 @@ export class Elm327Adapter implements DiagnosticAdapter {
   async readVoltage() {
     const r = await this.send("ATRV");
     const v = parseFloat(r.replace(/[^0-9.]/g, ""));
-    if (Number.isNaN(v)) throw new Error("Spannung nicht lesbar");
+    if (Number.isNaN(v)) throw new TextError(l("Spannung nicht lesbar", "Voltage not readable"));
     return v;
   }
 
@@ -130,7 +131,7 @@ export class Elm327Adapter implements DiagnosticAdapter {
   }
 
   async udsRequest(ecu: EcuAddress, payload: number[]): Promise<number[]> {
-    if (!this.isCan) throw new Error("UDS nur über CAN verfügbar");
+    if (!this.isCan) throw new TextError(l("UDS nur über CAN verfügbar", "UDS is only available over CAN"));
     const h = ecu.tx.toString(16).toUpperCase().padStart(3, "0");
     if (this.currentHeader !== h) {
       const rx = ecu.rx.toString(16).toUpperCase().padStart(3, "0");
@@ -154,11 +155,11 @@ export class Elm327Adapter implements DiagnosticAdapter {
       const raw = await this.send(req, attempt ? 8000 : TIMEOUT_MS);
       const all = this.parse(raw, -1).filter(r => parseInt(r.header, 16) === ecu.rx);
       const resp = all.find(r => !(r.data[0] === 0x7f && r.data[2] === 0x78)) ?? all[0];
-      if (!resp) throw new Error("Keine Antwort vom Steuergerät");
+      if (!resp) throw new TextError(l("Keine Antwort vom Steuergerät", "No response from the control unit"));
       if (resp.data[0] === 0x7f && resp.data[2] === 0x78) { log("info", "Adapter", "Steuergerät meldet „Antwort folgt“, frage erneut"); continue; }
       return resp.data;
     }
-    throw new Error("Steuergerät antwortet nicht rechtzeitig");
+    throw new TextError(l("Steuergerät antwortet nicht rechtzeitig", "The control unit does not respond in time"));
   }
 
   /**

@@ -1,3 +1,4 @@
+import { l, TextError, type L } from "../core/lang";
 import { log } from "../ui/log";
 /**
  * Byte-Transporte für serielle Diagnoseadapter.
@@ -28,7 +29,7 @@ interface SerialPortLike {
 export interface ByteTransport {
   readonly label: string;
   /** Wird aufgerufen, wenn die Verbindung unerwartet abreißt (Kabel gezogen, Bluetooth weg). */
-  onLost?(cb: (reason: string) => void): void;
+  onLost?(cb: (reason: L) => void): void;
   open(): Promise<void>;
   close(): Promise<void>;
   write(text: string): Promise<void>;
@@ -56,7 +57,7 @@ export class BleTransport implements ByteTransport {
     const device: BleDevice = await bt.requestDevice({ acceptAllDevices: true, optionalServices: BLE_SERVICES });
     log("info", "Adapter", `Bluetooth-Gerät gewählt: ${device.name ?? "ohne Namen"}`);
     this.label = device.name ?? "Bluetooth LE";
-    device.addEventListener("gattserverdisconnected", () => { if (!this.closing) this.lost.forEach(f => f("Bluetooth-Verbindung getrennt")); });
+    device.addEventListener("gattserverdisconnected", () => { if (!this.closing) this.lost.forEach(f => f(l("Bluetooth-Verbindung getrennt", "Bluetooth connection lost"))); });
     this.server = await device.gatt!.connect();
     const services = await this.server.getPrimaryServices();
     let rx: BleCharacteristic | undefined;
@@ -66,19 +67,19 @@ export class BleTransport implements ByteTransport {
         if (!this.tx && (c.properties.write || c.properties.writeWithoutResponse)) this.tx = c;
       }
     }
-    if (!rx || !this.tx) throw new Error("Adapter bietet keinen seriellen BLE-Dienst an.");
+    if (!rx || !this.tx) throw new TextError(l("Adapter bietet keinen seriellen BLE-Dienst an.", "The adapter does not offer a serial BLE service."));
     rx.addEventListener("characteristicvaluechanged", () => {
       const v = rx!.value;
       if (!v) return;
       const text = this.dec.decode(new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
-      this.listeners.forEach(l => l(text));
+      this.listeners.forEach(f => f(text));
     });
     await rx.startNotifications();
   }
 
   private closing = false;
-  private lost: ((r: string) => void)[] = [];
-  onLost(cb: (r: string) => void) { this.lost.push(cb); }
+  private lost: ((r: L) => void)[] = [];
+  onLost(cb: (r: L) => void) { this.lost.push(cb); }
 
   async close() { this.closing = true; this.server?.disconnect(); }
 
@@ -102,8 +103,8 @@ export class SerialTransport implements ByteTransport {
   private listeners: ((t: string) => void)[] = [];
 
   private closing = false;
-  private lost: ((r: string) => void)[] = [];
-  onLost(cb: (r: string) => void) { this.lost.push(cb); }
+  private lost: ((r: L) => void)[] = [];
+  onLost(cb: (r: L) => void) { this.lost.push(cb); }
 
   /** Übliche Werkseinstellungen: ELM327-Klone 38400, OBDLink/vLinker 115200, alte Klone 9600. */
   static readonly RATES = [38400, 115200, 9600, 230400, 500000];
@@ -114,7 +115,7 @@ export class SerialTransport implements ByteTransport {
 
   async open() {
     this.port = await (navigator as any).serial.requestPort();
-    (this.port as any).addEventListener?.("disconnect", () => { if (!this.closing) this.lost.forEach(f => f("Adapter abgezogen oder COM-Port getrennt")); });
+    (this.port as any).addEventListener?.("disconnect", () => { if (!this.closing) this.lost.forEach(f => f(l("Adapter abgezogen oder COM-Port getrennt", "Adapter unplugged or COM port disconnected"))); });
     await this.start(this.baudRate);
   }
 
@@ -143,10 +144,10 @@ export class SerialTransport implements ByteTransport {
           const { value, done } = await this.reader!.read();
           if (done) break;
           const text = dec.decode(value);
-          this.listeners.forEach(l => l(text));
+          this.listeners.forEach(f => f(text));
         }
       } catch (e) {
-        if (!this.closing && !this.switching) { log("error", "Adapter", "Lesen vom COM-Port abgebrochen:", e); this.lost.forEach(f => f("Verbindung zum COM-Port abgebrochen")); }
+        if (!this.closing && !this.switching) { log("error", "Adapter", "Lesen vom COM-Port abgebrochen:", e); this.lost.forEach(f => f(l("Verbindung zum COM-Port abgebrochen", "Connection to the COM port lost"))); }
       }
     })();
   }

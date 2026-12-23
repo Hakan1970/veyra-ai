@@ -33,16 +33,16 @@ export function modalView(c: Controller) {
     const stepIc = (s: string) => s === "done" ? icon("check") : s === "failed" ? icon("x") : s === "running" || s === "waiting" ? html`<i class="spin"></i>` : html`<i class="dot0"></i>`;
     inner = html`
       <p class="label">${c.t("runTitle")}${f.safetyCritical ? html` · <span class="crit-t">${icon("shield")}${c.t("safetyCritical")}</span>` : ""}</p>
-      <h2>${f.name[L]}</h2>
-      <p class="muted">${f.summary[L]}</p>
+      <h2>${c.tr(f.name)}</h2>
+      <p class="muted">${c.tr(f.summary)}</p>
       <div class="run-meta"><span>${c.t("minVoltage")} ${fmt(f.minVoltage, 1)} V</span><span class="volt ${r.voltage !== undefined && r.voltage < f.minVoltage ? "bad" : "good"}">${icon("bolt")}${fmt(r.voltage ?? c.voltage, 2)} V</span>
         ${c.isDemo ? html`<label class="tog"><input type="checkbox" id="charger" data-act="charger" ${(c.adapter as any)?.charger ? "checked" : ""}>${c.t("charger")}</label>` : ""}</div>
-      ${!av.available ? html`<div class="note bad">${icon("lock")}<ul>${av.reasons.map(x => html`<li>${x[L]}</li>`)}</ul></div>` : ""}
+      ${!av.available ? html`<div class="note bad">${icon("lock")}<ul>${av.reasons.map(x => html`<li>${c.tr(x)}</li>`)}</ul></div>` : ""}
       ${f.inputs?.length && r.phase === "setup" ? html`<div class="inputs">${f.inputs.flatMap(inp => (inp.perCylinder ? [1, 2, 3, 4] : [0]).map(n => {
         const k = inp.perCylinder ? `${inp.id}${n}` : inp.id;
-        return html`<label class="field"><span>${inp.label[L]}${inp.perCylinder ? ` · ${c.t("cylinder")} ${n}` : ""}</span><input id="in-${k}" data-runinput="${k}" value="${r.inputs[k] ?? ""}" class="mono" autocapitalize="characters"></label>`;
+        return html`<label class="field"><span>${c.tr(inp.label)}${inp.perCylinder ? ` · ${c.t("cylinder")} ${n}` : ""}</span><input id="in-${k}" data-runinput="${k}" value="${r.inputs[k] ?? ""}" class="mono" autocapitalize="characters"></label>`;
       }))}</div>` : ""}
-      <ol class="run-steps">${f.steps.map((s, i) => html`<li class="${r.steps[i].state}">${stepIc(r.steps[i].state)}<span>${s.text[L]}${r.steps[i].note ? html`<small>${r.steps[i].note}</small>` : ""}${s.uds ? html`<code>${s.uds}</code>` : ""}</span></li>`)}</ol>
+      <ol class="run-steps">${f.steps.map((s, i) => html`<li class="${r.steps[i].state}">${stepIc(r.steps[i].state)}<span>${c.tr(s.text)}${r.steps[i].note ? html`<small>${r.steps[i].note}</small>` : ""}${s.uds ? html`<code>${s.uds}</code>` : ""}</span></li>`)}</ol>
       ${r.confirmText ? html`<div class="note">${icon("alert")}<span>${r.confirmText}</span><button class="btn primary" data-act="runConfirm:1">${c.t("continue")}</button><button class="btn" data-act="runConfirm:0">${c.t("cancel")}</button></div>` : ""}
       ${f.safetyCritical && r.phase === "setup" ? html`<label class="tog ack"><input type="checkbox" id="ack" data-act="ack" ${r.ack ? "checked" : ""}>${c.t("confirmCritical")}</label>` : ""}
       ${r.phase === "done" ? html`<p class="note good">${icon("check")}${c.t("done")}</p>` : r.phase === "failed" ? html`<p class="note bad">${icon("x")}${c.t("failed")}</p>` : ""}

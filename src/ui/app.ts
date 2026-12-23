@@ -2,7 +2,8 @@
 import { Controller, ROUTES, type Route } from "./controller";
 import { shell, voltReadout } from "./views/shell";
 import { apply as applyPlates } from "./plates";
-import { logWarn } from "./log";
+import { logWarn, setLogLang } from "./log";
+import { sendDesktopTexts } from "./desktop-texts";
 import { voltArc, voltState } from "./views/home";
 import { home } from "./views/home";
 import { vehicleView } from "./views/vehicle";
@@ -38,6 +39,8 @@ export function mount(root: HTMLElement) {
     else document.documentElement.setAttribute("data-theme", t);
     document.documentElement.lang = c.lang;
     setLocale(c.lang);
+    setLogLang(c.lang);
+    sendDesktopTexts(c.lang);
   };
 
   const renderModal = () => {
@@ -127,7 +130,7 @@ export function mount(root: HTMLElement) {
     copyReport: async id => {
       const s = c.db.sessions.find(x => x.id === id);
       if (!s) return;
-      try { await navigator.clipboard.writeText(reportText(c, s)); c.notify(c.t("copied")); } catch { c.notify("Clipboard?"); }
+      try { await navigator.clipboard.writeText(reportText(c, s)); c.notify(c.t("copied")); } catch { c.notify(c.l("Kopieren nicht möglich", "Copying failed")); }
     },
     print: () => {
       if (c.sandboxed) return c.notify(c.t("printBlocked"));

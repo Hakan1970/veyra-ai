@@ -1,6 +1,7 @@
 import type { Controller } from "../controller";
 import { html, fmt } from "../html";
 import { icon } from "../icons";
+import { l } from "../../core/lang";
 import { MAKES, modelsForMake } from "../../data/vehicles";
 import { searchBrands } from "../../data/catalog/catalog";
 import { commonsThumb, findCatalogModel, loadMedia, mediaFor, mediaReady } from "../../data/catalog/media";
@@ -33,7 +34,7 @@ export function vehicleView(c: Controller) {
         <label class="field grow"><span>${c.t("vin")}</span><input id="vin" name="vin" value="${d.vin ?? ""}" maxlength="17" class="mono" data-input="vin" placeholder="WVWZZZ…"></label>
         <button type="button" class="btn" data-act="readVin" ${c.adapter ? "" : "disabled"}>${icon("scan")}${c.t("readVin")}</button>
       </div>
-      ${!c.adapter ? html`<p class="hint">${c.lang === "de" ? "FIN eintippen oder erst den Adapter verbinden, dann liest Veyra sie aus dem Fahrzeug." : "Type the VIN, or connect the adapter first to read it from the car."}</p>` : ""}
+      ${!c.adapter ? html`<p class="hint">${c.l("FIN eintippen oder erst den Adapter verbinden, dann liest Veyra sie aus dem Fahrzeug.", "Type the VIN, or connect the adapter first to read it from the car.")}</p>` : ""}
       ${vinInfo ? html`<p class="hint ${vinInfo.valid ? "" : "bad"}">${vinInfo.valid
         ? html`${vinInfo.make ? MAKES.find(m => m.id === vinInfo.make)?.name : "?"} · ${vinInfo.year ?? "?"} · ${c.t("vinCheck")} ${vinInfo.checkDigitOk ? "✓" : "–"}`
         : c.t("vinInvalid")}</p>` : ""}
@@ -43,23 +44,23 @@ export function vehicleView(c: Controller) {
       <div class="card-h"><h2>${c.t("make")}</h2>
         <div class="seg">${(["all", "eu", "asia"] as const).map(r => html`<button type="button" class="${c.makeFilter === r ? "on" : ""}" data-act="makeFilter:${r}">${c.t(r)}</button>`)}</div>
       </div>
-      <label class="search">${icon("search")}<input id="makeq" value="${c.makeQuery}" data-input="makeq" placeholder="${c.lang === "de" ? `Alle ${MAKES.length} Marken durchsuchen` : `Search all ${MAKES.length} makes`}"></label>
+      <label class="search">${icon("search")}<input id="makeq" value="${c.makeQuery}" data-input="makeq" placeholder="${c.l("Alle {0} Marken durchsuchen", "Search all {0} makes", MAKES.length)}"></label>
       <div class="brands">${makes.slice(0, 48).map(m => html`<button type="button" class="brand-p ${d.make === m.id ? "on" : ""}" data-act="make:${m.id}">${m.name}${m.dataPackage ? html`<i title="${c.t("dataPackage")}"></i>` : ""}</button>`)}</div>
-      <p class="legend"><i></i>${c.lang === "de" ? "Herstellerdiagnose verfügbar (Steuergeräte, Codierung). Alle anderen Marken: generisches OBD-II." : "Manufacturer diagnostics available. All other makes: generic OBD-II."}</p>
+      <p class="legend"><i></i>${c.l("Herstellerdiagnose verfügbar (Steuergeräte, Codierung). Alle anderen Marken: generisches OBD-II.", "Manufacturer diagnostics available. All other makes: generic OBD-II.")}</p>
     </section>
 
     ${make ? html`<section class="card models">
-      <div class="card-h"><h2>${c.lang === "de" ? `Modelle von ${make.name}` : `${make.name} models`}<span class="muted small"> · ${models.length}</span></h2>
-        <label class="search sm">${icon("search")}<input id="modelq" value="${c.modelQuery}" data-input="modelq" placeholder="${c.lang === "de" ? "Modell suchen" : "Search model"}"></label></div>
+      <div class="card-h"><h2>${c.l("Modelle von {0}", "{0} models", make.name)}<span class="muted small"> · ${models.length}</span></h2>
+        <label class="search sm">${icon("search")}<input id="modelq" value="${c.modelQuery}" data-input="modelq" placeholder="${c.l("Modell suchen", "Search model")}"></label></div>
       <div class="strip" role="list">${strip.length ? strip.map((m, i) => html`<button type="button" role="listitem" class="mcard ${d.model === m.name ? "on" : ""}" data-act="pickModel:${i}">
         <span class="mimg">${m.file ? html`<img class="mthumb anon-wait" src="${BLANK}" data-anon="${commonsThumb(m.file, 330)}" alt="" loading="lazy" draggable="false">` : raw(carSvg)}</span>
-        <b>${m.name}</b><small>${m.years || (c.lang === "de" ? "Bauzeit unbekannt" : "Years unknown")}</small></button>`) : html`<p class="empty">${c.lang === "de" ? "Kein Modell gefunden. Unten frei eingeben." : "No model found. Enter it below."}</p>`}</div>
-      <p class="legend">${c.lang === "de" ? "Antippen wählt das Modell. Fotos: Wikimedia Commons, Kennzeichen werden unkenntlich gemacht." : "Tap to select. Photos: Wikimedia Commons, number plates are blurred."}</p>
+        <b>${m.name}</b><small>${m.years || (c.l("Bauzeit unbekannt", "Years unknown"))}</small></button>`) : html`<p class="empty">${c.l("Kein Modell gefunden. Unten frei eingeben.", "No model found. Enter it below.")}</p>`}</div>
+      <p class="legend">${c.l("Antippen wählt das Modell. Fotos: Wikimedia Commons, Kennzeichen werden unkenntlich gemacht.", "Tap to select. Photos: Wikimedia Commons, number plates are blurred.")}</p>
     </section>` : ""}
 
     ${sel ? html`<section class="card sel">
       <span class="mimg sel-photo">${sel.file ? html`<img class="mthumb anon-wait" src="${BLANK}" data-anon="${commonsThumb(sel.file, 330)}" alt="" draggable="false">` : raw(carSvg)}</span>
-      <div><p class="label">${c.lang === "de" ? "Ausgewähltes Modell" : "Selected model"}</p><h2>${make?.name} ${sel.name}</h2><p class="muted small">${sel.years}</p></div>
+      <div><p class="label">${c.l("Ausgewähltes Modell", "Selected model")}</p><h2>${make?.name} ${sel.name}</h2><p class="muted small">${sel.years}</p></div>
     </section>` : ""}
 
     <section class="card fields">
@@ -68,11 +69,11 @@ export function vehicleView(c: Controller) {
       ${model ? html`<label class="field"><span>${c.t("engine")}</span><select id="engine" name="engine">${model.engines.map(e => html`<option ${e.label === d.engine ? "selected" : ""}>${e.label}</option>`)}</select></label>`
         : html`<label class="field"><span>${c.t("engine")}</span><input id="engineFree" name="engineFree" value="${d.engine ?? ""}"></label>
                <label class="field"><span>${c.t("engineCode")}</span><input id="engineCode" name="engineCode" value="${d.engineCode ?? ""}"></label>
-               <label class="field"><span>${c.lang === "de" ? "Kraftstoff" : "Fuel"}</span><select id="fuel" name="fuel">${(["petrol", "diesel", "hybrid", "ev"] as const).map(f => html`<option value="${f}" ${d.fuel === f ? "selected" : ""}>${FUEL[c.lang][f]}</option>`)}</select></label>`}
+               <label class="field"><span>${c.l("Kraftstoff", "Fuel")}</span><select id="fuel" name="fuel">${(["petrol", "diesel", "hybrid", "ev"] as const).map(f => html`<option value="${f}" ${d.fuel === f ? "selected" : ""}>${c.tr(FUEL[f])}</option>`)}</select></label>`}
       <label class="field"><span>${c.t("year")}</span><input id="year" name="year" inputmode="numeric" value="${d.year ?? ""}"></label>
     </section>
     <details class="card more" ${d.mileageKm || d.plate || d.customerId ? "open" : ""}>
-      <summary><b>${c.lang === "de" ? "Weitere Angaben" : "More details"}</b><span class="muted small">${c.lang === "de" ? "Kilometerstand, Kennzeichen, Kunde – optional" : "Mileage, plate, customer – optional"}</span></summary>
+      <summary><b>${c.l("Weitere Angaben", "More details")}</b><span class="muted small">${c.l("Kilometerstand, Kennzeichen, Kunde – optional", "Mileage, plate, customer – optional")}</span></summary>
       <div class="fields">
       <label class="field"><span>${c.t("mileage")}</span><input id="mileage" name="mileage" inputmode="numeric" value="${d.mileageKm ?? ""}"></label>
       <label class="field"><span>${c.t("plate")}</span><input id="plate" name="plate" value="${d.plate ?? ""}"></label>
@@ -80,7 +81,7 @@ export function vehicleView(c: Controller) {
       </div>
     </details>
     <div class="savebar">
-      <span class="savebar-t">${make ? html`<b>${make.name} ${d.model ?? ""}</b><small>${[d.year, d.vin].filter(Boolean).join(" · ") || (c.lang === "de" ? "Modell wählen" : "Choose a model")}</small>` : html`<small>${c.lang === "de" ? "FIN eingeben oder Marke wählen" : "Enter VIN or choose a make"}</small>`}</span>
+      <span class="savebar-t">${make ? html`<b>${make.name} ${d.model ?? ""}</b><small>${[d.year, d.vin].filter(Boolean).join(" · ") || (c.l("Modell wählen", "Choose a model"))}</small>` : html`<small>${c.l("FIN eingeben oder Marke wählen", "Enter VIN or choose a make")}</small>`}</span>
       <button class="btn primary" type="submit" ${make ? "" : "disabled"}>${icon("check")}${c.t("save")}</button>
     </div>
   </form>
@@ -93,7 +94,7 @@ export function vehicleView(c: Controller) {
 /** Platzhalter: Das echte Foto erscheint erst, wenn die Kennzeichen geprüft sind. */
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
-const FUEL = { de: { petrol: "Benzin", diesel: "Diesel", hybrid: "Hybrid", ev: "Elektro" }, en: { petrol: "Petrol", diesel: "Diesel", hybrid: "Hybrid", ev: "Electric" } };
+const FUEL = { petrol: l("Benzin", "Petrol"), diesel: l("Diesel", "Diesel"), hybrid: l("Hybrid", "Hybrid"), ev: l("Elektro", "Electric") };
 
 const fold = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 

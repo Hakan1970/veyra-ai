@@ -4,6 +4,7 @@
  * Datenpaketen (TecDoc / Hersteller-RMI / ODX), nicht aus dem Code.
  */
 import type { EcuAddress, EcuSystem } from "../core/types";
+import { l, type L } from "../core/lang";
 import { CATALOG_BRANDS, catalogModels, yearsLabel, type CatalogModel } from "./catalog/catalog";
 
 export type Region = "eu" | "asia" | "usa" | "other";
@@ -93,20 +94,20 @@ export function modelsForMake(makeId: string): ModelOption[] {
 }
 
 /** Steuergeräteliste je Datenpaket (hier: VAG MQB). Adressen = UDS über CAN. */
-export interface EcuDef { id: string; name: { de: string; en: string }; system: EcuSystem; addr: EcuAddress }
+export interface EcuDef { id: string; name: L; system: EcuSystem; addr: EcuAddress }
 
 export const ECU_PACKAGES: Record<string, EcuDef[]> = {
   VAG: [
-    { id: "01", name: { de: "Motorelektronik", en: "Engine" }, system: "engine", addr: { tx: 0x7e0, rx: 0x7e8 } },
-    { id: "02", name: { de: "Getriebeelektronik", en: "Transmission" }, system: "transmission", addr: { tx: 0x7e1, rx: 0x7e9 } },
-    { id: "03", name: { de: "ABS / ESP", en: "ABS / ESC" }, system: "abs", addr: { tx: 0x713, rx: 0x77d } },
-    { id: "15", name: { de: "Airbag", en: "Airbag" }, system: "airbag", addr: { tx: 0x715, rx: 0x77f } },
-    { id: "09", name: { de: "Bordnetzsteuergerät", en: "Body control" }, system: "body", addr: { tx: 0x70e, rx: 0x778 } },
-    { id: "17", name: { de: "Schalttafeleinsatz", en: "Instrument cluster" }, system: "instrument", addr: { tx: 0x714, rx: 0x77e } },
-    { id: "08", name: { de: "Klimaanlage", en: "Climate control" }, system: "climate", addr: { tx: 0x746, rx: 0x7b0 } },
-    { id: "19", name: { de: "Gateway", en: "Gateway" }, system: "gateway", addr: { tx: 0x710, rx: 0x77a } },
-    { id: "44", name: { de: "Lenkhilfe", en: "Power steering" }, system: "steering", addr: { tx: 0x712, rx: 0x77c } },
-    { id: "13", name: { de: "Fahrerassistenz Front", en: "Front assist" }, system: "adas", addr: { tx: 0x757, rx: 0x7c1 } },
+    { id: "01", name: l("Motorelektronik", "Engine"), system: "engine", addr: { tx: 0x7e0, rx: 0x7e8 } },
+    { id: "02", name: l("Getriebeelektronik", "Transmission"), system: "transmission", addr: { tx: 0x7e1, rx: 0x7e9 } },
+    { id: "03", name: l("ABS / ESP", "ABS / ESC"), system: "abs", addr: { tx: 0x713, rx: 0x77d } },
+    { id: "15", name: l("Airbag", "Airbag"), system: "airbag", addr: { tx: 0x715, rx: 0x77f } },
+    { id: "09", name: l("Bordnetzsteuergerät", "Body control"), system: "body", addr: { tx: 0x70e, rx: 0x778 } },
+    { id: "17", name: l("Schalttafeleinsatz", "Instrument cluster"), system: "instrument", addr: { tx: 0x714, rx: 0x77e } },
+    { id: "08", name: l("Klimaanlage", "Climate control"), system: "climate", addr: { tx: 0x746, rx: 0x7b0 } },
+    { id: "19", name: l("Gateway", "Gateway"), system: "gateway", addr: { tx: 0x710, rx: 0x77a } },
+    { id: "44", name: l("Lenkhilfe", "Power steering"), system: "steering", addr: { tx: 0x712, rx: 0x77c } },
+    { id: "13", name: l("Fahrerassistenz Front", "Front assist"), system: "adas", addr: { tx: 0x757, rx: 0x7c1 } },
   ],
 };
 

@@ -1,6 +1,7 @@
 import type { Controller } from "../controller";
 import { html } from "../html";
 import { icon } from "../icons";
+import { LANGS } from "../../core/lang";
 import { faultOverview } from "./faultview";
 
 export function aiView(c: Controller) {
@@ -16,7 +17,7 @@ export function aiView(c: Controller) {
   </form>
   ${!c.ecus.length ? html`<p class="empty">${T("noScan")}</p>` : ""}
   ${c.aiNote ? html`<p class="note warn">${icon("alert")}${c.aiNote}</p>` : ""}
-  ${c.aiBusy ? html`<div class="card loading"><div class="bar indet"><i></i></div><p>${c.lang === "de" ? "Steuergeräte, Fehlercodes und Messwerte werden zusammen ausgewertet …" : "Evaluating control units, fault codes and live data together …"}</p></div>` : ""}
+  ${c.aiBusy ? html`<div class="card loading"><div class="bar indet"><i></i></div><p>${c.l("Steuergeräte, Fehlercodes und Messwerte werden zusammen ausgewertet …", "Evaluating control units, fault codes and live data together …")}</p></div>` : ""}
   ${r && !c.aiBusy ? html`
   <article class="report">
     <section class="rep-top">
@@ -37,7 +38,7 @@ export function aiView(c: Controller) {
       <section><h3>${T("report_refs")}</h3><table class="refs"><tbody>${r.referenceValues.map(v => html`<tr><td>${v.parameter}</td><td class="mono">${v.value}</td><td class="muted">${v.source}</td></tr>`)}</tbody></table></section>
     </div>
     <section class="rep-fix"><h3>${T("report_repair")}</h3><p>${r.repair}</p><h3>${T("report_verify")}</h3><p>${r.verification}</p></section>
-    <p class="muted small">${r.engine === "claude" ? "Claude" : T("aiRules")} · ${new Date(r.createdAt).toLocaleString(c.lang)}</p>
+    <p class="muted small">${r.engine === "claude" ? "Claude" : T("aiRules")} · ${new Date(r.createdAt).toLocaleString(LANGS[c.lang].locale)}</p>
   </article>` : ""}
 
   <section class="card chat">

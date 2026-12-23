@@ -21,6 +21,15 @@ npm run build     # erzeugt dist/index.html (eine Datei)
 npm run dev       # Entwicklungsserver, dann /dev.html öffnen
 ```
 
+## Sprachen
+
+Deutsch, Englisch, Türkisch, Französisch, Spanisch, Italienisch, Polnisch, Niederländisch, Portugiesisch, Rumänisch, Tschechisch (Einstellungen → Sprache).
+
+- Texte stehen im Code als `l("Deutsch", "English")`, die übrigen Sprachen in `src/i18n/<Sprache>.json` mit dem englischen Text als Schlüssel. Fehlt ein Eintrag, erscheint Englisch.
+- `npm run i18n:check` findet fehlende, überzählige und fehlerhafte Einträge; `npm run i18n:check -- --list` gibt alle Texte als Vorlage aus.
+- Neue Sprache: in `src/core/lang.ts` eintragen und die JSON-Datei anlegen.
+- Protokoll und Logdatei bleiben deutsch.
+
 ## Im Auto testen
 ELM327 mit **Bluetooth LE** (z. B. Vgate iCar Pro BLE, OBDLink CX) oder USB.
 `dist/index.html` in Chrome/Edge öffnen (Android, Windows) bzw. über HTTPS hosten (z. B. GitHub Pages).

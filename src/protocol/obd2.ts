@@ -2,6 +2,7 @@
  * OBD-II nach SAE J1979: PID-Definitionen, Dekodierung von Messwerten und Fehlercodes.
  * Reine Funktionen ohne Hardware-Bezug – testbar und wiederverwendbar für jeden Adapter.
  */
+import { l } from "../core/lang";
 import type { LiveParamDef } from "../core/types";
 
 type Decoder = (b: number[]) => number;
@@ -17,24 +18,24 @@ const AB = (b: number[]) => b[0] * 256 + b[1];
 
 /** Mode-01-PIDs, die fast jedes Fahrzeug ab 2001 (Benzin) / 2004 (Diesel) liefert. */
 export const PIDS: PidDef[] = [
-  { id: "load", pid: 0x04, bytes: 1, name: { de: "Motorlast", en: "Engine load" }, unit: "%", min: 0, max: 100, decode: b => (A(b) * 100) / 255 },
-  { id: "ect", pid: 0x05, bytes: 1, name: { de: "Kühlmitteltemperatur", en: "Coolant temp" }, unit: "°C", min: -40, max: 130, decode: b => A(b) - 40 },
-  { id: "stft1", pid: 0x06, bytes: 1, name: { de: "Kurzzeit-Gemischkorrektur B1", en: "Short term fuel trim B1" }, unit: "%", min: -25, max: 25, decode: b => (A(b) - 128) * 100 / 128 },
-  { id: "ltft1", pid: 0x07, bytes: 1, name: { de: "Langzeit-Gemischkorrektur B1", en: "Long term fuel trim B1" }, unit: "%", min: -25, max: 25, decode: b => (A(b) - 128) * 100 / 128 },
-  { id: "map", pid: 0x0b, bytes: 1, name: { de: "Saugrohrdruck", en: "Intake manifold pressure" }, unit: "kPa", min: 0, max: 255, decode: A },
-  { id: "rpm", pid: 0x0c, bytes: 2, name: { de: "Drehzahl", en: "Engine speed" }, unit: "1/min", min: 0, max: 7000, decode: b => AB(b) / 4 },
-  { id: "speed", pid: 0x0d, bytes: 1, name: { de: "Geschwindigkeit", en: "Vehicle speed" }, unit: "km/h", min: 0, max: 250, decode: A },
-  { id: "timing", pid: 0x0e, bytes: 1, name: { de: "Zündwinkel", en: "Timing advance" }, unit: "°", min: -64, max: 64, decode: b => A(b) / 2 - 64 },
-  { id: "iat", pid: 0x0f, bytes: 1, name: { de: "Ansauglufttemperatur", en: "Intake air temp" }, unit: "°C", min: -40, max: 80, decode: b => A(b) - 40 },
-  { id: "maf", pid: 0x10, bytes: 2, name: { de: "Luftmasse", en: "Mass air flow" }, unit: "g/s", min: 0, max: 300, decode: b => AB(b) / 100 },
-  { id: "tps", pid: 0x11, bytes: 1, name: { de: "Drosselklappe", en: "Throttle position" }, unit: "%", min: 0, max: 100, decode: b => (A(b) * 100) / 255 },
-  { id: "o2s1", pid: 0x14, bytes: 2, name: { de: "Lambdasonde B1S1", en: "O2 sensor B1S1" }, unit: "V", min: 0, max: 1.275, decode: b => A(b) / 200 },
-  { id: "rail", pid: 0x23, bytes: 2, name: { de: "Raildruck", en: "Fuel rail pressure" }, unit: "bar", min: 0, max: 2500, decode: b => (AB(b) * 10) / 100 },
-  { id: "egr", pid: 0x2c, bytes: 1, name: { de: "AGR-Sollwert", en: "Commanded EGR" }, unit: "%", min: 0, max: 100, decode: b => (A(b) * 100) / 255 },
-  { id: "baro", pid: 0x33, bytes: 1, name: { de: "Luftdruck", en: "Barometric pressure" }, unit: "kPa", min: 70, max: 110, decode: A },
-  { id: "volt", pid: 0x42, bytes: 2, name: { de: "Steuergerätespannung", en: "Control module voltage" }, unit: "V", min: 10, max: 16, decode: b => AB(b) / 1000 },
-  { id: "aat", pid: 0x46, bytes: 1, name: { de: "Außentemperatur", en: "Ambient air temp" }, unit: "°C", min: -40, max: 60, decode: b => A(b) - 40 },
-  { id: "oil", pid: 0x5c, bytes: 1, name: { de: "Öltemperatur", en: "Oil temperature" }, unit: "°C", min: -40, max: 150, decode: b => A(b) - 40 },
+  { id: "load", pid: 0x04, bytes: 1, name: l("Motorlast", "Engine load"), unit: "%", min: 0, max: 100, decode: b => (A(b) * 100) / 255 },
+  { id: "ect", pid: 0x05, bytes: 1, name: l("Kühlmitteltemperatur", "Coolant temp"), unit: "°C", min: -40, max: 130, decode: b => A(b) - 40 },
+  { id: "stft1", pid: 0x06, bytes: 1, name: l("Kurzzeit-Gemischkorrektur B1", "Short term fuel trim B1"), unit: "%", min: -25, max: 25, decode: b => (A(b) - 128) * 100 / 128 },
+  { id: "ltft1", pid: 0x07, bytes: 1, name: l("Langzeit-Gemischkorrektur B1", "Long term fuel trim B1"), unit: "%", min: -25, max: 25, decode: b => (A(b) - 128) * 100 / 128 },
+  { id: "map", pid: 0x0b, bytes: 1, name: l("Saugrohrdruck", "Intake manifold pressure"), unit: "kPa", min: 0, max: 255, decode: A },
+  { id: "rpm", pid: 0x0c, bytes: 2, name: l("Drehzahl", "Engine speed"), unit: "1/min", min: 0, max: 7000, decode: b => AB(b) / 4 },
+  { id: "speed", pid: 0x0d, bytes: 1, name: l("Geschwindigkeit", "Vehicle speed"), unit: "km/h", min: 0, max: 250, decode: A },
+  { id: "timing", pid: 0x0e, bytes: 1, name: l("Zündwinkel", "Timing advance"), unit: "°", min: -64, max: 64, decode: b => A(b) / 2 - 64 },
+  { id: "iat", pid: 0x0f, bytes: 1, name: l("Ansauglufttemperatur", "Intake air temp"), unit: "°C", min: -40, max: 80, decode: b => A(b) - 40 },
+  { id: "maf", pid: 0x10, bytes: 2, name: l("Luftmasse", "Mass air flow"), unit: "g/s", min: 0, max: 300, decode: b => AB(b) / 100 },
+  { id: "tps", pid: 0x11, bytes: 1, name: l("Drosselklappe", "Throttle position"), unit: "%", min: 0, max: 100, decode: b => (A(b) * 100) / 255 },
+  { id: "o2s1", pid: 0x14, bytes: 2, name: l("Lambdasonde B1S1", "O2 sensor B1S1"), unit: "V", min: 0, max: 1.275, decode: b => A(b) / 200 },
+  { id: "rail", pid: 0x23, bytes: 2, name: l("Raildruck", "Fuel rail pressure"), unit: "bar", min: 0, max: 2500, decode: b => (AB(b) * 10) / 100 },
+  { id: "egr", pid: 0x2c, bytes: 1, name: l("AGR-Sollwert", "Commanded EGR"), unit: "%", min: 0, max: 100, decode: b => (A(b) * 100) / 255 },
+  { id: "baro", pid: 0x33, bytes: 1, name: l("Luftdruck", "Barometric pressure"), unit: "kPa", min: 70, max: 110, decode: A },
+  { id: "volt", pid: 0x42, bytes: 2, name: l("Steuergerätespannung", "Control module voltage"), unit: "V", min: 10, max: 16, decode: b => AB(b) / 1000 },
+  { id: "aat", pid: 0x46, bytes: 1, name: l("Außentemperatur", "Ambient air temp"), unit: "°C", min: -40, max: 60, decode: b => A(b) - 40 },
+  { id: "oil", pid: 0x5c, bytes: 1, name: l("Öltemperatur", "Oil temperature"), unit: "°C", min: -40, max: 150, decode: b => A(b) - 40 },
 ];
 
 export const pidById = (id: string) => PIDS.find(p => p.id === id);

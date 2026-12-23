@@ -4,6 +4,8 @@
  * Protokoll zum Filtern, Kopieren und Speichern. Die letzten Einträge überstehen einen Neustart
  * (localStorage). In der Windows-App schreibt der Hauptprozess zusätzlich eine Tagesdatei.
  */
+import { l, tr, type Lang, type L } from "../core/lang";
+
 export type Level = "error" | "warn" | "info" | "tx" | "rx";
 export interface Entry { t: number; level: Level; src: string; msg: string }
 
@@ -13,6 +15,10 @@ const entries: Entry[] = load();
 let bar: HTMLElement | undefined, panel: HTMLElement | undefined;
 let filter: "all" | "error" | "adapter" | "app" = "all";
 let open = false, dirty = false, seenErrors = 0;
+/** Oberfläche des Protokolls in der App-Sprache. Die Einträge selbst und die Datei bleiben deutsch. */
+let lang: Lang = "de";
+const T = (x: L) => esc(tr(x, lang));
+export function setLogLang(v: Lang) { if (v === lang) return; lang = v; if (panel) { buildPanel(); render(); } }
 const desk = () => (window as any).veyraDesktop;
 
 function load(): Entry[] {
@@ -58,6 +64,7 @@ export const logInfo = (src: string, ...p: unknown[]) => log("info", src, ...p);
 const pad = (n: number, l = 2) => String(n).padStart(l, "0");
 const time = (t: number) => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`; };
 const TAG: Record<Level, string> = { error: "FEHLER", warn: "WARNUNG", info: "INFO", tx: "→ ADAPTER", rx: "← ADAPTER" };
+const TAG_UI: Record<Level, L> = { error: l("FEHLER", "ERROR"), warn: l("WARNUNG", "WARNING"), info: l("INFO", "INFO"), tx: l("→ ADAPTER", "→ ADAPTER"), rx: l("← ADAPTER", "← ADAPTER") };
 const line = (e: Entry) => `${time(e.t)}  ${TAG[e.level].padEnd(9)}  [${e.src}]  ${e.msg}`;
 
 function visible() {
@@ -97,8 +104,8 @@ function render() {
   const last = [...entries].reverse().find(e => e.level !== "tx" && e.level !== "rx") ?? entries[entries.length - 1];
   const fresh = errors > seenErrors;
   bar.className = `logbar${fresh ? " bad" : warns ? " warn" : ""}${open ? " on" : ""}`;
-  bar.innerHTML = `<span class="lb-dot"></span><span class="lb-n">${errors ? `${errors} Fehler` : "Keine Fehler"}${warns ? ` · ${warns} Warn.` : ""}</span>`
-    + `<span class="lb-msg">${last ? esc(`${time(last.t).slice(0, 8)} ${last.msg.split("\n")[0]}`) : "Protokoll bereit"}</span>`;
+  bar.innerHTML = `<span class="lb-dot"></span><span class="lb-n">${errors ? T(l("Fehler: {0}", "Errors: {0}", errors)) : T(l("Keine Fehler", "No errors"))}${warns ? ` · ${T(l("Warnungen: {0}", "Warnings: {0}", warns))}` : ""}</span>`
+    + `<span class="lb-msg">${last ? esc(`${time(last.t).slice(0, 8)} ${last.msg.split("\n")[0]}`) : T(l("Protokoll bereit", "Log ready"))}</span>`;
   panel.hidden = !open;
   if (!open) return;
   seenErrors = errors;
@@ -106,8 +113,8 @@ function render() {
   const list = panel.querySelector<HTMLElement>(".lp-list")!;
   const atEnd = list.scrollTop + list.clientHeight >= list.scrollHeight - 30;
   list.innerHTML = rows.length
-    ? rows.map(e => `<div class="lp-row ${e.level}"><time>${time(e.t)}</time><b>${TAG[e.level]}</b><i>${esc(e.src)}</i><span>${esc(e.msg)}</span></div>`).join("")
-    : `<p class="lp-empty">Keine Einträge.</p>`;
+    ? rows.map(e => `<div class="lp-row ${e.level}"><time>${time(e.t)}</time><b>${esc(tr(TAG_UI[e.level], lang))}</b><i>${esc(e.src)}</i><span>${esc(e.msg)}</span></div>`).join("")
+    : `<p class="lp-empty">${T(l("Keine Einträge.", "No entries."))}</p>`;
   if (atEnd) list.scrollTop = list.scrollHeight;
   panel.querySelectorAll<HTMLButtonElement>("[data-f]").forEach(b => b.classList.toggle("on", b.dataset.f === filter));
 }
@@ -123,30 +130,36 @@ async function save() {
 
 function toggle(v = !open) { open = v; render(); }
 
+function buildPanel() {
+  if (!bar || !panel) return;
+  bar.title = tr(l("Protokoll öffnen (Strg+Umschalt+L)", "Open log (Ctrl+Shift+L)"), lang);
+  panel.setAttribute("aria-label", tr(l("Protokoll", "Log"), lang));
+  panel.innerHTML = `<header>
+      <strong>${T(l("Protokoll", "Log"))}</strong>
+      <nav>${([["all", l("Alle", "All")], ["error", l("Nur Fehler", "Errors only")], ["adapter", l("Adapter", "Adapter")], ["app", l("App", "App")]] as const).map(([k, x]) => `<button type="button" data-f="${k}">${T(x)}</button>`).join("")}</nav>
+      <span class="lp-sp"></span>
+      <button type="button" data-a="copy">${T(l("Kopieren", "Copy"))}</button>
+      <button type="button" data-a="save">${T(l("Speichern", "Save"))}</button>
+      ${desk()?.openLogFolder ? `<button type="button" data-a="folder">${T(l("Ordner", "Folder"))}</button>` : ""}
+      <button type="button" data-a="clear">${T(l("Leeren", "Clear log"))}</button>
+      <button type="button" data-a="close" aria-label="${T(l("Schließen", "Close"))}">✕</button>
+    </header><div class="lp-list" role="log"></div>`;
+}
+
 export function mountLog() {
-  bar = Object.assign(document.createElement("button"), { type: "button", title: "Protokoll öffnen (Strg+Umschalt+L)" });
+  bar = Object.assign(document.createElement("button"), { type: "button" });
   bar.addEventListener("click", () => toggle());
   panel = document.createElement("section");
   panel.className = "logpanel";
-  panel.setAttribute("aria-label", "Protokoll");
   panel.hidden = true;
-  panel.innerHTML = `<header>
-      <strong>Protokoll</strong>
-      <nav>${[["all", "Alle"], ["error", "Fehler"], ["adapter", "Adapter"], ["app", "App"]].map(([k, l]) => `<button type="button" data-f="${k}">${l}</button>`).join("")}</nav>
-      <span class="lp-sp"></span>
-      <button type="button" data-a="copy">Kopieren</button>
-      <button type="button" data-a="save">Speichern</button>
-      ${desk()?.openLogFolder ? `<button type="button" data-a="folder">Ordner</button>` : ""}
-      <button type="button" data-a="clear">Leeren</button>
-      <button type="button" data-a="close" aria-label="Schließen">✕</button>
-    </header><div class="lp-list" role="log"></div>`;
+  buildPanel();
   panel.addEventListener("click", async ev => {
     const b = (ev.target as HTMLElement).closest("button");
     if (!b) return;
     if (b.dataset.f) { filter = b.dataset.f as typeof filter; render(); return; }
     switch (b.dataset.a) {
       case "copy":
-        try { await navigator.clipboard.writeText(report()); b.textContent = "Kopiert ✓"; setTimeout(() => (b.textContent = "Kopieren"), 1500); }
+        try { await navigator.clipboard.writeText(report()); const old = b.textContent; b.textContent = `${tr(l("Kopiert", "Copied"), lang)} ✓`; setTimeout(() => (b.textContent = old), 1500); }
         catch { save(); }
         break;
       case "save": save(); break;

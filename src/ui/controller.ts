@@ -11,7 +11,8 @@ import { SIM_VIN, SimulatorAdapter } from "../hardware/simulator";
 import { RuleEngine } from "../ai/rules";
 import { ClaudeProvider } from "../ai/claude";
 import { LocalRepository, uid, type Db } from "../store/store";
-import { DICTS, type Key } from "./i18n";
+import { UI, type Key } from "./i18n";
+import { errorText, l, tr, TextError, type L } from "../core/lang";
 import { decodeVin } from "../data/vin";
 import { MAKES, MODELS } from "../data/vehicles";
 import { ProcedureRunner, availability, newAudit, roleAllows, type StepState } from "../safety/guard";
@@ -75,7 +76,10 @@ export class Controller {
   onChange: (scope?: "all" | "live" | "volt" | "modal") => void = () => {};
 
   get lang(): Lang { return this.db.settings.lang; }
-  t = (k: Key) => DICTS[this.lang][k];
+  /** Feste Oberflächentexte per Schlüssel, Textpaare (tr) und Texte direkt an Ort und Stelle (l). */
+  t = (k: Key) => tr(UI[k], this.lang);
+  tr = (x: L) => tr(x, this.lang);
+  l = (de: string, en: string, ...p: NonNullable<L["p"]>) => tr(l(de, en, ...p), this.lang);
   get vehicle() { return this.db.vehicles.find(v => v.id === this.vehicleId); }
   get isDemo() { return !!this.adapter?.info.isDemo; }
   get faultCount() { return this.ecus.reduce((s, e) => s + e.dtcs.length, 0); }
@@ -129,14 +133,14 @@ export class Controller {
       } else {
         logError("Adapter", "Verbindung fehlgeschlagen:", e);
         this.adapterState = "error";
-        this.adapterError = err.message;
+        this.adapterError = errorText(e, this.lang);
       }
     }
     this.onChange();
   }
 
   /** Verbindung unerwartet weg: aufräumen und deutlich melden. */
-  private lost(reason: string) {
+  private lost(reason: L) {
     if (this.adapterState !== "connected") return;
     this.timers.forEach(t => clearInterval(t));
     this.timers = [];
@@ -144,9 +148,9 @@ export class Controller {
     this.adapter?.disconnect().catch(() => {});
     this.adapter = undefined;
     this.adapterState = "error";
-    this.adapterError = reason;
+    this.adapterError = this.tr(reason);
     this.voltage = undefined;
-    this.notify(this.lang === "de" ? `Adapter getrennt: ${reason}. Bitte neu verbinden.` : `Adapter lost: ${reason}`);
+    this.notify(this.l("Adapter getrennt: {0}. Bitte neu verbinden.", "Adapter lost: {0}. Please reconnect.", reason));
   }
 
   async disconnect() {
@@ -201,7 +205,7 @@ export class Controller {
       this.db.vehicles.push(v);
       this.save();
       this.selectVehicle(v.id);
-      this.notify(this.lang === "de" ? `Erkannt: ${info.model}${info.year ? " (" + info.year + ")" : ""}. Motor und Kennzeichen kannst du ergänzen.` : `Detected: ${info.model}`);
+      this.notify(this.l("Erkannt: {0}. Motor und Kennzeichen kannst du ergänzen.", "Detected: {0}. You can add engine and plate.", `${info.model}${info.year ? ` (${info.year})` : ""}`));
       this.route = "diag";
       return;
     }
@@ -220,7 +224,7 @@ export class Controller {
   async readVinIntoDraft() {
     if (!this.adapter) return this.notify(this.t("notConnected"));
     const vin = await readVin(this.adapter).catch(() => undefined);
-    if (!vin) return this.notify(this.lang === "de" ? "FIN nicht lesbar (Modus 09 nicht unterstützt)" : "VIN not readable (mode 09 not supported)");
+    if (!vin) return this.notify(this.l("FIN nicht lesbar (Modus 09 nicht unterstützt)", "VIN not readable (mode 09 not supported)"));
     const info = decodeVin(vin);
     this.vehicleDraft = { ...this.vehicleDraft, vin, make: info.make ?? this.vehicleDraft.make, model: info.model ?? this.vehicleDraft.model, year: info.year ?? this.vehicleDraft.year };
     this.onChange();
@@ -244,7 +248,7 @@ export class Controller {
       mileageKm: Number(g("mileage")) || undefined,
       plate: g("plate") || undefined,
     };
-    if (!v.make || !v.model) return this.notify(this.lang === "de" ? "Marke und Modell angeben" : "Enter make and model");
+    if (!v.make || !v.model) return this.notify(this.l("Marke und Modell angeben", "Enter make and model"));
     const cname = g("customer");
     if (cname) {
       let c = this.db.customers.find(x => x.name === cname);
@@ -273,7 +277,7 @@ export class Controller {
       this.save();
     } catch (e) {
       logError("Diagnose", e);
-      this.notify((e as Error).message);
+      this.notify(errorText(e, this.lang));
     }
     this.scanProgress = undefined;
     this.onChange();
@@ -371,14 +375,13 @@ export class Controller {
 
   /** Ohne Claude: Antwort aus Fehlercode-Datenbank und Befund. */
   private localAnswer(q: string) {
-    const de = this.lang === "de";
     const code = q.toUpperCase().match(/[PCBU][0-9A-F]{4}/)?.[0];
     if (code) {
       const hit = this.ecus.flatMap(e => e.dtcs).find(d => d.code === code);
-      return hit?.description ? `${code}: ${hit.description}` : de ? `${code} ist im aktuellen Scan nicht enthalten oder im Datenpaket nicht beschrieben.` : `${code} is not in the current scan or not described in the data package.`;
+      return hit?.description ? `${code}: ${hit.description}` : this.l("{0} ist im aktuellen Scan nicht enthalten oder im Datenpaket nicht beschrieben.", "{0} is not in the current scan or not described in the data package.", code);
     }
-    if (this.report) return (de ? "Laut aktuellem Befund: " : "Per the current finding: ") + `${this.report.mostLikelyCause}. ${this.report.repair}`;
-    return de ? "Freie Fragen beantwortet Claude. In den Einstellungen Claude als Engine wählen und einen API-Schlüssel hinterlegen." : "Free questions are answered by Claude. Choose Claude as the engine in Settings and add an API key.";
+    if (this.report) return `${this.l("Laut aktuellem Befund:", "Per the current finding:")} ${this.report.mostLikelyCause}. ${this.report.repair}`;
+    return this.l("Freie Fragen beantwortet Claude. In den Einstellungen Claude als Engine wählen und einen API-Schlüssel hinterlegen.", "Free questions are answered by Claude. Choose Claude as the engine in Settings and add an API key.");
   }
 
   // ---------- Funktionen ----------
@@ -418,7 +421,7 @@ export class Controller {
       const keys = inp.perCylinder ? [1, 2, 3, 4].map(n => `${inp.id}${n}`) : [inp.id];
       for (const k of keys) {
         if (inp.pattern && !new RegExp(inp.pattern).test(run.inputs[k] ?? "")) {
-          return this.notify(`${inp.label[this.lang]}${inp.perCylinder ? " " + k.slice(-1) : ""}: ${this.lang === "de" ? "Format ungültig" : "invalid format"}`);
+          return this.notify(`${this.tr(inp.label)}${inp.perCylinder ? " " + k.slice(-1) : ""}: ${this.l("Format ungültig", "invalid format")}`);
         }
       }
     }
@@ -461,7 +464,7 @@ export class Controller {
       this.coding = { ecuId, bytes: [...bytes], original: [...bytes], did: 0x0600 };
     } catch (err) {
       logError("Codierung", err);
-      this.notify((err as Error).message);
+      this.notify(errorText(err, this.lang));
     }
     this.onChange();
   }
@@ -478,7 +481,7 @@ export class Controller {
     if (!c || !e?.address || !this.adapter?.udsRequest || !this.canCode()) return;
     const hex = (b: number[]) => b.map(x => x.toString(16).padStart(2, "0")).join(" ");
     const v = this.adapter.readVoltage ? await this.adapter.readVoltage() : 13;
-    if (v < 12.2) return this.notify(this.lang === "de" ? "Spannung unter 12,2 V – Ladegerät anschließen" : "Voltage below 12.2 V – connect a charger");
+    if (v < 12.2) return this.notify(this.l("Spannung unter 12,2 V – Ladegerät anschließen", "Voltage below 12.2 V – connect a charger"));
     const a = this.adapter;
     const u = async (p: number[]) => checkResponse(p[0], await a.udsRequest!(e.address!, p));
     try {
@@ -489,15 +492,15 @@ export class Controller {
       const back = (await u(readDid(c.did))).slice(2);
       if (hex(back) !== hex(c.bytes)) {
         await u(writeDid(c.did, c.original));
-        throw new Error(this.lang === "de" ? "Gegenlesen abweichend – Original wiederhergestellt" : "Read-back mismatch – original restored");
+        throw new TextError(l("Gegenlesen abweichend – Original wiederhergestellt", "Read-back mismatch – original restored"));
       }
       this.log(`coding ${e.name}`, `DID 0x${c.did.toString(16)}`, hex(c.original), hex(c.bytes), "ok");
       c.original = [...c.bytes];
-      this.notify(this.lang === "de" ? "Codierung geschrieben und geprüft" : "Coding written and verified");
+      this.notify(this.l("Codierung geschrieben und geprüft", "Coding written and verified"));
     } catch (err) {
       logError("Codierung", err);
-      this.log(`coding ${e.name}`, (err as Error).message, hex(c.original), hex(c.bytes), "failed");
-      this.notify((err as Error).message);
+      this.log(`coding ${e.name}`, errorText(err, this.lang), hex(c.original), hex(c.bytes), "failed");
+      this.notify(errorText(err, this.lang));
     }
     this.onChange();
   }

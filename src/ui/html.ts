@@ -1,4 +1,5 @@
 /** Kleines, sicheres Template-System: alle eingesetzten Werte werden escaped, außer raw(). */
+import { LANGS, type Lang } from "../core/lang";
 
 export class Raw { constructor(public s: string) {} toString() { return this.s; } }
 export const raw = (s: string) => new Raw(s);
@@ -19,11 +20,11 @@ export function html(strings: TemplateStringsArray, ...values: unknown[]): Raw {
   return new Raw(out);
 }
 
-let locale = "de-DE";
-export const setLocale = (lang: string) => { locale = lang === "de" ? "de-DE" : "en-GB"; };
+let locale: string = LANGS.de.locale;
+export const setLocale = (lang: Lang) => { locale = LANGS[lang].locale; };
 
 export const fmt = (n: number | undefined, d = 1) =>
   n === undefined || Number.isNaN(n) ? "–" : n.toLocaleString(locale, { maximumFractionDigits: d, minimumFractionDigits: d === 2 ? 2 : 0 });
 
-export const when = (t: number, lang: string) =>
-  new Date(t).toLocaleString(lang === "de" ? "de-DE" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+export const when = (t: number, lang: Lang) =>
+  new Date(t).toLocaleString(LANGS[lang].locale, { dateStyle: "medium", timeStyle: "short" });
