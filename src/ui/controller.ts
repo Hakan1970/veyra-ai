@@ -5,7 +5,7 @@
 import type { AiProvider, ChatMessage, DiagnosisReport, DiagnosticAdapter, EcuNode, FunctionDef, Lang, Vehicle } from "../core/types";
 import { clearDtcs, readLive, readVin, scan, supportedPids } from "../core/diagnostics";
 import { logError, logInfo, logWarn } from "./log";
-import { BleTransport, SerialTransport, bleSupported, serialSupported } from "../hardware/transport";
+import { BleTransport, SerialTransport, bleSupported, rankBleDevices, serialSupported, type BleFound } from "../hardware/transport";
 import { Elm327Adapter } from "../hardware/elm327";
 import { SIM_VIN, SimulatorAdapter } from "../hardware/simulator";
 import { RuleEngine } from "../ai/rules";
@@ -72,8 +72,20 @@ export class Controller {
   /** Modell-Leiste der zuletzt gezeigten Marke (Index → Modell). */
   modelStrip: { name: string; years: string; qid?: string; file?: string; category?: string }[] = [];
   historyTab: "sessions" | "audit" | "vehicles" = "sessions";
+  /** Verbindung Adapter–Fahrzeug, unabhängig von der Verbindung zum Adapter. */
+  link: "none" | "searching" | "ok" = "none";
+  /** Funkverbindung unterbrochen, wird gerade neu aufgebaut. */
+  reconnecting = false;
+  /** Gefundene Bluetooth-Geräte, solange die Auswahl offen ist (nur Windows-App). */
+  bleDevices?: BleFound[];
+  private opening?: DiagnosticAdapter;
+  private attempt = 0;
   private timers: number[] = [];
   onChange: (scope?: "all" | "live" | "volt" | "modal") => void = () => {};
+
+  constructor() {
+    (window as any).veyraDesktop?.onBleDevices?.((list: { id: string; name: string }[]) => this.setBleDevices(list));
+  }
 
   get lang(): Lang { return this.db.settings.lang; }
   /** Feste Oberflächentexte per Schlüssel, Textpaare (tr) und Texte direkt an Ort und Stelle (l). */
@@ -106,28 +118,37 @@ export class Controller {
 
   async connect(kind: "ble" | "usb" | "demo") {
     await this.disconnect();
+    const my = this.attempt;
     this.adapterState = "connecting";
     this.adapterError = "";
     this.onChange("modal");
     const a = kind === "demo" ? new SimulatorAdapter()
       : kind === "ble" ? new Elm327Adapter(new BleTransport(), "elm327-ble")
       : new Elm327Adapter(new SerialTransport(), "elm327-serial");
+    this.opening = a;
     try {
-      if (a instanceof Elm327Adapter) a.onLost(r => this.lost(r));
+      if (a instanceof Elm327Adapter) {
+        a.onLost(r => this.lost(a, r));
+        a.onLink(up => { if (this.adapter === a) { this.reconnecting = !up; this.onChange(); } });
+      }
       await a.connect();
+      if (my !== this.attempt) return;
+      this.opening = undefined;
       this.adapter = a;
       this.adapterState = "connected";
       this.modal = undefined;
-      logInfo("Adapter", `Verbunden: ${a.info.name}`, a.info.firmware ?? "", a.info.protocol ?? "");
-      this.supported = await supportedPids(a).catch(e => { logWarn("Adapter", "Unterstützte PIDs nicht lesbar:", e); return undefined; });
-      this.startVoltage();
-      if (kind === "demo") this.ensureDemoVehicle();
-      else await this.autoIdentify();
+      logInfo("Adapter", `Verbunden: ${a.info.name}`, a.info.firmware ?? "");
     } catch (e) {
       await a.disconnect().catch(() => {}); // Port freigeben, sonst schlägt der nächste Versuch fehl
-      this.adapter = undefined;
+      if (my !== this.attempt) return; // inzwischen abgebrochen oder neu gestartet
+      this.opening = undefined;
+      this.bleDevices = undefined;
       const err = e as Error;
-      if (err.name === "NotFoundError" || /No port selected|User cancelled/i.test(err.message)) {
+      if (/adapter not available/i.test(err.message)) {
+        logError("Adapter", "Bluetooth nicht verfügbar:", e);
+        this.adapterState = "error";
+        this.adapterError = this.l("Bluetooth ist an diesem Gerät ausgeschaltet oder nicht vorhanden.", "Bluetooth is switched off or not available on this device.");
+      } else if (err.name === "NotFoundError" || /No port selected|User cancelled/i.test(err.message)) {
         logInfo("Adapter", "Auswahl abgebrochen");
         this.adapterState = "disconnected";
       } else {
@@ -135,39 +156,115 @@ export class Controller {
         this.adapterState = "error";
         this.adapterError = errorText(e, this.lang);
       }
+      this.onChange();
+      return;
     }
+    await this.searchVehicle();
+  }
+
+  /** Fahrzeug am verbundenen Adapter suchen. Bleibt es stumm, bleibt der Adapter trotzdem verbunden. */
+  async searchVehicle() {
+    const a = this.adapter;
+    if (!a || this.link === "searching") return;
+    this.stopTimers();
+    this.liveOn = false;
+    this.link = "searching";
+    this.onChange();
+    let found = false;
+    try {
+      this.voltage = await a.readVoltage?.().catch(e => { logWarn("Adapter", "Spannung nicht lesbar:", e); return undefined; });
+      if (this.adapter !== a) return;
+      if (this.voltage !== undefined) logInfo("Adapter", `Bordspannung ${this.voltage} V`);
+      this.onChange();
+      found = a.findVehicle ? await a.findVehicle() : true;
+    } catch (e) {
+      logError("Adapter", "Fahrzeugsuche abgebrochen:", e);
+    }
+    if (this.adapter !== a) return; // getrennt oder endgültig abgerissen
+    this.link = found ? "ok" : "none";
+    if (found) {
+      this.supported = await supportedPids(a).catch(e => { logWarn("Adapter", "Unterstützte PIDs nicht lesbar:", e); return undefined; });
+      if (this.adapter !== a) return;
+    } else logWarn("Adapter", "Adapter verbunden, Fahrzeug antwortet nicht");
+    this.startVoltage();
+    if (a.info.isDemo) this.ensureDemoVehicle();
+    else if (found) await this.autoIdentify();
     this.onChange();
   }
 
-  /** Verbindung unerwartet weg: aufräumen und deutlich melden. */
-  private lost(reason: L) {
-    if (this.adapterState !== "connected") return;
-    this.timers.forEach(t => clearInterval(t));
-    this.timers = [];
-    this.liveOn = false;
-    this.adapter?.disconnect().catch(() => {});
-    this.adapter = undefined;
+  /** Vor Scan und Live-Daten: ist das Fahrzeug erreichbar? */
+  private vehicleReady() {
+    if (this.link === "ok") return true;
+    this.notify(this.link === "searching" ? this.t("searchingVehicle") : this.t("vehicleSilent"));
+    return false;
+  }
+
+  /** Verbindung endgültig weg: aufräumen und deutlich melden. */
+  private lost(a: DiagnosticAdapter, reason: L) {
+    if (this.adapter !== a) return;
+    this.reset();
+    a.disconnect().catch(() => {});
     this.adapterState = "error";
     this.adapterError = this.tr(reason);
-    this.voltage = undefined;
     this.notify(this.l("Adapter getrennt: {0}. Bitte neu verbinden.", "Adapter lost: {0}. Please reconnect.", reason));
   }
 
-  async disconnect() {
+  private stopTimers() {
     this.timers.forEach(t => clearInterval(t));
     this.timers = [];
+  }
+
+  private reset() {
+    this.stopTimers();
     this.liveOn = false;
-    await this.adapter?.disconnect().catch(() => {});
     this.adapter = undefined;
-    this.adapterState = "disconnected";
+    this.opening = undefined;
+    this.link = "none";
+    this.reconnecting = false;
     this.voltage = undefined;
+  }
+
+  /** Trennen; bricht auch einen laufenden Verbindungsversuch ab. */
+  async disconnect() {
+    this.attempt++;
+    if (this.bleDevices) this.pickBle("");
+    const open = [this.adapter, this.opening];
+    this.reset();
+    this.adapterState = "disconnected";
+    for (const a of open) await a?.disconnect().catch(() => {});
     this.onChange();
   }
 
+  // ---------- Bluetooth-Auswahl der Windows-App ----------
+
+  private setBleDevices(list: { id: string; name: string }[]) {
+    if (this.adapterState !== "connecting") return;
+    const next = rankBleDevices(list);
+    // Nur bei echter Änderung neu zeichnen, sonst geht ein Klick auf die Liste verloren.
+    if (this.bleDevices && JSON.stringify(next) === JSON.stringify(this.bleDevices)) return;
+    this.bleDevices = next;
+    this.modal = { kind: "connect" };
+    this.onChange("modal");
+  }
+
+  /** Leere id = Auswahl abbrechen. */
+  pickBle(id: string) {
+    this.bleDevices = undefined;
+    (window as any).veyraDesktop?.pickBle?.(id);
+    this.onChange("modal");
+  }
+
   private startVoltage() {
+    let busy = false;
     const tick = async () => {
-      if (!this.adapter?.readVoltage || this.liveOn) return;
-      try { this.voltage = await this.adapter.readVoltage(); this.onChange("volt"); } catch (e) { logWarn("Adapter", "Spannung nicht lesbar:", e); }
+      const a = this.adapter;
+      if (!a?.readVoltage || this.liveOn || busy || this.reconnecting) return;
+      busy = true;
+      try {
+        const v = await a.readVoltage();
+        if (this.adapter === a) { this.voltage = v; this.onChange("volt"); }
+      } catch (e) { logWarn("Adapter", "Spannung nicht lesbar:", e); }
+      busy = false;
     };
     tick();
     this.timers.push(window.setInterval(tick, 2500));
@@ -223,6 +320,7 @@ export class Controller {
 
   async readVinIntoDraft() {
     if (!this.adapter) return this.notify(this.t("notConnected"));
+    if (!this.vehicleReady()) return;
     const vin = await readVin(this.adapter).catch(() => undefined);
     if (!vin) return this.notify(this.l("FIN nicht lesbar (Modus 09 nicht unterstützt)", "VIN not readable (mode 09 not supported)"));
     const info = decodeVin(vin);
@@ -266,7 +364,7 @@ export class Controller {
   // ---------- Diagnose ----------
 
   async runScan() {
-    if (!this.adapter || !this.vehicle) return;
+    if (!this.adapter || !this.vehicle || !this.vehicleReady()) return;
     this.report = undefined;
     this.scanProgress = { n: 0, total: 1, name: "" };
     this.onChange();
@@ -289,7 +387,7 @@ export class Controller {
   }
 
   private async clear() {
-    if (!this.adapter || !this.vehicle) return;
+    if (!this.adapter || !this.vehicle || !this.vehicleReady()) return;
     const before = this.ecus.flatMap(e => e.dtcs.map(d => d.code)).join(", ");
     await clearDtcs(this.adapter, this.ecus);
     this.log("clear-dtc", before, before, "", "ok");
@@ -297,7 +395,7 @@ export class Controller {
   }
 
   toggleLive() {
-    if (!this.adapter) return;
+    if (!this.adapter || (!this.liveOn && !this.vehicleReady())) return;
     this.liveOn = !this.liveOn;
     if (this.liveOn) {
       const loop = async () => {

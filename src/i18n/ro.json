@@ -321,8 +321,6 @@
  "Power steering": "Servodirecție",
  "Front assist": "Asistență față",
  "Timeout on “{0}”": "Timp expirat la „{0}”",
- "The adapter does not respond like an ELM327. Is it an ELM327, OBDLink or vLinker adapter?": "Adaptorul nu răspunde ca un ELM327. Este un adaptor ELM327, OBDLink sau vLinker?",
- "Adapter connected, but no vehicle found. Ignition on? Plug firmly in the OBD socket?": "Adaptor conectat, dar niciun vehicul detectat. Contactul este pornit? Mufa este bine fixată în priza OBD?",
  "Voltage not readable": "Tensiunea nu poate fi citită",
  "UDS is only available over CAN": "UDS este disponibil doar prin CAN",
  "No response from the control unit": "Niciun răspuns de la unitatea de control",
@@ -644,5 +642,18 @@
  "Diesel": "Diesel",
  "Hybrid": "Hibrid",
  "Electric": "Electric",
- "simulated": "simulat"
+ "simulated": "simulat",
+ "The car did not answer the fault memory request. Please scan again.": "Vehiculul nu a răspuns la citirea memoriei de defecte. Scanați din nou.",
+ "The adapter has stopped responding": "Adaptorul nu mai răspunde",
+ "Connection to the adapter interrupted": "Conexiunea cu adaptorul a fost întreruptă",
+ "Connection closed": "Conexiune încheiată",
+ "The adapter does not respond like an ELM327. Autocom and Delphi devices (DS150E, CDP+) are not supported. Suitable adapters are ELM327, OBDLink and vLinker.": "Adaptorul nu răspunde ca un ELM327. Dispozitivele Autocom și Delphi (DS150E, CDP+) nu sunt acceptate. Adaptoare potrivite: ELM327, OBDLink și vLinker.",
+ "Bluetooth is switched off or not available on this device.": "Bluetooth este oprit sau nu este disponibil pe acest dispozitiv.",
+ "Reconnecting …": "Se reconectează …",
+ "Searching for vehicle …": "Se caută vehiculul …",
+ "Adapter connected, but the car is not responding. Switch the ignition on and push the adapter firmly into the OBD socket.": "Adaptor conectat, dar vehiculul nu răspunde. Puneți contactul și împingeți bine adaptorul în mufa OBD.",
+ "Car not responding": "Vehiculul nu răspunde",
+ "Search for vehicle again": "Caută din nou vehiculul",
+ "Searching for Bluetooth devices …": "Se caută dispozitive Bluetooth …",
+ "OBD adapter": "Adaptor OBD"
 }

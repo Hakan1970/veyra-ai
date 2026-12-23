@@ -18,7 +18,7 @@ interface BleCharacteristic extends EventTarget {
 }
 interface BleService { getCharacteristics(): Promise<BleCharacteristic[]> }
 interface BleServer { connected: boolean; getPrimaryServices(): Promise<BleService[]>; disconnect(): void }
-interface BleDevice extends EventTarget { name?: string; gatt?: { connect(): Promise<BleServer> } }
+interface BleDevice extends EventTarget { name?: string; gatt?: { connect(): Promise<BleServer>; disconnect(): void } }
 interface SerialPortLike {
   open(o: { baudRate: number }): Promise<void>;
   close(): Promise<void>;
@@ -31,6 +31,8 @@ export interface ByteTransport {
   /** Wird aufgerufen, wenn die Verbindung unerwartet abreißt (Kabel gezogen, Bluetooth weg). */
   onLost?(cb: (reason: L) => void): void;
   open(): Promise<void>;
+  /** Dieselbe Gegenstelle ohne neue Geräteauswahl wieder verbinden. */
+  reopen?(): Promise<void>;
   close(): Promise<void>;
   write(text: string): Promise<void>;
   onData(cb: (text: string) => void): void;
@@ -42,46 +44,102 @@ const BLE_SERVICES = [
   "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
 ];
 
+/** Gerät aus der Bluetooth-Suche der Windows-App. */
+export interface BleFound { id: string; name: string; obd: boolean }
+
+const OBD_NAME = /obd|elm ?327|v-?gate|i-?car|v-?link|veepeak|viecar|carista|konnwei|kw9\d\d/i;
+
+/** OBD-Adapter nach oben, Geräte ohne Namen (nur Adresse) weglassen. Sonst bleibt die Fundreihenfolge. */
+export function rankBleDevices(list: { id: string; name: string }[]): BleFound[] {
+  const named = list.filter(d => d.name && d.name !== d.id && !/([0-9a-f]{2}[:-]){5}[0-9a-f]{2}/i.test(d.name));
+  const out = named.map(d => ({ ...d, obd: OBD_NAME.test(d.name) }));
+  return [...out.filter(d => d.obd), ...out.filter(d => !d.obd)];
+}
+
 export const bleSupported = () => typeof navigator !== "undefined" && "bluetooth" in navigator;
 export const serialSupported = () => typeof navigator !== "undefined" && "serial" in navigator;
 
+const LINK_TIMEOUT_MS = 12000;
+
 export class BleTransport implements ByteTransport {
   label = "Bluetooth LE";
-  private server?: BleServer;
+  private device?: BleDevice;
+  private rx?: BleCharacteristic;
   private tx?: BleCharacteristic;
   private listeners: ((t: string) => void)[] = [];
   private dec = new TextDecoder();
+  /** Verbindung steht; nur dann gilt ein Trennen als Abriss. */
+  private up = false;
+  private closing = false;
+  private lost: ((r: L) => void)[] = [];
+  onLost(cb: (r: L) => void) { this.lost.push(cb); }
 
   async open() {
     const bt = (navigator as any).bluetooth;
     const device: BleDevice = await bt.requestDevice({ acceptAllDevices: true, optionalServices: BLE_SERVICES });
     log("info", "Adapter", `Bluetooth-Gerät gewählt: ${device.name ?? "ohne Namen"}`);
+    this.device = device;
     this.label = device.name ?? "Bluetooth LE";
-    device.addEventListener("gattserverdisconnected", () => { if (!this.closing) this.lost.forEach(f => f(l("Bluetooth-Verbindung getrennt", "Bluetooth connection lost"))); });
-    this.server = await device.gatt!.connect();
-    const services = await this.server.getPrimaryServices();
-    let rx: BleCharacteristic | undefined;
-    for (const s of services) {
-      for (const c of await s.getCharacteristics()) {
-        if (!rx && c.properties.notify) rx = c;
-        if (!this.tx && (c.properties.write || c.properties.writeWithoutResponse)) this.tx = c;
+    device.addEventListener("gattserverdisconnected", () => {
+      if (!this.up) return;
+      this.up = false;
+      this.lost.forEach(f => f(l("Bluetooth-Verbindung getrennt", "Bluetooth connection lost")));
+    });
+    // Der erste Verbindungsaufbau scheitert unter Windows gelegentlich.
+    for (let attempt = 1; ; attempt++) {
+      try { return await this.link(); } catch (e) {
+        if (this.closing || e instanceof TextError || attempt >= 3) throw e;
+        log("warn", "Adapter", `Bluetooth-Verbindungsaufbau fehlgeschlagen (Versuch ${attempt} von 3):`, e);
+        await new Promise(r => setTimeout(r, 500 * attempt));
       }
     }
-    if (!rx || !this.tx) throw new TextError(l("Adapter bietet keinen seriellen BLE-Dienst an.", "The adapter does not offer a serial BLE service."));
-    rx.addEventListener("characteristicvaluechanged", () => {
-      const v = rx!.value;
-      if (!v) return;
+  }
+
+  async reopen() {
+    this.up = false;
+    this.device!.gatt!.disconnect();
+    await this.link();
+  }
+
+  /** GATT verbinden und seriellen Dienst suchen. gatt.connect() kann ohne Ende hängen, daher mit Frist. */
+  private async link() {
+    if (this.closing) throw new Error("Verbindungsaufbau abgebrochen");
+    const gatt = this.device!.gatt!;
+    let timer = 0;
+    const late = new Promise<never>((_, reject) => { timer = window.setTimeout(() => reject(new Error(`Keine Bluetooth-Verbindung nach ${LINK_TIMEOUT_MS / 1000} s`)), LINK_TIMEOUT_MS); });
+    try {
+      await Promise.race([this.attach(gatt), late]);
+      if (this.closing) throw new Error("Verbindungsaufbau abgebrochen");
+      this.up = true;
+    } catch (e) {
+      gatt.disconnect();
+      throw e;
+    } finally { clearTimeout(timer); }
+  }
+
+  private async attach(gatt: NonNullable<BleDevice["gatt"]>) {
+    const server = await gatt.connect();
+    let rx: BleCharacteristic | undefined, tx: BleCharacteristic | undefined;
+    for (const s of await server.getPrimaryServices()) {
+      for (const c of await s.getCharacteristics()) {
+        if (!rx && c.properties.notify) rx = c;
+        if (!tx && (c.properties.write || c.properties.writeWithoutResponse)) tx = c;
+      }
+    }
+    if (!rx || !tx) throw new TextError(l("Adapter bietet keinen seriellen BLE-Dienst an.", "The adapter does not offer a serial BLE service."));
+    const from = rx;
+    from.addEventListener("characteristicvaluechanged", () => {
+      const v = from.value;
+      if (!v || this.rx !== from) return; // Reste einer früheren Verbindung
       const text = this.dec.decode(new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
       this.listeners.forEach(f => f(text));
     });
+    this.rx = rx;
+    this.tx = tx;
     await rx.startNotifications();
   }
 
-  private closing = false;
-  private lost: ((r: L) => void)[] = [];
-  onLost(cb: (r: L) => void) { this.lost.push(cb); }
-
-  async close() { this.closing = true; this.server?.disconnect(); }
+  async close() { this.closing = true; this.up = false; this.device?.gatt?.disconnect(); }
 
   async write(text: string) {
     const data = new TextEncoder().encode(text);

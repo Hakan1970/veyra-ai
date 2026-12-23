@@ -7,7 +7,14 @@ export function modalView(c: Controller) {
   const m = c.modal;
   if (!m) return html``;
   let inner;
-  if (m.kind === "connect") {
+  if (m.kind === "connect" && c.bleDevices) {
+    inner = html`<h2>${c.t("bleTitle")}</h2>
+      <p class="muted">${c.t("bleHint")}</p>
+      <div class="opts ble-list">${c.bleDevices.map(d => html`<button class="opt" data-act="pickBle:${d.id}">${icon("bt", "i lg")}<span><b>${d.name}</b>${d.obd ? html`<small>${c.t("bleObd")}</small>` : ""}</span></button>`)}</div>
+      <p class="muted" role="status">${c.t("bleSearching")}</p>
+      <div class="bar indet"><i></i></div>
+      <div class="actions"><button class="btn" data-act="closeModal">${c.t("cancel")}</button></div>`;
+  } else if (m.kind === "connect") {
     const opt = (kind: string, ic: string, title: string, hint: string, ok: boolean) =>
       html`<button class="opt" data-act="connect:${kind}" ${ok && c.adapterState !== "connecting" ? "" : "disabled"}>${icon(ic, "i lg")}<span><b>${title}</b><small>${ok ? hint : c.t("notSupportedHere")}</small></span></button>`;
     inner = html`<h2>${c.t("connect")}</h2>

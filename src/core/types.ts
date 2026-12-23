@@ -37,6 +37,8 @@ export interface DiagnosticAdapter {
   readonly capabilities: ReadonlySet<Capability>;
   connect(): Promise<void>;
   disconnect(): Promise<void>;
+  /** Fahrzeug am Adapter suchen. Fehlt die Methode, ist das Fahrzeug nach connect() erreichbar. */
+  findVehicle?(): Promise<boolean>;
   /** Rohe OBD-II-Anfrage, z. B. [0x01, 0x0C]. Antwort ohne Service-Echo, je Steuergerät. */
   obdRequest(payload: number[]): Promise<EcuResponse[]>;
   /** UDS-Anfrage an eine bestimmte Steuergeräte-Adresse. Nur wenn "uds.read" o. ä. vorhanden. */
