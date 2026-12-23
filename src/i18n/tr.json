@@ -655,5 +655,16 @@
  "Car not responding": "Araç yanıt vermiyor",
  "Search for vehicle again": "Aracı yeniden ara",
  "Searching for Bluetooth devices …": "Bluetooth cihazları aranıyor …",
- "OBD adapter": "OBD adaptörü"
+ "OBD adapter": "OBD adaptörü",
+ "The J2534 driver has stopped": "J2534 sürücüsü kapandı",
+ "The J2534 adapter is no longer connected": "J2534 adaptörü artık bağlı değil",
+ "J2534 adapter reports error {0}": "J2534 adaptörü {0} hatasını bildiriyor",
+ "The J2534 driver “{0}” cannot be loaded. Please reinstall the adapter manufacturer's software.": "“{0}” J2534 sürücüsü yüklenemiyor. Lütfen adaptör üreticisinin yazılımını yeniden kurun.",
+ "The J2534 driver “{0}” is not responding.": "“{0}” J2534 sürücüsü yanıt vermiyor.",
+ "“{0}” is not responding. Is the adapter plugged in and no other diagnostic program open?": "“{0}” yanıt vermiyor. Adaptör takılı mı ve başka bir teşhis programı kapalı mı?",
+ "No J2534 driver (API 04.04) is installed on this PC. Please install the adapter manufacturer's driver first.": "Bu bilgisayarda J2534 sürücüsü (API 04.04) kurulu değil. Lütfen önce adaptör üreticisinin sürücüsünü kurun.",
+ "Professional adapter with J2534 (PassThru)": "J2534 (PassThru) destekli profesyonel adaptör",
+ "USB, Bluetooth or Wi-Fi, with the manufacturer's J2534 driver installed": "USB, Bluetooth veya Wi-Fi; üreticinin J2534 sürücüsü kurulu olmalı",
+ "Only in the Windows app": "Yalnızca Windows uygulamasında",
+ "Choose J2534 adapter": "J2534 adaptörünü seçin"
 }

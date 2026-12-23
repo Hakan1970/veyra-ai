@@ -138,6 +138,17 @@ ipcMain.on("ble:pick", (_e, id) => {
   if (answer) answer(String(id || "")); // leer = abgebrochen
 });
 
+// ---------- Profi-Adapter über J2534-Treiber ----------
+const { J2534Bridge } = require("./j2534/bridge.cjs");
+const j2534 = new J2534Bridge(
+  app.isPackaged ? path.join(process.resourcesPath, "j2534") : path.join(__dirname, "j2534", "bin"),
+  { onGone: () => { if (win && !win.isDestroyed()) win.webContents.send("j2534:gone"); }, log: msg => mainLog("INFO", msg) },
+);
+ipcMain.handle("j2534:list", () => j2534.list());
+ipcMain.handle("j2534:open", (_e, id) => j2534.open(Number(id)));
+ipcMain.handle("j2534:call", (_e, cmd, args) => j2534.call(String(cmd), ...(Array.isArray(args) ? args : [])));
+ipcMain.handle("j2534:close", () => j2534.close());
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1360, height: 860, minWidth: 900, minHeight: 600,

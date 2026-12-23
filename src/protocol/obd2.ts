@@ -87,6 +87,14 @@ export function parseVin(data: number[]): string {
   return ascii.slice(-17);
 }
 
+/**
+ * Folgebotschaft auf K-Leitung und J1850 anhängen (Antworten kommen dort in Stücken zu höchstens sieben Bytes).
+ * Fehlerspeicher (43, 47, 4A): wiederholt wird nur der Dienst, sonst Dienst und PID.
+ */
+export function appendLegacyFrame(known: number[], frame: number[]) {
+  known.push(...frame.slice([0x43, 0x47, 0x4a].includes(frame[0]) ? 1 : 2));
+}
+
 /** "41 0C 1A F8" → [0x41,0x0C,0x1A,0xF8] */
 export function hexToBytes(s: string): number[] {
   return (s.match(/[0-9A-Fa-f]{2}/g) ?? []).map(h => parseInt(h, 16));

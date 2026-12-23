@@ -14,13 +14,18 @@ export function modalView(c: Controller) {
       <p class="muted" role="status">${c.t("bleSearching")}</p>
       <div class="bar indet"><i></i></div>
       <div class="actions"><button class="btn" data-act="closeModal">${c.t("cancel")}</button></div>`;
+  } else if (m.kind === "connect" && c.j2534Devices) {
+    inner = html`<h2>${c.t("j2534Title")}</h2>
+      <div class="opts ble-list">${c.j2534Devices.map(d => html`<button class="opt" data-act="pickJ2534:${d.id}">${icon("usb", "i lg")}<span><b>${d.name}</b><small>${d.vendor}</small></span></button>`)}</div>
+      <div class="actions"><button class="btn" data-act="closeModal">${c.t("cancel")}</button></div>`;
   } else if (m.kind === "connect") {
-    const opt = (kind: string, ic: string, title: string, hint: string, ok: boolean) =>
-      html`<button class="opt" data-act="connect:${kind}" ${ok && c.adapterState !== "connecting" ? "" : "disabled"}>${icon(ic, "i lg")}<span><b>${title}</b><small>${ok ? hint : c.t("notSupportedHere")}</small></span></button>`;
+    const opt = (kind: string, ic: string, title: string, hint: string, ok: boolean, missing = c.t("notSupportedHere")) =>
+      html`<button class="opt" data-act="connect:${kind}" ${ok && c.adapterState !== "connecting" ? "" : "disabled"}>${icon(ic, "i lg")}<span><b>${title}</b><small>${ok ? hint : missing}</small></span></button>`;
     inner = html`<h2>${c.t("connect")}</h2>
       <div class="opts">
         ${opt("ble", "bt", c.t("adapterBle"), c.t("adapterBleHint"), c.canBle())}
         ${opt("usb", "usb", c.t("adapterUsb"), c.t("adapterUsbHint"), c.canSerial())}
+        ${opt("j2534", "usb", c.t("adapterJ2534"), c.t("adapterJ2534Hint"), c.canJ2534(), c.t("onlyWindowsApp"))}
         ${opt("demo", "plug", c.t("adapterDemo"), c.t("adapterDemoHint"), true)}
       </div>
       ${c.sandboxed ? html`<p class="note">${icon("alert")}${c.t("sandboxHint")}</p>` : ""}
