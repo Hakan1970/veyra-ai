@@ -49,7 +49,7 @@ const wd = new Map();
 for (const b of mrows) {
   const id = qid(b.m);
   let m = wd.get(id);
-  if (!m) wd.set(id, m = { id, series: qid(b.cls) === "Q59773381", en: b.en?.value, de: b.de?.value, brands: new Set(), mfrs: new Set(), start: [], end: [], parents: new Set() });
+  if (!m) wd.set(id, m = { id, series: qid(b.cls) === "Q59773381", en: b.en?.value ?? b.mul?.value, de: b.de?.value, brands: new Set(), mfrs: new Set(), start: [], end: [], parents: new Set() });
   if (b.brand) m.brands.add(qid(b.brand));
   if (b.mfr) m.mfrs.add(qid(b.mfr));
   if (b.start) m.start.push(year(b.start));
@@ -77,7 +77,7 @@ for (let i = 0; i < entIds.length; i += 150) {
   const rows = (await sparql(`wd_brands_${h(entIds.slice(i, i + 150))}.json`, brandsQuery(entIds.slice(i, i + 150)))).results.bindings;
   for (const b of rows) {
     const id = qid(b.e);
-    const e = ent.get(id) ?? { id, en: b.en?.value, de: b.de?.value, cc: [], parent: new Set() };
+    const e = ent.get(id) ?? { id, en: b.en?.value ?? b.mul?.value, de: b.de?.value, cc: [], parent: new Set() };
     if (b.parentLabel) e.parent.add(b.parentLabel.value);
     ent.set(id, e);
   }

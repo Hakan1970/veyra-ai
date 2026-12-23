@@ -26,7 +26,7 @@ Bewusst nicht verwendet: eine Greenpeace-Aufbereitung der EEA-Daten auf GitHub (
 - Herkunftsland: Ursprungsland, Staat, Gründungsort, Hauptsitz (in dieser Reihenfolge), Korrekturen in COUNTRY_FIX.
 
 ## Grenzen
-- Bauzeiten aus Wikidata bei rund 14 % der Modelle, dazu gut 700 gepflegte Bauzeiten gängiger Modelle in `src/data/catalog/years.ts` (Allgemeinwissen, noch nicht gegen eine Quelle geprüft); Motorfamilien bei rund 4 % (Wikidata führt Familien wie EA888, keine Motorkennbuchstaben).
+- Bauzeiten aus Wikidata bei rund 14 % der Modelle, dazu knapp 800 gepflegte Bauzeiten gängiger Modelle in `src/data/catalog/years.ts` (Allgemeinwissen, noch nicht gegen eine Quelle geprüft); Motorfamilien bei rund 4 % (Wikidata führt Familien wie EA888, keine Motorkennbuchstaben).
 - Motorkennbuchstaben, Varianten, Steuergeräte: nur über lizenzierte Daten (TecDoc, Hersteller-RMI nach VO (EU) 2018/858).
 
 ## Neu bauen

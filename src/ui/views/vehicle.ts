@@ -109,7 +109,7 @@ function modelStrip(makeId: string, models: ReturnType<typeof modelsForMake>, q:
     return { name: m.name, years: m.years, qid, file: md?.file || undefined, category: md?.category || undefined, rank: periodRank(m) };
   });
   items.sort((a, b) => a.rank - b.rank || +!!b.file - +!!a.file); // stabil: Jahresfolge bleibt erhalten
-  // Alle Modelle des bevorzugten Zeitraums zeigen, dazu mindestens ein paar der übrigen.
-  const preferred = items.filter(m => m.rank === 0).length;
+  // Alle Modelle, die im bevorzugten Zeitraum gebaut wurden, zeigen, dazu mindestens ein paar der übrigen.
+  const preferred = items.filter(m => m.rank <= 1).length;
   return items.slice(0, Math.max(f ? 60 : 36, preferred + 12));
 }
