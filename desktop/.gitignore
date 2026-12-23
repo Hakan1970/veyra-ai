@@ -3,3 +3,4 @@ models/
 release/
 node_modules/
 vcredist/
+j2534/bin/

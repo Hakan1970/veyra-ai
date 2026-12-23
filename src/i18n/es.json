@@ -655,5 +655,16 @@
  "Car not responding": "El vehículo no responde",
  "Search for vehicle again": "Buscar vehículo de nuevo",
  "Searching for Bluetooth devices …": "Buscando dispositivos Bluetooth …",
- "OBD adapter": "Adaptador OBD"
+ "OBD adapter": "Adaptador OBD",
+ "The J2534 driver has stopped": "El controlador J2534 se ha detenido",
+ "The J2534 adapter is no longer connected": "El adaptador J2534 ya no está conectado",
+ "J2534 adapter reports error {0}": "El adaptador J2534 notifica el error {0}",
+ "The J2534 driver “{0}” cannot be loaded. Please reinstall the adapter manufacturer's software.": "No se puede cargar el controlador J2534 «{0}». Vuelve a instalar el software del fabricante del adaptador.",
+ "The J2534 driver “{0}” is not responding.": "El controlador J2534 «{0}» no responde.",
+ "“{0}” is not responding. Is the adapter plugged in and no other diagnostic program open?": "«{0}» no responde. ¿Está conectado el adaptador y cerrado cualquier otro programa de diagnóstico?",
+ "No J2534 driver (API 04.04) is installed on this PC. Please install the adapter manufacturer's driver first.": "No hay ningún controlador J2534 (API 04.04) instalado en este PC. Instala primero el controlador del fabricante del adaptador.",
+ "Professional adapter with J2534 (PassThru)": "Adaptador profesional con J2534 (PassThru)",
+ "USB, Bluetooth or Wi-Fi, with the manufacturer's J2534 driver installed": "USB, Bluetooth o wifi, con el controlador J2534 del fabricante instalado",
+ "Only in the Windows app": "Solo en la aplicación de Windows",
+ "Choose J2534 adapter": "Elegir adaptador J2534"
 }

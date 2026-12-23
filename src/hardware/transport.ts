@@ -4,7 +4,8 @@ import { log } from "../ui/log";
  * Byte-Transporte für serielle Diagnoseadapter.
  * Web Bluetooth (BLE) läuft in Chrome/Edge auf Android, Windows, macOS, ChromeOS.
  * Web Serial (USB) läuft in Chrome/Edge auf dem Desktop.
- * Klassische Bluetooth-Adapter (SPP) sind im Browser nicht erreichbar – dafür später die native Android-Hülle.
+ * Klassische Bluetooth-Adapter (SPP) laufen ebenfalls über Web Serial: in der Windows-App als COM-Port, in Chrome
+ * auf dem Desktop auch direkt nach dem Koppeln.
  */
 
 /* Minimale Typen, da Web Bluetooth / Web Serial nicht in lib.dom enthalten sind. */
@@ -33,16 +34,40 @@ export interface ByteTransport {
   open(): Promise<void>;
   /** Dieselbe Gegenstelle ohne neue Geräteauswahl wieder verbinden. */
   reopen?(): Promise<void>;
+  /** Antwortet niemand: nächste Einstellung am selben Gerät (Baudrate, Bluetooth-Dienst). false = keine mehr. */
+  nextVariant?(): Promise<boolean>;
   close(): Promise<void>;
   write(text: string): Promise<void>;
   onData(cb: (text: string) => void): void;
 }
 
-/** Bekannte GATT-Dienste von ELM327-BLE-Adaptern (Vgate iCar Pro, OBDLink CX, Veepeak BLE u. a.). */
+/**
+ * Serielle GATT-Dienste von BLE-Adaptern. Der Browser gibt nur Dienste frei, die hier stehen.
+ * Die ersten vier nutzen Vgate iCar Pro, vLinker, OBDLink CX, Veepeak u. a., danach die Standarddienste der
+ * Funkmodule von Nordic (UART), Microchip/ISSC (Transparent UART) und Espressif (SPP).
+ */
 const BLE_SERVICES = [
   0xfff0, 0xffe0, 0x18f0,
   "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
+  "6e400001-b5a3-f393-e0a9-e50e24dcca9e",
+  "49535343-fe7d-4ae5-8fa9-9fafd205e455",
+  0xabf0,
 ];
+
+interface Channel { rx: BleCharacteristic; tx: BleCharacteristic }
+
+/** Mögliche serielle Kanäle: Empfang und Senden im selben Dienst zuerst, dienstübergreifend nur als Notlösung. */
+export function serialChannels(services: BleCharacteristic[][]): Channel[] {
+  const canWrite = (c: BleCharacteristic) => c.properties.write || c.properties.writeWithoutResponse;
+  const pair = (list: BleCharacteristic[]): Channel[] => {
+    const rx = list.find(c => c.properties.notify);
+    // Eigenes Sende-Merkmal bevorzugen; manche Adapter nutzen eines für beide Richtungen.
+    const tx = list.find(c => canWrite(c) && !c.properties.notify) ?? list.find(canWrite);
+    return rx && tx ? [{ rx, tx }] : [];
+  };
+  const same = services.flatMap(pair);
+  return same.length ? same : pair(services.flat());
+}
 
 /** Gerät aus der Bluetooth-Suche der Windows-App. */
 export interface BleFound { id: string; name: string; obd: boolean }
@@ -68,6 +93,9 @@ export class BleTransport implements ByteTransport {
   private tx?: BleCharacteristic;
   private listeners: ((t: string) => void)[] = [];
   private dec = new TextDecoder();
+  /** Gewählter Kanal, falls der Adapter mehrere serielle Dienste anbietet. */
+  private channel = 0;
+  private channels = 0;
   /** Verbindung steht; nur dann gilt ein Trennen als Abriss. */
   private up = false;
   private closing = false;
@@ -101,6 +129,14 @@ export class BleTransport implements ByteTransport {
     await this.link();
   }
 
+  async nextVariant() {
+    if (this.channel + 1 >= this.channels) return false;
+    this.channel++;
+    log("info", "Adapter", `Keine Antwort, versuche Bluetooth-Dienst ${this.channel + 1} von ${this.channels}`);
+    await this.reopen();
+    return true;
+  }
+
   /** GATT verbinden und seriellen Dienst suchen. gatt.connect() kann ohne Ende hängen, daher mit Frist. */
   private async link() {
     if (this.closing) throw new Error("Verbindungsaufbau abgebrochen");
@@ -119,13 +155,11 @@ export class BleTransport implements ByteTransport {
 
   private async attach(gatt: NonNullable<BleDevice["gatt"]>) {
     const server = await gatt.connect();
-    let rx: BleCharacteristic | undefined, tx: BleCharacteristic | undefined;
-    for (const s of await server.getPrimaryServices()) {
-      for (const c of await s.getCharacteristics()) {
-        if (!rx && c.properties.notify) rx = c;
-        if (!tx && (c.properties.write || c.properties.writeWithoutResponse)) tx = c;
-      }
-    }
+    const services: BleCharacteristic[][] = [];
+    for (const s of await server.getPrimaryServices()) services.push(await s.getCharacteristics());
+    const channels = serialChannels(services);
+    this.channels = channels.length;
+    const { rx, tx } = channels[this.channel] ?? {};
     if (!rx || !tx) throw new TextError(l("Adapter bietet keinen seriellen BLE-Dienst an.", "The adapter does not offer a serial BLE service."));
     const from = rx;
     from.addEventListener("characteristicvaluechanged", () => {
@@ -178,7 +212,7 @@ export class SerialTransport implements ByteTransport {
   }
 
   /** Nächste Baudrate am selben Port probieren; false, wenn alle durch sind. */
-  async nextRate(): Promise<boolean> {
+  async nextVariant(): Promise<boolean> {
     const rates = SerialTransport.RATES.filter(r => r !== this.baudRate);
     if (this.rate >= rates.length) return false;
     this.switching = true;

@@ -29,6 +29,7 @@
       "main.cjs",
       "preload.cjs",
       "updater.cjs",
+      "j2534/bridge.cjs",
       "app/**",
       "build/icon.png",
       "!node_modules/onnxruntime-node/bin/**/linux/**",
@@ -39,6 +40,13 @@
       {
         "from": "models",
         "to": "models"
+      },
+      {
+        "from": "j2534/bin",
+        "to": "j2534",
+        "filter": [
+          "*.exe"
+        ]
       }
     ],
     "asarUnpack": [

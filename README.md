@@ -5,7 +5,7 @@ Modulare Web-App (PWA-fähig) für Werkstattdiagnose. Läuft auf Windows, Androi
 ## Module
 - `src/core/types.ts` – alle Schnittstellen (Adapter, Fahrzeug, Steuergeräte, KI, Funktionen, Protokoll)
 - `src/core/diagnostics.ts` – Scan (UDS je Steuergerät oder OBD-II), Freeze-Frame, Live-Daten, Löschen
-- `src/hardware/` – Treiber: `elm327.ts` (echt, BLE/USB), `simulator.ts` (Demo-Fahrzeug), `transport.ts`
+- `src/hardware/` – Treiber: `elm327.ts` (echt, BLE/USB), `j2534.ts` (Profi-Adapter, nur Windows-App), `simulator.ts` (Demo-Fahrzeug), `transport.ts`
 - `src/protocol/` – `obd2.ts` (SAE J1979/J2012), `uds.ts` (ISO 14229)
 - `src/data/` – Hersteller/Modelle/Steuergeräte-Pakete, FIN-Dekoder, Fehlercodes, Funktionskatalog
 - `src/data/catalog/` – offene Fahrzeugdatenbank (alle Marken und Modelle, Wikidata CC0 + NHTSA vPIC gemeinfrei), erzeugt von `tools/vehicle-db/build.mjs`, Quellen in `tools/vehicle-db/SOURCES.md`
@@ -34,7 +34,19 @@ Deutsch, Englisch, Türkisch, Französisch, Spanisch, Italienisch, Polnisch, Nie
 ELM327 mit **Bluetooth LE** (z. B. Vgate iCar Pro BLE, OBDLink CX) oder USB.
 Veyra sucht das Fahrzeug zuerst fest über CAN 11/500, dann automatisch und über die übrigen Protokolle. Bleibt das Auto stumm, bleibt der Adapter verbunden („Fahrzeug erneut suchen“).
 `dist/index.html` in Chrome/Edge öffnen (Android, Windows) bzw. über HTTPS hosten (z. B. GitHub Pages).
-Klassische Bluetooth-Adapter (SPP) gehen im Browser nicht.
+
+### Welche Adapter gehen
+| Adapter | Windows-App | Browser (Chrome/Edge) |
+| --- | --- | --- |
+| ELM327-kompatibel, Bluetooth LE (z. B. vLinker MC+, Vgate iCar Pro BLE, OBDLink CX) | ja | ja |
+| ELM327-kompatibel, USB (z. B. vLinker FS, OBDLink SX/EX) | ja, als COM-Port | ja, am PC |
+| ELM327-kompatibel, klassisches Bluetooth (z. B. OBDLink MX+) | ja, in Windows koppeln (COM-Port) | am PC, nach dem Koppeln |
+| Profi-Adapter mit J2534-Treiber (API 04.04), USB, Bluetooth oder WLAN | ja, nur lesend | nein |
+| Geräte mit eigenem, nicht veröffentlichtem Protokoll (Autocom CDP+, Delphi DS150E, reine Hersteller-Dongles) | nein | nein |
+
+### J2534 (`desktop/j2534/`)
+Treiber sind meist 32-Bit-DLLs. Darum lädt sie ein eigenes kleines Programm (`helper.c`, x86 und x64), das `bridge.cjs` steuert; das Protokoll liegt in `src/hardware/j2534.ts`.
+Test mit nachgebautem Treiber: Windows `desktop\j2534\build.cmd test`, Linux `desktop/j2534/build-mingw.sh` (MinGW und Wine), danach `node desktop/j2534/test/test.mjs`.
 
 ## Testseite
 https://hakan1970.github.io/veyra-ai/ – `index.html` im Hauptverzeichnis ist die fertig gebaute App (wird von `npm run build` erzeugt und mit eingecheckt), die Quelle ist `dev.html`.

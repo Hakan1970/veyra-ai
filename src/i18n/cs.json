@@ -655,5 +655,16 @@
  "Car not responding": "Vozidlo neodpovídá",
  "Search for vehicle again": "Znovu vyhledat vozidlo",
  "Searching for Bluetooth devices …": "Hledání zařízení Bluetooth …",
- "OBD adapter": "Adaptér OBD"
+ "OBD adapter": "Adaptér OBD",
+ "The J2534 driver has stopped": "Ovladač J2534 byl ukončen",
+ "The J2534 adapter is no longer connected": "Adaptér J2534 již není připojen",
+ "J2534 adapter reports error {0}": "Adaptér J2534 hlásí chybu {0}",
+ "The J2534 driver “{0}” cannot be loaded. Please reinstall the adapter manufacturer's software.": "Ovladač J2534 „{0}“ nelze načíst. Nainstalujte znovu software výrobce adaptéru.",
+ "The J2534 driver “{0}” is not responding.": "Ovladač J2534 „{0}“ neodpovídá.",
+ "“{0}” is not responding. Is the adapter plugged in and no other diagnostic program open?": "„{0}“ neodpovídá. Je adaptér připojen a není otevřen jiný diagnostický program?",
+ "No J2534 driver (API 04.04) is installed on this PC. Please install the adapter manufacturer's driver first.": "V tomto počítači není nainstalován žádný ovladač J2534 (API 04.04). Nejprve nainstalujte ovladač výrobce adaptéru.",
+ "Professional adapter with J2534 (PassThru)": "Profesionální adaptér s J2534 (PassThru)",
+ "USB, Bluetooth or Wi-Fi, with the manufacturer's J2534 driver installed": "USB, Bluetooth nebo Wi-Fi, s nainstalovaným ovladačem J2534 od výrobce",
+ "Only in the Windows app": "Pouze v aplikaci pro Windows",
+ "Choose J2534 adapter": "Vyberte adaptér J2534"
 }

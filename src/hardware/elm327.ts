@@ -6,7 +6,7 @@ import { log } from "../ui/log";
  * daher meldet der Treiber keine Schreib-, Routine- oder Flash-Fähigkeiten.
  */
 import type { AdapterInfo, Capability, DiagnosticAdapter, EcuAddress, EcuResponse } from "../core/types";
-import { bytesToHex, hexToBytes } from "../protocol/obd2";
+import { appendLegacyFrame, bytesToHex, hexToBytes } from "../protocol/obd2";
 import type { ByteTransport } from "./transport";
 
 const TIMEOUT_MS = 6000;
@@ -217,11 +217,10 @@ export class Elm327Adapter implements DiagnosticAdapter {
   async connect() {
     await this.transport.open();
     const isElm = (s: string) => /ELM|OBD|STN|v\d/i.test(s);
-    // Antwortet der Adapter nicht verständlich, nacheinander die üblichen Baudraten probieren.
+    // Antwortet der Adapter nicht verständlich, die übrigen Baudraten bzw. Bluetooth-Dienste probieren.
     let id = await this.send("ATZ", 4000).catch(() => "");
-    const t = this.transport as any;
-    if (!isElm(id) && typeof t.nextRate !== "function") id = await this.send("ATI", 4000).catch(() => "");
-    while (!isElm(id) && typeof t.nextRate === "function" && !this.closed && await t.nextRate()) {
+    if (!isElm(id) && this.info.kind === "elm327-ble") id = await this.send("ATI", 4000).catch(() => "");
+    while (!isElm(id) && !this.closed && !this.dead && await this.transport.nextVariant?.()) {
       id = await this.send("ATZ", 3000).catch(() => "");
     }
     await this.ready();
@@ -391,7 +390,7 @@ export class Elm327Adapter implements DiagnosticAdapter {
         const header = bytesToHex(bytes.slice(0, 3));
         const data = bytes.slice(3, -1);
         const e = byEcu.get(header);
-        if (e) e.data.push(...data.slice(2)); // Folge-Frames wiederholen SID/PID
+        if (e) appendLegacyFrame(e.data, data);
         else byEcu.set(header, { data, len: 0 });
       }
     }

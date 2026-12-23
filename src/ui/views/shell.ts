@@ -19,7 +19,7 @@ export const adapterName = (c: Controller) => c.isDemo ? c.t("adapterDemo") : c.
 export function statusPill(c: Controller) {
   const s = c.adapterState;
   const label = s === "connected" ? c.reconnecting ? c.t("reconnecting") : c.link === "searching" ? c.t("searchingVehicle") : c.link === "none" ? c.t("noVehicleLink") : adapterName(c) : s === "connecting" ? c.t("connecting") : c.t("notConnected");
-  return html`<button class="pill ${s === "connected" && (c.reconnecting || c.link !== "ok") ? "connecting" : s}" data-act="openConnect">${icon(c.adapter?.info.kind === "elm327-serial" ? "usb" : c.adapter?.info.isDemo ? "plug" : "bt")}<span>${label}</span>${c.isDemo ? html`<b class="tag demo">${c.t("demo")}</b>` : ""}</button>`;
+  return html`<button class="pill ${s === "connected" && (c.reconnecting || c.link !== "ok") ? "connecting" : s}" data-act="openConnect">${icon(["elm327-serial", "j2534"].includes(c.adapter?.info.kind ?? "") ? "usb" : c.adapter?.info.isDemo ? "plug" : "bt")}<span>${label}</span>${c.isDemo ? html`<b class="tag demo">${c.t("demo")}</b>` : ""}</button>`;
 }
 
 export function voltReadout(c: Controller) {
