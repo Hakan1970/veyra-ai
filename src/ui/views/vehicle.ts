@@ -1,7 +1,7 @@
 import type { Controller } from "../controller";
 import { html, fmt } from "../html";
 import { icon } from "../icons";
-import { MAKES, modelsForMake } from "../../data/vehicles";
+import { MAKES, modelsForMake, periodRank } from "../../data/vehicles";
 import { searchBrands } from "../../data/catalog/catalog";
 import { commonsThumb, findCatalogModel, loadMedia, mediaFor, mediaReady } from "../../data/catalog/media";
 import { carSvg } from "./car";
@@ -97,14 +97,19 @@ const FUEL = { de: { petrol: "Benzin", diesel: "Diesel", hybrid: "Hybrid", ev: "
 
 const fold = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-/** Modell-Leiste: gepflegte Modelle zuerst, dann Modelle mit Foto (neueste zuerst), dann der Rest. */
+/**
+ * Modell-Leiste in der Reihenfolge von modelsForMake (2000–2016 zuerst, darin älteste zuerst); je Gruppe Modelle mit
+ * Foto vor denen ohne. Die Fotos werden in derselben Reihenfolge geladen.
+ */
 function modelStrip(makeId: string, models: ReturnType<typeof modelsForMake>, q: string) {
   const f = fold(q.trim());
   const items = models.filter(m => !f || fold(m.name).includes(f) || fold(m.catalog?.altName ?? "").includes(f)).map(m => {
     const qid = m.catalog?.source.id === "wd" ? m.catalog.sourceRef : findCatalogModel(makeId, m.name)?.sourceRef;
     const md = mediaFor(qid);
-    return { name: m.name, years: m.years, qid, file: md?.file || undefined, category: md?.category || undefined, own: !!m.def, from: m.catalog?.from ?? 0 };
+    return { name: m.name, years: m.years, qid, file: md?.file || undefined, category: md?.category || undefined, rank: periodRank(m) };
   });
-  items.sort((a, b) => +b.own - +a.own || +!!b.file - +!!a.file || b.from - a.from || a.name.localeCompare(b.name, "de"));
-  return items.slice(0, f ? 60 : 36);
+  items.sort((a, b) => a.rank - b.rank || +!!b.file - +!!a.file); // stabil: Jahresfolge bleibt erhalten
+  // Alle Modelle des bevorzugten Zeitraums zeigen, dazu mindestens ein paar der übrigen.
+  const preferred = items.filter(m => m.rank === 0).length;
+  return items.slice(0, Math.max(f ? 60 : 36, preferred + 12));
 }
