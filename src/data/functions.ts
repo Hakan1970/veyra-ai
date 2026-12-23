@@ -4,9 +4,7 @@
  * und aus welchen Schritten sie besteht. Ausgeführt wird sie vom ProcedureRunner.
  */
 import type { Capability, EcuSystem, FunctionCategory, FunctionDef, ProcedureStep, Role } from "../core/types";
-
-type L = { de: string; en: string };
-const l = (de: string, en: string): L => ({ de, en });
+import { l, type L } from "../core/lang";
 
 const STD_STEPS = (exec: L, uds: string, verify: L): ProcedureStep[] => [
   { kind: "check", text: l("Zündung an, Motor aus, Bordspannung prüfen", "Ignition on, engine off, check supply voltage") },

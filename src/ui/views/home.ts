@@ -3,6 +3,7 @@ import { html, fmt, when, raw } from "../html";
 import { carSvg } from "./car";
 import { icon } from "../icons";
 import { vehicleTitle } from "./shell";
+import { LANGS, type Lang } from "../../core/lang";
 import { MAKES } from "../../data/vehicles";
 
 /** Bordspannung: Zustand für Farbe und Text. */
@@ -48,8 +49,8 @@ export function voltGauge(c: Controller) {
   </div>`;
 }
 
-function shortTime(t: number, lang: string) {
-  const d = new Date(t), loc = lang === "de" ? "de-DE" : "en-GB";
+function shortTime(t: number, lang: Lang) {
+  const d = new Date(t), loc = LANGS[lang].locale;
   return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString(loc, { day: "2-digit", month: "2-digit", year: "2-digit" });
 }
 

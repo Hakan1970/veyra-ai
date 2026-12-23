@@ -19,8 +19,8 @@ export function historyView(c: Controller) {
       return html`<li><button class="row" data-act="report:${s.id}"><span><b>${vname(c, s.vehicleId)}</b><small>${when(s.t, c.lang)}${s.demo ? " · Demo" : ""}${s.report ? " · " + s.report.mostLikelyCause : ""}</small></span><span class="badge ${n ? "bad" : "good"}">${n} ${c.t("faults")}</span></button></li>`;
     })}</ul>` : html`<p class="empty">${c.t("none")}</p>`;
   } else if (tab === "audit") {
-    body = c.db.audit.length ? html`<div class="scroll"><table class="tbl stack"><thead><tr><th>${c.lang === "de" ? "Zeit" : "Time"}</th><th>${c.t("user")}</th><th>${c.lang === "de" ? "Fahrzeug" : "Vehicle"}</th><th>${c.lang === "de" ? "Aktion" : "Action"}</th><th>${c.lang === "de" ? "Vorher → Nachher" : "Before → after"}</th><th>${c.lang === "de" ? "Ergebnis" : "Result"}</th></tr></thead><tbody>
-      ${c.db.audit.map(a => html`<tr><td>${when(a.t, c.lang)}</td><td>${a.user} (${ROLE_NAME[a.role][c.lang]})</td><td>${vname(c, a.vehicleId)}</td><td>${a.action}</td><td class="mono small">${a.before || "–"} → ${a.after || "–"}</td><td><span class="badge ${a.result === "ok" ? "good" : a.result === "aborted" ? "muted" : "bad"}">${a.result}</span></td></tr>`)}
+    body = c.db.audit.length ? html`<div class="scroll"><table class="tbl stack"><thead><tr><th>${c.l("Zeit", "Time")}</th><th>${c.t("user")}</th><th>${c.l("Fahrzeug", "Vehicle")}</th><th>${c.l("Aktion", "Action")}</th><th>${c.l("Vorher → Nachher", "Before → after")}</th><th>${c.l("Ergebnis", "Result")}</th></tr></thead><tbody>
+      ${c.db.audit.map(a => html`<tr><td>${when(a.t, c.lang)}</td><td>${a.user} (${c.tr(ROLE_NAME[a.role])})</td><td>${vname(c, a.vehicleId)}</td><td>${a.action}</td><td class="mono small">${a.before || "–"} → ${a.after || "–"}</td><td><span class="badge ${a.result === "ok" ? "good" : a.result === "aborted" ? "muted" : "bad"}">${c.t(a.result === "blocked" ? "locked" : a.result)}</span></td></tr>`)}
     </tbody></table></div>` : html`<p class="empty">${c.t("none")}</p>`;
   } else {
     body = html`<ul class="list">${c.db.vehicles.map(v => {
@@ -37,13 +37,12 @@ export function historyView(c: Controller) {
 
 /** Textfassung des Diagnoseberichts (für Kopieren und Druck). */
 export function reportText(c: Controller, s: Session) {
-  const de = c.lang === "de";
   const lines = [
-    `${de ? "Diagnosebericht" : "Diagnostic report"} · ${when(s.t, c.lang)}${s.demo ? " · DEMO" : ""}`,
+    `${c.l("Diagnosebericht", "Diagnostic report")} · ${when(s.t, c.lang)}${s.demo ? " · DEMO" : ""}`,
     vname(c, s.vehicleId),
     c.db.vehicles.find(v => v.id === s.vehicleId)?.vin ?? "",
     "",
-    ...s.ecus.map(e => `${e.name}: ${e.dtcs.length ? e.dtcs.map(d => `${d.code} (${d.status}) ${d.description ?? ""}`).join("; ") : "OK"}`),
+    ...s.ecus.map(e => `${e.name}: ${e.dtcs.length ? e.dtcs.map(d => `${d.code} (${c.t(`status_${d.status}`)}) ${d.description ?? ""}`).join("; ") : c.t("ok")}`),
   ];
   if (s.report) lines.push("", `${c.t("report_cause")}: ${s.report.mostLikelyCause}`, s.report.summary, "", `${c.t("report_repair")}: ${s.report.repair}`, `${c.t("report_verify")}: ${s.report.verification}`);
   return lines.join("\n");
@@ -53,7 +52,7 @@ export function reportSheet(c: Controller, s: Session) {
   const v = c.db.vehicles.find(x => x.id === s.vehicleId);
   const cu = v?.customerId ? c.db.customers.find(x => x.id === v.customerId) : undefined;
   return html`<article class="sheet" id="print">
-    <header><div><p class="label">${c.lang === "de" ? "Diagnosebericht" : "Diagnostic report"}${s.demo ? " · Demo" : ""}</p><h2>${vname(c, s.vehicleId)}</h2></div><p class="muted">${when(s.t, c.lang)}</p></header>
+    <header><div><p class="label">${c.l("Diagnosebericht", "Diagnostic report")}${s.demo ? " · Demo" : ""}</p><h2>${vname(c, s.vehicleId)}</h2></div><p class="muted">${when(s.t, c.lang)}</p></header>
     <dl class="kv"><div><dt>${c.t("vin")}</dt><dd class="mono">${v?.vin ?? "–"}</dd></div><div><dt>${c.t("mileage")}</dt><dd>${v?.mileageKm ? fmt(v.mileageKm, 0) + " km" : "–"}</dd></div><div><dt>${c.t("customer")}</dt><dd>${cu?.name ?? "–"}</dd></div><div><dt>${c.t("engine")}</dt><dd>${v?.engine ?? "–"}</dd></div></dl>
     <h3>${c.t("ecus")}</h3>
     <table class="tbl"><tbody>${s.ecus.map(e => html`<tr><td>${e.name}</td><td>${e.dtcs.length ? e.dtcs.map(d => html`<div><b class="mono">${d.code}</b> ${d.description ?? ""} <span class="muted">(${c.t(("status_" + d.status) as any)})</span></div>`) : c.t("ok")}</td></tr>`)}</tbody></table>

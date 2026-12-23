@@ -2,6 +2,7 @@
  * Zentrale Schnittstellen der Plattform.
  * UI, KI-Engine, Fahrzeugdatenbank und Hardware kennen sich nur über diese Typen.
  */
+import type { L, Lang } from "./lang";
 
 // ---------- Hardware ----------
 
@@ -111,7 +112,7 @@ export interface Dtc {
 export interface LiveParamDef {
   id: string;       // z. B. "rpm"
   pid?: number;     // Mode-01-PID
-  name: { de: string; en: string };
+  name: L;
   unit: string;
   min: number;
   max: number;
@@ -134,8 +135,8 @@ export interface FunctionDef {
   id: string;
   category: FunctionCategory;
   system: EcuSystem;
-  name: { de: string; en: string };
-  summary: { de: string; en: string };
+  name: L;
+  summary: L;
   requires: Capability[];
   minRole: Role;
   safetyCritical: boolean;
@@ -148,7 +149,7 @@ export interface FunctionDef {
 
 export interface FunctionInput {
   id: string;
-  label: { de: string; en: string };
+  label: L;
   pattern?: string;       // Regex als String, z. B. für IMA-Codes
   perCylinder?: boolean;
 }
@@ -157,7 +158,7 @@ export type ProcedureStepKind = "check" | "backup" | "instruction" | "execute" |
 
 export interface ProcedureStep {
   kind: ProcedureStepKind;
-  text: { de: string; en: string };
+  text: L;
   /** UDS-Nutzlast als Hex-Vorlage, z. B. "31 01 {routine}" – wird vom Datenpaket gefüllt. */
   uds?: string;
 }
@@ -165,7 +166,7 @@ export interface ProcedureStep {
 /** Ergebnis der Freigabeprüfung: warum etwas (nicht) ausführbar ist. */
 export interface Availability {
   available: boolean;
-  reasons: { de: string; en: string }[];
+  reasons: L[];
 }
 
 // ---------- KI ----------
@@ -248,4 +249,4 @@ export interface Session {
   demo: boolean;
 }
 
-export type Lang = "de" | "en";
+export type { Lang };

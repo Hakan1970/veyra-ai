@@ -4,6 +4,7 @@ import { log } from "../ui/log";
  * Wählt automatisch den tiefsten Weg, den Adapter und Datenpaket erlauben:
  * UDS je Steuergerät (Herstellerdiagnose) oder generisches OBD-II.
  */
+import { l, tr } from "./lang";
 import type { DiagnosticAdapter, Dtc, DtcStatus, EcuNode, Lang, Vehicle } from "./types";
 import { decodeDtc, decodePid, parseDtcResponse, parseSupportedPids, parseVin, PIDS } from "../protocol/obd2";
 import { DID, SID, checkResponse, readDid } from "../protocol/uds";
@@ -11,6 +12,11 @@ import { ECU_PACKAGES, MAKES, packageFor } from "../data/vehicles";
 import { lookupDtc } from "../data/dtc";
 
 const ascii = (b: number[]) => String.fromCharCode(...b.filter(x => x >= 0x20 && x < 0x7f)).trim();
+
+const describe = (code: string, group: string | undefined, lang: Lang) => {
+  const d = lookupDtc(code, group);
+  return d && tr(d, lang);
+};
 
 export function groupOf(v?: Vehicle) {
   return v ? MAKES.find(m => m.id === v.make)?.group : undefined;
@@ -28,26 +34,26 @@ export async function scan(a: DiagnosticAdapter, v: Vehicle, lang: Lang, progres
     const out: EcuNode[] = [];
     for (let i = 0; i < pkg.length; i++) {
       const def = pkg[i];
-      progress(i, pkg.length, def.name[lang]);
-      const node: EcuNode = { id: def.id, name: def.name[lang], system: def.system, address: def.addr, status: "no-response", dtcs: [] };
+      progress(i, pkg.length, tr(def.name, lang));
+      const node: EcuNode = { id: def.id, name: tr(def.name, lang), system: def.system, address: def.addr, status: "no-response", dtcs: [] };
       try {
         const rd = async (did: number) => ascii(checkResponse(SID.ReadDataByIdentifier, await a.udsRequest!(def.addr, readDid(did))).slice(2));
         node.partNumber = await rd(DID.sparePartNumber);
         node.softwareVersion = await rd(DID.softwareVersion).catch(() => undefined);
         const sys = await rd(DID.systemName).catch(() => "");
-        if (sys) node.name = `${def.name[lang]} · ${sys}`;
+        if (sys) node.name = `${tr(def.name, lang)} · ${sys}`;
         const resp = checkResponse(SID.ReadDTCInformation, await a.udsRequest!(def.addr, [SID.ReadDTCInformation, 0x02, 0xff]));
         const body = resp.slice(2);
         for (let j = 0; j + 3 < body.length; j += 4) {
           const code = decodeDtc(body[j], body[j + 1]);
           const st = body[j + 3];
           const status: DtcStatus = st & 0x01 ? "active" : st & 0x04 && !(st & 0x08) ? "pending" : "stored";
-          node.dtcs.push({ code, ecuId: def.id, status, description: lookupDtc(code, "VAG")?.[lang] });
+          node.dtcs.push({ code, ecuId: def.id, status, description: describe(code, "VAG", lang) });
         }
         node.status = node.dtcs.length ? "fault" : "ok";
       } catch (e) {
         node.status = "no-response";
-        log("info", "Scan", `${def.name[lang]} (${def.addr.tx.toString(16).toUpperCase()}): ${(e as Error).message}`);
+        log("info", "Scan", `${tr(def.name, lang)} (${def.addr.tx.toString(16).toUpperCase()}): ${(e as Error).message}`);
       }
       out.push(node);
     }
@@ -69,8 +75,8 @@ export async function scan(a: DiagnosticAdapter, v: Vehicle, lang: Lang, progres
 async function scanObd(a: DiagnosticAdapter, v: Vehicle, lang: Lang, progress: (n: number, t: number, s: string) => void): Promise<EcuNode[]> {
   const nodes = new Map<string, EcuNode>();
   const name = (h: string) =>
-    h === "7E8" ? (lang === "de" ? "Motorsteuergerät (OBD)" : "Engine control (OBD)")
-    : h === "7E9" ? (lang === "de" ? "Getriebesteuergerät (OBD)" : "Transmission control (OBD)")
+    h === "7E8" ? tr(l("Motorsteuergerät (OBD)", "Engine control (OBD)"), lang)
+    : h === "7E9" ? tr(l("Getriebesteuergerät (OBD)", "Transmission control (OBD)"), lang)
     : `OBD ${h}`;
   const group = groupOf(v);
   const modes: [number, DtcStatus][] = [[0x03, "stored"], [0x07, "pending"], [0x0a, "permanent"]];
@@ -83,7 +89,7 @@ async function scanObd(a: DiagnosticAdapter, v: Vehicle, lang: Lang, progress: (
       for (const code of parseDtcResponse(r.data, isCan)) {
         const existing = n.dtcs.find(d => d.code === code);
         if (existing) { if (status === "stored" && existing.status === "pending") existing.status = "stored"; continue; }
-        n.dtcs.push({ code, ecuId: r.header, status, description: lookupDtc(code, group)?.[lang] });
+        n.dtcs.push({ code, ecuId: r.header, status, description: describe(code, group, lang) });
       }
       n.status = n.dtcs.length ? "fault" : "ok";
       nodes.set(r.header, n);

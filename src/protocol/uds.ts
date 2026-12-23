@@ -2,6 +2,7 @@
  * UDS nach ISO 14229: Dienste, negative Antwortcodes und Hilfsfunktionen.
  * Wird von Treibern mit "uds.*"-Fähigkeit genutzt (J2534, DoIP, ELM327 eingeschränkt).
  */
+import { l, TextError } from "../core/lang";
 
 export const SID = {
   DiagnosticSessionControl: 0x10,
@@ -59,7 +60,7 @@ export class UdsError extends Error {
 /** Prüft eine Antwort: positiv = SID + 0x40, negativ = 7F SID NRC. */
 export function checkResponse(sid: number, resp: number[]): number[] {
   if (resp[0] === 0x7f) throw new UdsError(resp[1], resp[2]);
-  if (resp[0] !== sid + 0x40) throw new Error(`Unerwartete Antwort auf 0x${sid.toString(16)}`);
+  if (resp[0] !== sid + 0x40) throw new TextError(l("Unerwartete Antwort auf {0}", "Unexpected response to {0}", `0x${sid.toString(16)}`));
   return resp.slice(1);
 }
 

@@ -411,6 +411,11 @@ input, select, .search { border-radius: var(--r-s); background: light-dark(#fff,
 .stat-v small { font: 13px var(--font); color: var(--muted); margin-left: 4px; }
 .ecu-mini li { border-bottom-color: var(--line); }
 .row { border-radius: 12px; padding-inline: 10px; }
+.row .badge { flex: none; }
+/* Lange Reiter (andere Sprachen): wischen statt überlappen */
+.seg, .tabs { overflow-x: auto; scrollbar-width: none; }
+.seg button, .tabs button { flex: none; white-space: nowrap; }
+@media (max-width: 560px) { .seg button, .tabs button { padding: 0 11px; font-size: 14px; } }
 
 @media (max-width: 1100px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) {
