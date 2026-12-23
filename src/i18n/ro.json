@@ -655,5 +655,16 @@
  "Car not responding": "Vehiculul nu răspunde",
  "Search for vehicle again": "Caută din nou vehiculul",
  "Searching for Bluetooth devices …": "Se caută dispozitive Bluetooth …",
- "OBD adapter": "Adaptor OBD"
+ "OBD adapter": "Adaptor OBD",
+ "The J2534 driver has stopped": "Driverul J2534 s-a oprit",
+ "The J2534 adapter is no longer connected": "Adaptorul J2534 nu mai este conectat",
+ "J2534 adapter reports error {0}": "Adaptorul J2534 raportează eroarea {0}",
+ "The J2534 driver “{0}” cannot be loaded. Please reinstall the adapter manufacturer's software.": "Driverul J2534 „{0}” nu poate fi încărcat. Reinstalați software-ul producătorului adaptorului.",
+ "The J2534 driver “{0}” is not responding.": "Driverul J2534 „{0}” nu răspunde.",
+ "“{0}” is not responding. Is the adapter plugged in and no other diagnostic program open?": "„{0}” nu răspunde. Este adaptorul conectat și niciun alt program de diagnoză deschis?",
+ "No J2534 driver (API 04.04) is installed on this PC. Please install the adapter manufacturer's driver first.": "Pe acest PC nu este instalat niciun driver J2534 (API 04.04). Instalați mai întâi driverul producătorului adaptorului.",
+ "Professional adapter with J2534 (PassThru)": "Adaptor profesional cu J2534 (PassThru)",
+ "USB, Bluetooth or Wi-Fi, with the manufacturer's J2534 driver installed": "USB, Bluetooth sau Wi-Fi, cu driverul J2534 al producătorului instalat",
+ "Only in the Windows app": "Doar în aplicația Windows",
+ "Choose J2534 adapter": "Alegeți adaptorul J2534"
 }

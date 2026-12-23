@@ -7,6 +7,7 @@ import { clearDtcs, readLive, readVin, scan, supportedPids } from "../core/diagn
 import { logError, logInfo, logWarn } from "./log";
 import { BleTransport, SerialTransport, bleSupported, rankBleDevices, serialSupported, type BleFound } from "../hardware/transport";
 import { Elm327Adapter } from "../hardware/elm327";
+import { J2534Adapter, j2534Bridge, type J2534Device } from "../hardware/j2534";
 import { SIM_VIN, SimulatorAdapter } from "../hardware/simulator";
 import { RuleEngine } from "../ai/rules";
 import { ClaudeProvider } from "../ai/claude";
@@ -78,6 +79,8 @@ export class Controller {
   reconnecting = false;
   /** Gefundene Bluetooth-Geräte, solange die Auswahl offen ist (nur Windows-App). */
   bleDevices?: BleFound[];
+  /** Registrierte J2534-Treiber, solange die Auswahl offen ist (nur Windows-App). */
+  j2534Devices?: J2534Device[];
   private opening?: DiagnosticAdapter;
   private attempt = 0;
   private timers: number[] = [];
@@ -115,18 +118,48 @@ export class Controller {
 
   canBle() { return bleSupported(); }
   canSerial() { return serialSupported(); }
+  canJ2534() { return !!j2534Bridge(); }
 
-  async connect(kind: "ble" | "usb" | "demo") {
+  /** Registrierte J2534-Treiber suchen: genau einen gleich verbinden, bei mehreren auswählen lassen. */
+  async chooseJ2534(): Promise<void> {
+    await this.disconnect();
+    const my = this.attempt;
+    this.adapterState = "connecting";
+    this.adapterError = "";
+    this.onChange("modal");
+    const list = await j2534Bridge()!.list().catch(e => { logError("Adapter", "J2534-Treiberliste nicht lesbar:", e); return [] as J2534Device[]; });
+    if (my !== this.attempt) return;
+    logInfo("Adapter", `J2534-Treiber gefunden: ${list.map(d => d.name).join(", ") || "keiner"}`);
+    if (list.length === 1) return this.connect("j2534", list[0]);
+    if (list.length) {
+      this.adapterState = "disconnected";
+      this.j2534Devices = list;
+    } else {
+      this.adapterState = "error";
+      this.adapterError = this.l("Auf diesem PC ist kein J2534-Treiber (API 04.04) installiert. Bitte zuerst den Treiber des Adapterherstellers installieren.", "No J2534 driver (API 04.04) is installed on this PC. Please install the adapter manufacturer's driver first.");
+    }
+    this.onChange("modal");
+  }
+
+  pickJ2534(id: string) {
+    const d = this.j2534Devices?.find(x => String(x.id) === id);
+    if (d) this.connect("j2534", d);
+  }
+
+  async connect(kind: "ble" | "usb" | "demo" | "j2534", device?: J2534Device): Promise<void> {
+    if (kind === "j2534" && !device) return this.chooseJ2534();
     await this.disconnect();
     const my = this.attempt;
     this.adapterState = "connecting";
     this.adapterError = "";
     this.onChange("modal");
     const a = kind === "demo" ? new SimulatorAdapter()
+      : kind === "j2534" ? new J2534Adapter(j2534Bridge()!, device!)
       : kind === "ble" ? new Elm327Adapter(new BleTransport(), "elm327-ble")
       : new Elm327Adapter(new SerialTransport(), "elm327-serial");
     this.opening = a;
     try {
+      if (a instanceof J2534Adapter) a.onLost(r => this.lost(a, r));
       if (a instanceof Elm327Adapter) {
         a.onLost(r => this.lost(a, r));
         a.onLink(up => { if (this.adapter === a) { this.reconnecting = !up; this.onChange(); } });
@@ -228,6 +261,7 @@ export class Controller {
   async disconnect() {
     this.attempt++;
     if (this.bleDevices) this.pickBle("");
+    this.j2534Devices = undefined;
     const open = [this.adapter, this.opening];
     this.reset();
     this.adapterState = "disconnected";

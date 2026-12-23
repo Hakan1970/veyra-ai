@@ -98,13 +98,15 @@ export function mount(root: HTMLElement) {
 
   const actions: Record<string, (arg: string, el: HTMLElement) => void | Promise<void>> = {
     openConnect: () => c.set("modal", { kind: "connect" }),
-    connect: k => c.connect(k as "ble" | "usb" | "demo"),
+    connect: k => c.connect(k as "ble" | "usb" | "demo" | "j2534"),
     disconnect: () => { c.disconnect(); c.set("modal", undefined); },
     pickBle: id => c.pickBle(id),
+    pickJ2534: id => c.pickJ2534(id),
     searchVehicle: () => c.searchVehicle(),
     closeModal: () => {
       if (c.modal?.kind === "run" && c.modal.run.phase === "running") return;
       const abort = c.modal?.kind === "connect" && c.adapterState === "connecting";
+      c.j2534Devices = undefined;
       c.set("modal", undefined);
       if (abort) c.disconnect();
     },

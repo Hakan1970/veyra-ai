@@ -29,6 +29,9 @@ jobs:
           cp dist/index.html desktop/app/index.html
           curl -fL --retry 4 -o desktop/models/plate_rtdetr.onnx \
             https://huggingface.co/Topurrra/rtdetr-license-plate-detection-onnx/resolve/main/plate_rtdetr.onnx
+      - name: J2534-Hilfsprogramm bauen
+        shell: cmd
+        run: desktop\j2534\build.cmd
       - name: Windows-Installer bauen
         working-directory: desktop
         shell: bash

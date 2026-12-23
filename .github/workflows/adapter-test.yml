@@ -1,0 +1,26 @@
+name: Adapter-Tests
+
+# Baut das J2534-Hilfsprogramm unter Windows und prüft es mit einem nachgebauten Treiber. Veröffentlicht nichts.
+on:
+  pull_request:
+    paths: ["desktop/j2534/**", "src/hardware/**", "src/core/**", "src/protocol/**", ".github/workflows/adapter-test.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Hilfsprogramm und nachgebauten Treiber bauen
+        shell: cmd
+        run: desktop\j2534\build.cmd test
+      - run: node desktop/j2534/test/test.mjs

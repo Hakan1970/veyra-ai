@@ -1,0 +1,11 @@
+EXPORTS
+  PassThruOpen
+  PassThruClose
+  PassThruConnect
+  PassThruDisconnect
+  PassThruReadMsgs
+  PassThruWriteMsgs
+  PassThruStartMsgFilter
+  PassThruReadVersion
+  PassThruGetLastError
+  PassThruIoctl
