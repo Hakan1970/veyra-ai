@@ -321,8 +321,6 @@
  "Power steering": "Stuurbekrachtiging",
  "Front assist": "Rijassistentie voor",
  "Timeout on “{0}”": "Time-out bij “{0}”",
- "The adapter does not respond like an ELM327. Is it an ELM327, OBDLink or vLinker adapter?": "De adapter reageert niet als een ELM327. Is het een ELM327-, OBDLink- of vLinker-adapter?",
- "Adapter connected, but no vehicle found. Ignition on? Plug firmly in the OBD socket?": "Adapter verbonden, maar geen voertuig bereikt. Contact aan? Stekker goed in de OBD-aansluiting?",
  "Voltage not readable": "Spanning niet leesbaar",
  "UDS is only available over CAN": "UDS alleen beschikbaar via CAN",
  "No response from the control unit": "Geen antwoord van de regeleenheid",
@@ -644,5 +642,18 @@
  "Diesel": "Diesel",
  "Hybrid": "Hybride",
  "Electric": "Elektrisch",
- "simulated": "gesimuleerd"
+ "simulated": "gesimuleerd",
+ "The car did not answer the fault memory request. Please scan again.": "De auto heeft de uitlezing van het foutgeheugen niet beantwoord. Scan opnieuw.",
+ "The adapter has stopped responding": "De adapter reageert niet meer",
+ "Connection to the adapter interrupted": "Verbinding met de adapter onderbroken",
+ "Connection closed": "Verbinding beëindigd",
+ "The adapter does not respond like an ELM327. Autocom and Delphi devices (DS150E, CDP+) are not supported. Suitable adapters are ELM327, OBDLink and vLinker.": "De adapter reageert niet als een ELM327. Apparaten van Autocom en Delphi (DS150E, CDP+) worden niet ondersteund. Geschikt zijn ELM327-, OBDLink- en vLinker-adapters.",
+ "Bluetooth is switched off or not available on this device.": "Bluetooth is uitgeschakeld of niet beschikbaar op dit apparaat.",
+ "Reconnecting …": "Opnieuw verbinden …",
+ "Searching for vehicle …": "Voertuig zoeken …",
+ "Adapter connected, but the car is not responding. Switch the ignition on and push the adapter firmly into the OBD socket.": "Adapter verbonden, maar de auto reageert niet. Zet het contact aan en druk de adapter stevig in de OBD-aansluiting.",
+ "Car not responding": "Auto reageert niet",
+ "Search for vehicle again": "Voertuig opnieuw zoeken",
+ "Searching for Bluetooth devices …": "Bluetooth-apparaten zoeken …",
+ "OBD adapter": "OBD-adapter"
 }

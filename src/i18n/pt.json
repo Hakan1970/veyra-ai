@@ -321,8 +321,6 @@
  "Power steering": "Direção assistida",
  "Front assist": "Assistência dianteira",
  "Timeout on “{0}”": "Tempo esgotado em «{0}»",
- "The adapter does not respond like an ELM327. Is it an ELM327, OBDLink or vLinker adapter?": "O adaptador não responde como um ELM327. É um adaptador ELM327, OBDLink ou vLinker?",
- "Adapter connected, but no vehicle found. Ignition on? Plug firmly in the OBD socket?": "Adaptador ligado, mas nenhum veículo encontrado. Ignição ligada? Ficha bem encaixada na tomada OBD?",
  "Voltage not readable": "Não é possível ler a tensão",
  "UDS is only available over CAN": "UDS disponível apenas através de CAN",
  "No response from the control unit": "Sem resposta da unidade de comando",
@@ -644,5 +642,18 @@
  "Diesel": "Diesel",
  "Hybrid": "Híbrido",
  "Electric": "Elétrico",
- "simulated": "simulado"
+ "simulated": "simulado",
+ "The car did not answer the fault memory request. Please scan again.": "O veículo não respondeu à leitura da memória de avarias. Volte a fazer o scan.",
+ "The adapter has stopped responding": "O adaptador deixou de responder",
+ "Connection to the adapter interrupted": "Ligação ao adaptador interrompida",
+ "Connection closed": "Ligação terminada",
+ "The adapter does not respond like an ELM327. Autocom and Delphi devices (DS150E, CDP+) are not supported. Suitable adapters are ELM327, OBDLink and vLinker.": "O adaptador não responde como um ELM327. Os equipamentos Autocom e Delphi (DS150E, CDP+) não são suportados. Adaptadores adequados: ELM327, OBDLink e vLinker.",
+ "Bluetooth is switched off or not available on this device.": "O Bluetooth está desligado ou não está disponível neste dispositivo.",
+ "Reconnecting …": "A religar …",
+ "Searching for vehicle …": "A procurar o veículo …",
+ "Adapter connected, but the car is not responding. Switch the ignition on and push the adapter firmly into the OBD socket.": "Adaptador ligado, mas o veículo não responde. Ligue a ignição e encaixe bem o adaptador na tomada OBD.",
+ "Car not responding": "O veículo não responde",
+ "Search for vehicle again": "Procurar o veículo novamente",
+ "Searching for Bluetooth devices …": "A procurar dispositivos Bluetooth …",
+ "OBD adapter": "Adaptador OBD"
 }

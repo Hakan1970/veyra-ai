@@ -18,8 +18,8 @@ export const adapterName = (c: Controller) => c.isDemo ? c.t("adapterDemo") : c.
 
 export function statusPill(c: Controller) {
   const s = c.adapterState;
-  const label = s === "connected" ? adapterName(c) : s === "connecting" ? c.t("connecting") : c.t("notConnected");
-  return html`<button class="pill ${s}" data-act="openConnect">${icon(c.adapter?.info.kind === "elm327-serial" ? "usb" : c.adapter?.info.isDemo ? "plug" : "bt")}<span>${label}</span>${c.isDemo ? html`<b class="tag demo">${c.t("demo")}</b>` : ""}</button>`;
+  const label = s === "connected" ? c.reconnecting ? c.t("reconnecting") : c.link === "searching" ? c.t("searchingVehicle") : c.link === "none" ? c.t("noVehicleLink") : adapterName(c) : s === "connecting" ? c.t("connecting") : c.t("notConnected");
+  return html`<button class="pill ${s === "connected" && (c.reconnecting || c.link !== "ok") ? "connecting" : s}" data-act="openConnect">${icon(c.adapter?.info.kind === "elm327-serial" ? "usb" : c.adapter?.info.isDemo ? "plug" : "bt")}<span>${label}</span>${c.isDemo ? html`<b class="tag demo">${c.t("demo")}</b>` : ""}</button>`;
 }
 
 export function voltReadout(c: Controller) {
@@ -44,6 +44,7 @@ export function shell(c: Controller, main: unknown) {
       <div class="top-r">${c.voltage !== undefined ? voltReadout(c) : html`<span id="volt"></span>`}${statusPill(c)}</div>
     </header>
     ${c.isDemo ? html`<div class="demo-bar">${icon("alert")}<span class="long">${c.t("demoNote")}</span><span class="short">${c.l("Demo · simulierte Daten", "Demo · simulated data")}</span></div>` : ""}
+    ${c.adapterState === "connected" && c.link === "none" && !c.reconnecting && c.route !== "home" ? html`<div class="note warn link-note" role="status">${icon("alert")}<span>${c.t("vehicleSilent")}</span><button class="btn" data-act="searchVehicle">${icon("scan")}${c.t("searchAgain")}</button></div>` : ""}
     ${["vehicle", "coding", "history", "settings"].includes(c.route) ? html`<nav class="more-links">${(["vehicle", "coding", "history", "settings"] as Route[]).map(r => html`<a href="#${r}" class="${c.route === r ? "on" : ""}">${c.t(("nav_" + r) as any)}</a>`)}</nav>` : ""}
     <main id="main">${main}</main>
   </div>

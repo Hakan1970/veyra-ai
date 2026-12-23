@@ -9,6 +9,9 @@ contextBridge.exposeInMainWorld("veyraDesktop", {
   log: line => ipcRenderer.send("log:write", line),
   /** Dialogtexte in der Sprache der App. */
   setTexts: texts => ipcRenderer.send("texts", texts),
+  /** Laufend aktualisierte Liste der Bluetooth-LE-Geräte [{ id, name }] und die Antwort darauf (leer = abbrechen). */
+  onBleDevices: cb => { ipcRenderer.on("ble:devices", (_e, list) => cb(list)); },
+  pickBle: id => ipcRenderer.send("ble:pick", id),
   openLogFolder: () => ipcRenderer.invoke("log:folder"),
   /** Meldungen des Hauptprozesses (frühere und neue) an die Infoleiste geben. */
   onMainLog: cb => { ipcRenderer.invoke("log:backlog").then(list => list.forEach(cb)); ipcRenderer.on("log:main", (_e, entry) => cb(entry)); },

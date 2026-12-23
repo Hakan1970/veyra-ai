@@ -321,8 +321,6 @@
  "Power steering": "Posilovač řízení",
  "Front assist": "Přední asistent",
  "Timeout on “{0}”": "Vypršel čas u „{0}“",
- "The adapter does not respond like an ELM327. Is it an ELM327, OBDLink or vLinker adapter?": "Adaptér neodpovídá jako ELM327. Jde o adaptér ELM327, OBDLink nebo vLinker?",
- "Adapter connected, but no vehicle found. Ignition on? Plug firmly in the OBD socket?": "Adaptér je připojen, ale vozidlo nebylo nalezeno. Je zapnuté zapalování? Drží konektor pevně v zásuvce OBD?",
  "Voltage not readable": "Napětí nelze načíst",
  "UDS is only available over CAN": "UDS je dostupné pouze přes CAN",
  "No response from the control unit": "Řídicí jednotka neodpovídá",
@@ -644,5 +642,18 @@
  "Diesel": "Diesel",
  "Hybrid": "Hybrid",
  "Electric": "Elektro",
- "simulated": "simulováno"
+ "simulated": "simulováno",
+ "The car did not answer the fault memory request. Please scan again.": "Vozidlo neodpovědělo na čtení paměti závad. Spusťte skenování znovu.",
+ "The adapter has stopped responding": "Adaptér přestal odpovídat",
+ "Connection to the adapter interrupted": "Spojení s adaptérem přerušeno",
+ "Connection closed": "Spojení ukončeno",
+ "The adapter does not respond like an ELM327. Autocom and Delphi devices (DS150E, CDP+) are not supported. Suitable adapters are ELM327, OBDLink and vLinker.": "Adaptér neodpovídá jako ELM327. Zařízení Autocom a Delphi (DS150E, CDP+) nejsou podporována. Vhodné adaptéry: ELM327, OBDLink a vLinker.",
+ "Bluetooth is switched off or not available on this device.": "Bluetooth je na tomto zařízení vypnutý nebo není k dispozici.",
+ "Reconnecting …": "Znovu se připojuje …",
+ "Searching for vehicle …": "Hledání vozidla …",
+ "Adapter connected, but the car is not responding. Switch the ignition on and push the adapter firmly into the OBD socket.": "Adaptér je připojen, ale vozidlo neodpovídá. Zapněte zapalování a zasuňte adaptér pevně do zásuvky OBD.",
+ "Car not responding": "Vozidlo neodpovídá",
+ "Search for vehicle again": "Znovu vyhledat vozidlo",
+ "Searching for Bluetooth devices …": "Hledání zařízení Bluetooth …",
+ "OBD adapter": "Adaptér OBD"
 }

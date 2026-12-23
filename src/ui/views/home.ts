@@ -62,6 +62,9 @@ export function home(c: Controller) {
   const v = c.vehicle;
   const connected = c.adapterState === "connected";
   const step = !connected ? { text: c.t("stepConnect"), act: "openConnect", btn: c.t("connect"), ic: "plug" }
+    : c.reconnecting ? { text: c.t("reconnecting"), act: "", btn: "", ic: "bt" }
+    : c.link === "searching" ? { text: c.t("searchingVehicle"), act: "", btn: "", ic: "scan" }
+    : c.link === "none" ? { text: c.t("vehicleSilent"), act: "searchVehicle", btn: c.t("searchAgain"), ic: "scan" }
     : !v ? { text: c.t("stepVehicle"), act: "go:vehicle", btn: c.t("identify"), ic: "car" }
     : c.scanProgress ? { text: `${c.t("scanning")} ${c.scanProgress.name}`, act: "", btn: "", ic: "scan" }
     : !c.ecus.length ? { text: c.t("stepScan"), act: "scan", btn: c.t("startScan"), ic: "scan" }
@@ -81,6 +84,7 @@ export function home(c: Controller) {
       <div class="car-wrap">${raw(carSvg)}</div>
       <div class="next">
         <div><p class="label">${c.t("nextStep")}</p><p class="next-t">${step.text}</p></div>
+        ${connected && (c.reconnecting || c.link === "searching") ? html`<div class="bar indet"><i></i></div>` : ""}
         ${c.scanProgress ? html`<div class="bar"><i style="width:${(c.scanProgress.n / Math.max(1, c.scanProgress.total)) * 100}%"></i></div>` : ""}
         <div class="next-a">
           ${c.report ? html`<button class="btn ghost" data-act="scan">${icon("scan")}${c.t("rescan")}</button>` : ""}
