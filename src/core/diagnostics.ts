@@ -192,7 +192,10 @@ export async function supportedPids(a: DiagnosticAdapter): Promise<Set<number> |
   return out.size ? out : undefined; // nichts gelesen heißt unbekannt, nicht „keine“
 }
 
-export async function readLive(a: DiagnosticAdapter, ids: string[], onValue: (id: string, v: number) => void) {
+/** Live-Werte einmal lesen. onValue meldet jeden Wert sofort, nicht erst am Ende des Durchgangs. */
+export async function readLive(a: DiagnosticAdapter, ids: string[], onValue?: (id: string, v: number) => void): Promise<Record<string, number>> {
+  const out: Record<string, number> = {};
+  const got = (id: string, v: number) => { out[id] = v; onValue?.(id, v); };
   const defs = ids.flatMap(id => PIDS.find(p => p.id === id) ?? []);
   // Bei verlustreichen Adaptern alle Werte mit einer Anfrage holen (über CAN bis zu sechs), sonst sind sie minutenalt.
   const fails = groupFails.get(a) ?? 0;
@@ -203,19 +206,20 @@ export async function readLive(a: DiagnosticAdapter, ids: string[], onValue: (id
       for (const [pid, data] of r.length ? splitPids(r[0].data) : []) {
         const v = decodePid(pid, data);
         const def = defs.find(p => p.pid === pid);
-        if (def && v !== undefined) { any = true; onValue(def.id, v); }
+        if (def && v !== undefined) { any = true; got(def.id, v); }
       }
     }
     if (any) groupFails.set(a, -Infinity); // das Auto kann es: dabei bleiben
     else groupFails.set(a, fails + 1);
-    if (fails < 2 || any) return;
+    if (fails < 2 || any) return out;
     if (fails === 2) log("info", "Diagnose", "Sammelabfrage ohne Antwort, frage die Live-Werte einzeln ab");
   } else if (a.lossy) groupFails.set(a, fails + 1);
   for (const p of defs) {
     const r = await a.obdRequest([0x01, p.pid]);
     const v = r.length ? decodePid(p.pid, r[0].data.slice(1)) : undefined;
-    if (v !== undefined) onValue(p.id, v);
+    if (v !== undefined) got(p.id, v);
   }
+  return out;
 }
 
 /** Durchgänge ohne beantwortete Sammelabfrage. Nicht jedes Auto beherrscht sie, darum danach nur noch gelegentlich versuchen. */
