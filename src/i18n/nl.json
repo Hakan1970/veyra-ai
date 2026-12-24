@@ -364,7 +364,6 @@
  "Copying failed": "Kopiëren niet mogelijk",
  "Adapter lost: {0}. Please reconnect.": "Adapter losgekoppeld: {0}. Maak opnieuw verbinding.",
  "Detected: {0}. You can add engine and plate.": "Herkend: {0}. Je kunt motor en kenteken aanvullen.",
- "VIN not readable (mode 09 not supported)": "VIN niet leesbaar (modus 09 niet ondersteund)",
  "Enter make and model": "Vul merk en model in",
  "{0} is not in the current scan or not described in the data package.": "{0} zit niet in de huidige scan of is niet beschreven in het datapakket.",
  "Per the current finding:": "Volgens de huidige bevinding:",
@@ -666,5 +665,9 @@
  "Professional adapter with J2534 (PassThru)": "Professionele adapter met J2534 (PassThru)",
  "USB, Bluetooth or Wi-Fi, with the manufacturer's J2534 driver installed": "USB, Bluetooth of wifi, met het J2534-stuurprogramma van de fabrikant geïnstalleerd",
  "Only in the Windows app": "Alleen in de Windows-app",
- "Choose J2534 adapter": "J2534-adapter kiezen"
+ "Choose J2534 adapter": "J2534-adapter kiezen",
+ "Reading VIN …": "VIN uitlezen …",
+ "VIN read: {0}": "VIN uitgelezen: {0}",
+ "The car did not return the VIN. You can try again or type it in.": "De auto heeft het VIN niet doorgegeven. Probeer het opnieuw of typ het in.",
+ "The car did not confirm the clearing. Please check the result of the new scan.": "De auto heeft het wissen niet bevestigd. Controleer het resultaat van de nieuwe scan."
 }

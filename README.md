@@ -33,6 +33,7 @@ Deutsch, Englisch, Türkisch, Französisch, Spanisch, Italienisch, Polnisch, Nie
 ## Im Auto testen
 ELM327 mit **Bluetooth LE** (z. B. Vgate iCar Pro BLE, OBDLink CX) oder USB.
 Veyra sucht das Fahrzeug zuerst fest über CAN 11/500, dann automatisch und über die übrigen Protokolle. Bleibt das Auto stumm, bleibt der Adapter verbunden („Fahrzeug erneut suchen“).
+Danach misst Veyra, mit welcher Betriebsart der Adapter am zuverlässigsten antwortet, und liest die FIN automatisch (OBD-II 0902, UDS 22F190, KWP 1A90). Manche älteren Autos geben sie auf keinem Weg aus.
 `dist/index.html` in Chrome/Edge öffnen (Android, Windows) bzw. über HTTPS hosten (z. B. GitHub Pages).
 
 ### Welche Adapter gehen

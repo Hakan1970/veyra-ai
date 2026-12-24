@@ -32,6 +32,14 @@ const VAG_MODEL: Record<string, Record<string, string>> = {
   cupra: { KL: "Leon", "5F": "Formentor", KM: "Formentor", K1: "Born" },
 };
 
+/** Mercedes (EU): Stellen 4–6 sind die Baureihe, z. B. WDD**219**322… = CLS C219. Mehrdeutige Reihen fehlen bewusst. */
+const MB_SERIES: Record<string, string> = {
+  "169": "A-Klasse (W169)", "245": "B-Klasse (W245)", "203": "C-Klasse (W203)", "204": "C-Klasse (W204)", "205": "C-Klasse (W205)",
+  "209": "CLK-Klasse (C209)", "210": "E-Klasse (W210)", "211": "E-Klasse (W211)", "212": "E-Klasse (W212)", "213": "E-Klasse (W213)",
+  "219": "CLS-Klasse (C219)", "220": "S-Klasse (W220)", "221": "S-Klasse (W221)", "222": "S-Klasse (W222)",
+  "171": "SLK-Klasse (R171)", "172": "SLK-Klasse (R172)", "230": "SL-Klasse (R230)",
+};
+
 const YEAR_CODES = "ABCDEFGHJKLMNPRSTVWXY123456789";
 
 export interface VinInfo {
@@ -57,7 +65,9 @@ export function decodeVin(raw: string): VinInfo {
   const idx = YEAR_CODES.indexOf(yc);
   // Zyklus von 30 Jahren: bevorzuge den Jahrgang, der nicht in der Zukunft liegt.
   let year: number | undefined;
-  if (idx >= 0) {
+  // Mercedes schreibt in Europa an Stelle 10 die Lenkung, nicht das Modelljahr.
+  const mbEu = make === "mercedes" && vin[0] === "W";
+  if (idx >= 0 && !mbEu) {
     const now = new Date().getFullYear() + 1;
     year = 2010 + idx;
     if (year > now) year -= 30;
@@ -65,6 +75,6 @@ export function decodeVin(raw: string): VinInfo {
   // Prüfziffer ist nur in Nordamerika Pflicht, wird aber angezeigt.
   const sum = [...vin].reduce((s, c, i) => s + (/\d/.test(c) ? +c : TRANSLIT[c] ?? 0) * WEIGHTS[i], 0);
   const check = sum % 11 === 10 ? "X" : String(sum % 11);
-  const model = make ? VAG_MODEL[make]?.[vin.slice(6, 8)] : undefined;
+  const model = mbEu ? MB_SERIES[vin.slice(3, 6)] : make ? VAG_MODEL[make]?.[vin.slice(6, 8)] : undefined;
   return { valid: true, make, model, year, checkDigitOk: vin[8] === check };
 }

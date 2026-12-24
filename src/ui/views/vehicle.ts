@@ -32,7 +32,7 @@ export function vehicleView(c: Controller) {
     <section class="card">
       <div class="vin-row">
         <label class="field grow"><span>${c.t("vin")}</span><input id="vin" name="vin" value="${d.vin ?? ""}" maxlength="17" class="mono" data-input="vin" placeholder="WVWZZZ…"></label>
-        <button type="button" class="btn" data-act="readVin" ${c.adapter ? "" : "disabled"}>${icon("scan")}${c.t("readVin")}</button>
+        <button type="button" class="btn" data-act="readVin" ${c.adapter && !c.vinBusy ? "" : "disabled"}>${icon("scan")}${c.vinBusy ? c.t("readingVin") : c.t("readVin")}</button>
       </div>
       ${!c.adapter ? html`<p class="hint">${c.l("FIN eintippen oder erst den Adapter verbinden, dann liest Veyra sie aus dem Fahrzeug.", "Type the VIN, or connect the adapter first to read it from the car.")}</p>` : ""}
       ${vinInfo ? html`<p class="hint ${vinInfo.valid ? "" : "bad"}">${vinInfo.valid

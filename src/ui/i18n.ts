@@ -20,6 +20,7 @@ export const UI = {
   connected: l("Verbunden", "Connected"),
   notConnected: l("Nicht verbunden", "Not connected"),
   reconnecting: l("Verbinde neu …", "Reconnecting …"),
+  readingVin: l("FIN wird ausgelesen …", "Reading VIN …"),
   searchingVehicle: l("Suche Fahrzeug …", "Searching for vehicle …"),
   vehicleSilent: l("Adapter verbunden, aber das Auto antwortet nicht. Zündung einschalten und Adapter fest in die OBD-Buchse stecken.", "Adapter connected, but the car is not responding. Switch the ignition on and push the adapter firmly into the OBD socket."),
   noVehicleLink: l("Auto antwortet nicht", "Car not responding"),

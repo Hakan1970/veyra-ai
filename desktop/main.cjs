@@ -154,7 +154,8 @@ function createWindow() {
     width: 1360, height: 860, minWidth: 900, minHeight: 600,
     backgroundColor: "#0e0f11", title: "Veyra AI", show: false,
     icon: path.join(__dirname, "build", "icon.png"),
-    webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, sandbox: true },
+    webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, sandbox: true,
+      backgroundThrottling: false }, // sonst laufen die Fristen der Adapterverbindung bei verdecktem Fenster stark verzögert
   });
   setupBluetooth(win.webContents);
   win.webContents.setWindowOpenHandler(({ url }) => {

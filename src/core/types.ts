@@ -43,6 +43,8 @@ export interface DiagnosticAdapter {
   obdRequest(payload: number[]): Promise<EcuResponse[]>;
   /** UDS-Anfrage an eine bestimmte Steuergeräte-Adresse. Nur wenn "uds.read" o. ä. vorhanden. */
   udsRequest?(ecu: EcuAddress, payload: number[]): Promise<number[]>;
+  /** Steuergeräte, die bei der Fahrzeugsuche geantwortet haben und direkt gefragt werden können, Motor zuerst. */
+  responding?(): EcuAddress[];
   readVoltage?(): Promise<number>;
 }
 

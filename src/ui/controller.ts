@@ -79,6 +79,8 @@ export class Controller {
   reconnecting = false;
   /** Gefundene Bluetooth-Geräte, solange die Auswahl offen ist (nur Windows-App). */
   bleDevices?: BleFound[];
+  /** FIN wird gerade gelesen. */
+  vinBusy = false;
   /** Registrierte J2534-Treiber, solange die Auswahl offen ist (nur Windows-App). */
   j2534Devices?: J2534Device[];
   private opening?: DiagnosticAdapter;
@@ -322,26 +324,75 @@ export class Controller {
     this.selectVehicle(v.id);
   }
 
+  /** FIN nach dem Verbinden lesen. Klappt es nicht gleich, im Hintergrund noch einige Male versuchen. */
   private async autoIdentify() {
-    if (!this.adapter) return;
-    const vin = await readVin(this.adapter).catch(e => { logWarn("Adapter", "FIN nicht lesbar:", e); return undefined; });
-    if (!vin) { this.route = "vehicle"; return; }
-    logInfo("Fahrzeug", `FIN ${vin}`, JSON.stringify(decodeVin(vin)));
+    const a = this.adapter;
+    if (!a) return;
+    const from = this.route;
+    const vin = await this.fetchVin();
+    if (this.adapter !== a) return;
+    // Wer inzwischen selbst weitergemacht hat, wird nicht auf eine andere Seite geholt.
+    const mayMove = this.route === from && !this.modal && !this.vehicle && !this.vehicleDraft.make;
+    if (vin) return this.applyVin(vin, mayMove);
+    if (mayMove) this.go("vehicle");
+    let left = 5;
+    const timer = window.setInterval(async () => {
+      if (this.adapter !== a || left <= 0) return clearInterval(timer);
+      if (this.liveOn || this.scanProgress || this.vinBusy || this.reconnecting || this.link !== "ok" || this.modal) return;
+      if (this.vehicle?.vin || this.vehicleDraft.vin) return clearInterval(timer);
+      left--;
+      const v = await this.fetchVin(1);
+      if (!v || this.adapter !== a) return;
+      clearInterval(timer);
+      this.applyVin(v, false);
+    }, 20000);
+    this.timers.push(timer);
+  }
+
+  private async fetchVin(rounds?: number) {
+    this.vinBusy = true;
+    this.onChange();
+    try { return await readVin(this.adapter!, rounds); }
+    catch (e) { logWarn("Adapter", "FIN nicht lesbar:", e); return undefined; }
+    finally { this.vinBusy = false; this.onChange(); }
+  }
+
+  /** Ausgelesene FIN übernehmen: bekanntes Fahrzeug wählen, sonst anlegen oder das Formular vorbereiten. */
+  private applyVin(vin: string, mayMove: boolean) {
+    const info = decodeVin(vin);
+    logInfo("Fahrzeug", `FIN ${vin}`, JSON.stringify(info));
     const existing = this.db.vehicles.find(v => v.vin === vin);
     if (existing) { this.selectVehicle(existing.id); return; }
-    const info = decodeVin(vin);
+    const family = (m: string) => m.split(" (")[0].toLowerCase();
+    const cur = this.vehicle;
+    if (cur && !cur.vin && cur.make === info.make && info.model && family(cur.model) === family(info.model)) {
+      cur.vin = vin;
+      this.save();
+      this.vehicleDraft = { ...cur };
+      this.notify(this.l("FIN ausgelesen: {0}", "VIN read: {0}", vin));
+      return;
+    }
     // Marke und Baureihe aus der FIN erkannt: Fahrzeug sofort anlegen und auswählen.
-    if (info.make && info.model) {
+    if (info.make && info.model && !this.vehicle && !this.vehicleDraft.make) {
       const v: Vehicle = { id: uid(), vin, make: info.make, model: info.model, year: info.year };
       this.db.vehicles.push(v);
       this.save();
       this.selectVehicle(v.id);
       this.notify(this.l("Erkannt: {0}. Motor und Kennzeichen kannst du ergänzen.", "Detected: {0}. You can add engine and plate.", `${info.model}${info.year ? ` (${info.year})` : ""}`));
-      this.route = "diag";
+      if (mayMove) this.go("diag");
       return;
     }
-    this.vehicleDraft = { vin, make: info.make, model: info.model, year: info.year };
-    this.route = "vehicle";
+    // Ein anderes, schon gespeichertes Fahrzeug nicht überschreiben: neues Formular beginnen.
+    const d = this.vehicleDraft.id ? {} : this.vehicleDraft;
+    this.vehicleDraft = { ...d, vin, make: d.make ?? info.make, model: d.model ?? info.model, year: d.year ?? info.year };
+    this.notify(this.l("FIN ausgelesen: {0}", "VIN read: {0}", vin));
+    if (mayMove) this.go("vehicle");
+  }
+
+  /** Seite wechseln. Die Adresse muss mit, sonst reagiert der Menüpunkt der alten Seite nicht mehr. */
+  go(r: Route) {
+    this.route = r;
+    location.hash = r;
   }
 
   selectVehicle(id: string) {
@@ -355,8 +406,9 @@ export class Controller {
   async readVinIntoDraft() {
     if (!this.adapter) return this.notify(this.t("notConnected"));
     if (!this.vehicleReady()) return;
-    const vin = await readVin(this.adapter).catch(() => undefined);
-    if (!vin) return this.notify(this.l("FIN nicht lesbar (Modus 09 nicht unterstützt)", "VIN not readable (mode 09 not supported)"));
+    if (this.vinBusy) return;
+    const vin = await this.fetchVin();
+    if (!vin) return this.notify(this.l("Das Auto hat die FIN nicht geliefert. Du kannst es noch einmal versuchen oder sie eintippen.", "The car did not return the VIN. You can try again or type it in."));
     const info = decodeVin(vin);
     this.vehicleDraft = { ...this.vehicleDraft, vin, make: info.make ?? this.vehicleDraft.make, model: info.model ?? this.vehicleDraft.model, year: info.year ?? this.vehicleDraft.year };
     this.onChange();
@@ -391,7 +443,7 @@ export class Controller {
     if (i >= 0) this.db.vehicles[i] = v; else this.db.vehicles.push(v);
     this.save();
     this.selectVehicle(v.id);
-    this.route = "home";
+    this.go("home");
     this.onChange();
   }
 
@@ -423,8 +475,14 @@ export class Controller {
   private async clear() {
     if (!this.adapter || !this.vehicle || !this.vehicleReady()) return;
     const before = this.ecus.flatMap(e => e.dtcs.map(d => d.code)).join(", ");
-    await clearDtcs(this.adapter, this.ecus);
-    this.log("clear-dtc", before, before, "", "ok");
+    try {
+      await clearDtcs(this.adapter, this.ecus);
+      this.log("clear-dtc", before, before, "", "ok");
+    } catch (e) {
+      logError("Diagnose", "Löschen nicht bestätigt:", e);
+      this.log("clear-dtc", errorText(e, this.lang), before, "", "failed");
+      this.notify(errorText(e, this.lang));
+    }
     await this.runScan();
   }
 
@@ -473,7 +531,7 @@ export class Controller {
 
   async analyze() {
     if (!this.vehicle || !this.ecus.length) return this.notify(this.t("noScan"));
-    this.aiBusy = true; this.aiNote = ""; this.route = "ai"; this.onChange();
+    this.aiBusy = true; this.aiNote = ""; this.go("ai"); this.onChange();
     const c = this.caseNow();
     try {
       this.report = await this.provider().analyze(c, this.lang);

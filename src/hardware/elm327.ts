@@ -19,7 +19,10 @@ class NoReply extends TextError {}
 
 /** Nur lesende Dienste dürfen automatisch wiederholt werden, nie Löschen oder Schreiben. */
 const OBD_READ = new Set([0x01, 0x02, 0x03, 0x07, 0x09, 0x0a]);
-const UDS_READ = new Set([0x19, 0x22]);
+const UDS_READ = new Set([0x19, 0x1a, 0x22]);
+/** Fehlerspeicher: alle Abgas-Steuergeräte fragen, nicht nur den Motor. */
+const OBD_FAULTS = new Set([0x03, 0x07, 0x0a]);
+const ENGINE: EcuAddress = { tx: 0x7e0, rx: 0x7e8 };
 
 const PROTOCOL_NAMES: Record<string, string> = {
   "3": "ISO 9141-2", "4": "ISO 14230-4 KWP (5 baud)", "5": "ISO 14230-4 KWP (fast)",
@@ -33,6 +36,21 @@ const PROTOCOL_NAMES: Record<string, string> = {
  */
 const SEARCH: [string, number][] = [["6", 3], ["0", 1], ["6", 2], ["7", 2], ["5", 1], ["4", 1], ["3", 1], ["8", 2], ["9", 2]];
 
+/**
+ * Betriebsarten für Adapter, bei denen viele Anfragen mit NO DATA enden. Veyra misst nach dem Verbinden,
+ * welche am zuverlässigsten ist (tune). physical = Motorsteuergerät direkt (7E0) statt Rundruf (7DF).
+ */
+interface Variant { name: string; timing: string[]; gap: number; physical: boolean }
+const SLOW = ["ATAT0", "ATST96"]; // feste 600 ms Wartezeit statt automatischer Anpassung
+const VARIANTS: Variant[] = [
+  { name: "Standard", timing: ["ATAT1"], gap: 25, physical: false },
+  { name: "Motor direkt", timing: ["ATAT1"], gap: 25, physical: true },
+  { name: "lange Wartezeit", timing: SLOW, gap: 25, physical: false },
+  { name: "Motor direkt, lange Wartezeit", timing: SLOW, gap: 25, physical: true },
+  { name: "lange Wartezeit, Pausen", timing: SLOW, gap: 300, physical: false },
+];
+const TUNE_TRIES = 6;
+
 interface Pending { resolve: (s: string) => void; reject: (e: Error) => void }
 
 export class Elm327Adapter implements DiagnosticAdapter {
@@ -45,7 +63,16 @@ export class Elm327Adapter implements DiagnosticAdapter {
   private isCan = true;
   /** 29-Bit-CAN: vier Header-Bytes statt drei Zeichen. */
   private extended = false;
+  /** Eingestellte Zieladresse; leer = Grundeinstellung des Adapters (Rundruf an alle). */
   private currentHeader = "";
+  private variant = VARIANTS[0];
+  /** Anfragen, die schon einmal beantwortet wurden: dort ist NO DATA ein Ausfall, kein „kennt das Auto nicht“. */
+  private answered = new Set<string>();
+  /** Letzte Antwort hatte verlorene Folgeteile. */
+  private incomplete = false;
+  /** Bei der Suche gefundene Steuergeräte. K-Leitung: tx = rx = Adresse des Steuergeräts. */
+  private found: EcuAddress[] = [];
+  private lock: Promise<unknown> = Promise.resolve();
   private resync = false;
   /** Eingestelltes Protokoll (ATSP), wird nach einem Wiederverbinden erneut gesetzt. */
   private sp = "6";
@@ -106,7 +133,7 @@ export class Elm327Adapter implements DiagnosticAdapter {
     this.gen++;
     this.currentHeader = "";
     this.linkCb.forEach(f => f(false));
-    const waits = [300, 1000, 2000, 4000];
+    const waits = [300, 1000, 2000, 4000, 8000, 8000];
     for (let i = 0; i < waits.length && !this.closed; i++) {
       await sleep(waits[i]);
       if (this.closed) break;
@@ -127,7 +154,7 @@ export class Elm327Adapter implements DiagnosticAdapter {
     return false;
   }
 
-  private setup() { return ["ATE0", "ATL0", "ATS1", "ATH1", "ATAT1", `ATSP${this.sp}`]; }
+  private setup() { return ["ATE0", "ATL0", "ATS1", "ATH1", ...this.variant.timing, `ATSP${this.sp}`]; }
 
   /** Nach einer Zeitüberschreitung kann noch eine alte Antwort unterwegs sein: abwarten und verwerfen. */
   private async settle() {
@@ -170,7 +197,7 @@ export class Elm327Adapter implements DiagnosticAdapter {
 
   private async command(cmd: string, timeout: number) {
     // Günstige Klone verschlucken Befehle, die zu dicht aufeinander folgen.
-    await sleep(25);
+    await sleep(/^AT/i.test(cmd) ? 25 : this.variant.gap);
     const out = await this.exchange(cmd, timeout);
     if (/^AT/i.test(cmd) && /^\s*\?\s*$/.test(out)) {
       const key = cmd.replace(/^AT([A-Z]+).*/i, "AT$1").toUpperCase();
@@ -235,13 +262,24 @@ export class Elm327Adapter implements DiagnosticAdapter {
   }
 
   /** Protokolle durchprobieren, bis ein Steuergerät antwortet. false = Adapter in Ordnung, Auto stumm. */
-  async findVehicle(): Promise<boolean> {
+  findVehicle(): Promise<boolean> { return this.exclusive(() => this.search()); }
+
+  /** Zieladresse und Anfrage gehören zusammen: Abläufe nicht ineinander verschachteln. */
+  private exclusive<T>(fn: () => Promise<T>): Promise<T> {
+    const p = this.lock.then(fn, fn);
+    this.lock = p.catch(() => {});
+    return p;
+  }
+
+  private async search(): Promise<boolean> {
     this.capabilities.delete("uds.read");
     this.info.protocol = undefined;
     this.silent.clear();
-    if (this.currentHeader) { // erneute Suche: alte Header und Filter löschen
-      this.currentHeader = "";
-      for (const c of ["ATD", ...this.setup()]) await this.retrying(true, () => this.send(c));
+    this.answered.clear();
+    this.found = [];
+    if (this.currentHeader || this.variant !== VARIANTS[0]) { // erneute Suche: alte Einstellungen löschen
+      this.variant = VARIANTS[0];
+      await this.retrying(true, g => this.defaults(g));
     }
     let bus500 = false;
     for (const [sp, tries] of SEARCH) {
@@ -257,12 +295,16 @@ export class Elm327Adapter implements DiagnosticAdapter {
           const code = sp === "0" ? await this.detected(raw) : sp;
           if (!code) continue;
           this.useProtocol(code);
-          if (!this.parse(raw, 0x41).length) continue;
+          const answers = this.parse(raw, 0x41);
+          if (!answers.length) continue;
           this.sp = code;
+          this.found = answers.flatMap(r => this.addressOf(r.header)).sort((a, b) => a.tx - b.tx);
           if (sp === "0" && this.isCan) await this.retrying(true, () => this.send(`ATSP${code}`));
           this.info.protocol = PROTOCOL_NAMES[code] ?? (await this.send("ATDP").catch(() => "")).trim();
           if (this.isCan && !this.extended) this.capabilities.add("uds.read");
           log("info", "Adapter", `Fahrzeug antwortet über ${this.info.protocol}`);
+          this.answered.add("0100");
+          if (this.isCan) await this.tune();
           return true;
         }
       } catch (e) {
@@ -273,6 +315,55 @@ export class Elm327Adapter implements DiagnosticAdapter {
     this.sp = "6";
     this.useProtocol("6");
     return false;
+  }
+
+  responding() { return this.found; }
+
+  /** Antwort-Header → Adresse für direkte Anfragen. ISO 9141 kennt keine Herstellerdienste. */
+  private addressOf(header: string): EcuAddress[] {
+    if (this.extended) {
+      const m = header.match(/^18DAF1([0-9A-F]{2})$/);
+      return m ? [{ tx: parseInt(`18DA${m[1]}F1`, 16), rx: parseInt(header, 16) }] : [];
+    }
+    if (this.isCan) { const rx = parseInt(header, 16); return [{ tx: rx - 8, rx }]; }
+    if (this.sp === "3") return [];
+    const ecu = parseInt(header.split(" ")[2], 16);
+    return [{ tx: ecu, rx: ecu }];
+  }
+
+  /** Adapter auf Grundeinstellung: Rundruf an alle Steuergeräte, keine Filter. */
+  private async defaults(gen: number) {
+    this.currentHeader = "?"; // bis alles gesetzt ist
+    for (const c of ["ATD", ...this.setup()]) await this.send(c, TIMEOUT_MS, gen);
+    this.currentHeader = "";
+  }
+
+  /** Zuverlässigste Betriebsart messen. Antwortet der Adapter gleich lückenlos, bleibt es bei „Standard“. */
+  private async tune() {
+    let best = VARIANTS[0], bestHits = -1;
+    for (const v of VARIANTS) {
+      if (v.physical && this.extended) continue;
+      this.variant = v;
+      let hits = 0;
+      try {
+        await this.retrying(true, async g => { await this.defaults(g); if (v.physical) await this.address(ENGINE, g); });
+        for (let i = 0; i < TUNE_TRIES && hits + TUNE_TRIES - i > bestHits; i++) {
+          if (this.parse(await this.send("0100"), 0x41).length) hits++;
+          if (hits === 4 && i === 3) { hits = TUNE_TRIES; break; } // viermal in Folge reicht
+        }
+      } catch (e) {
+        if (this.closed || this.dead) throw e;
+        log("warn", "Adapter", `Betriebsart „${v.name}“ abgebrochen:`, e);
+      }
+      log("info", "Adapter", `Betriebsart „${v.name}“: ${hits} von ${TUNE_TRIES} Antworten`);
+      if (hits > bestHits) { best = v; bestHits = hits; }
+      if (hits === TUNE_TRIES) break;
+    }
+    if (this.variant !== best) {
+      this.variant = best;
+      await this.retrying(true, g => this.defaults(g));
+    }
+    log("info", "Adapter", `Nutze Betriebsart „${best.name}“`);
   }
 
   /** Von der automatischen Suche gefundenes Protokoll. */
@@ -300,36 +391,56 @@ export class Elm327Adapter implements DiagnosticAdapter {
   }
 
   async obdRequest(payload: number[]): Promise<EcuResponse[]> {
+    return this.exclusive(async () => {
+      const mode = payload[0];
+      const direct = this.isCan && this.variant.physical && OBD_READ.has(mode);
+      const out = await this.obdOnce(payload, direct);
+      if (!direct || !OBD_FAULTS.has(mode)) return out;
+      // Fehlerspeicher zusätzlich per Rundruf, sonst fehlt z. B. das Getriebe.
+      const others = (await this.obdOnce(payload, false)).filter(r => !out.some(o => o.header === r.header));
+      return [...out, ...others];
+    });
+  }
+
+  private obdOnce(payload: number[], direct: boolean): Promise<EcuResponse[]> {
     const cmd = bytesToHex(payload).replace(/ /g, "");
-    const read = OBD_READ.has(payload[0]);
+    const mode = payload[0];
+    const read = OBD_READ.has(mode);
     return this.retrying(read, async gen => {
-      if (this.isCan && this.currentHeader !== "7DF") {
-        this.currentHeader = "?"; // bis alles gesetzt ist
-        for (const c of this.extended ? ["ATCP18", "ATSHDB33F1"] : ["ATSH7DF"]) await this.send(c, TIMEOUT_MS, gen);
-        await this.send("ATAR", TIMEOUT_MS, gen);      // Empfangsfilter zurück auf automatisch
-        await this.send("ATFCSM0", TIMEOUT_MS, gen);   // Standard-Flusskontrolle
-        this.currentHeader = "7DF";
-      }
-      // Einzelne Anfragen gehen bei Klonen verloren: NO DATA bis zu zweimal wiederholen.
+      if (direct) await this.address(ENGINE, gen);
+      else if (this.currentHeader) await this.defaults(gen);
+      // Bei Klonen gehen Anfragen verloren: NO DATA wiederholen, am längsten beim Fehlerspeicher.
+      const tries = mode === 0x03 ? 8 : this.answered.has(cmd) ? 5 : 3;
       for (let attempt = 1; ; attempt++) {
         const raw = await this.send(cmd, TIMEOUT_MS, gen);
-        const out = this.parse(raw, payload[0] + 0x40);
-        if (out.length) { this.silent.delete(cmd); return out; }
-        if (!read || !/NO DATA|CAN ERROR|STOPPED|BUFFER FULL|DATA ERROR/i.test(raw)) return out;
+        const out = this.parse(raw, mode + 0x40);
+        if (out.length) { this.silent.delete(cmd); this.answered.add(cmd); return out; }
+        if (!read || !(this.incomplete || /NO DATA|CAN ERROR|STOPPED|BUFFER FULL|DATA ERROR/i.test(raw))) return out;
         const n = (this.silent.get(cmd) ?? 0) + 1;
         this.silent.set(cmd, n);
-        if (attempt >= 3 || n > 6) return out;
+        if (attempt >= tries || (n > 6 && mode === 0x01 && !this.answered.has(cmd))) return out;
       }
     });
   }
 
   async udsRequest(ecu: EcuAddress, payload: number[]): Promise<number[]> {
-    if (!this.isCan || this.extended) throw new TextError(l("UDS nur über CAN verfügbar", "UDS is only available over CAN"));
-    return this.retrying(UDS_READ.has(payload[0]), gen => this.udsOnce(ecu, payload, gen));
+    if (this.extended !== ecu.tx > 0x7ff || (!this.isCan && !this.found.includes(ecu))) throw new TextError(l("UDS nur über CAN verfügbar", "UDS is only available over CAN"));
+    return this.exclusive(() => this.retrying(UDS_READ.has(payload[0]), gen => this.udsOnce(ecu, payload, gen)));
   }
 
-  private async udsOnce(ecu: EcuAddress, payload: number[], gen: number): Promise<number[]> {
+  /** Nur ein Steuergerät ansprechen. */
+  private async address(ecu: EcuAddress, gen: number) {
     const h = ecu.tx.toString(16).toUpperCase().padStart(3, "0");
+    if (!this.isCan || this.extended) {
+      if (this.currentHeader === h) return;
+      this.currentHeader = "?"; // bis alles gesetzt ist
+      const own = this.extended
+        ? ["ATCP18", `ATSH${h.slice(2)}`, `ATCRA${ecu.rx.toString(16).toUpperCase()}`]
+        : ["ATAL", `ATSH81${h.slice(-2).padStart(2, "0")}F1`]; // KWP2000: Länge trägt der Adapter ein
+      for (const c of own) await this.send(c, TIMEOUT_MS, gen);
+      this.currentHeader = h;
+      return;
+    }
     if (this.currentHeader !== h) {
       const rx = ecu.rx.toString(16).toUpperCase().padStart(3, "0");
       this.currentHeader = "?"; // bis alles gesetzt ist
@@ -347,12 +458,19 @@ export class Elm327Adapter implements DiagnosticAdapter {
       } else await this.send("ATFCSM0", TIMEOUT_MS, gen);
       this.currentHeader = h;
     }
+  }
+
+  private async udsOnce(ecu: EcuAddress, payload: number[], gen: number): Promise<number[]> {
+    await this.address(ecu, gen);
     const req = bytesToHex(payload).replace(/ /g, "");
     // 7F xx 78 = „Antwort folgt“: Lesedienste dürfen wiederholt werden.
+    let misses = 0;
     for (let attempt = 0; attempt < 4; attempt++) {
       const raw = await this.send(req, attempt ? 8000 : TIMEOUT_MS, gen);
-      const all = this.parse(raw, -1).filter(r => parseInt(r.header, 16) === ecu.rx);
+      const all = this.parse(raw, -1).filter(r => parseInt(this.isCan ? r.header : r.header.split(" ")[2], 16) === ecu.rx);
       const resp = all.find(r => !(r.data[0] === 0x7f && r.data[2] === 0x78)) ?? all[0];
+      // Lesen darf bei einem Ausfall wiederholt werden; beim Motor öfter, weil er sicher vorhanden ist.
+      if (!resp && UDS_READ.has(payload[0]) && ++misses < (this.found.some(f => f.tx === ecu.tx) ? 4 : 2)) continue;
       if (!resp) throw new TextError(l("Keine Antwort vom Steuergerät", "No response from the control unit"));
       if (resp.data[0] === 0x7f && resp.data[2] === 0x78) { log("info", "Adapter", "Steuergerät meldet „Antwort folgt“, frage erneut"); continue; }
       return resp.data;
@@ -366,6 +484,7 @@ export class Elm327Adapter implements DiagnosticAdapter {
    * Andere Protokolle: 3 Header-Bytes vorn, Prüfsumme hinten.
    */
   private parse(raw: string, expectSid: number): EcuResponse[] {
+    this.incomplete = false;
     const lines = raw.replace(/SEARCHING\.*|BUS INIT:[\s.]*OK/gi, "\r").split(/[\r\n]+/).map(l => l.trim()).filter(Boolean);
     if (lines.some(l => /NO DATA|UNABLE TO CONNECT|CAN ERROR|BUS INIT.*ERROR/.test(l))) return [];
     const byEcu = new Map<string, { data: number[]; len: number }>();
@@ -396,6 +515,11 @@ export class Elm327Adapter implements DiagnosticAdapter {
     }
     const out: EcuResponse[] = [];
     for (const [header, e] of byEcu) {
+      if (e.data.length < e.len) { // Folgeteil verloren gegangen: nicht als Antwort werten
+        this.incomplete = true;
+        log("warn", "Adapter", `Antwort von ${header} unvollständig (${e.data.length} von ${e.len} Byte)`);
+        continue;
+      }
       const data = e.len ? e.data.slice(0, e.len) : e.data;
       if (expectSid < 0) { out.push({ header, data }); continue; }
       if (data[0] === 0x7f) continue;

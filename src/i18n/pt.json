@@ -364,7 +364,6 @@
  "Copying failed": "Não foi possível copiar",
  "Adapter lost: {0}. Please reconnect.": "Adaptador desligado: {0}. Volte a ligá-lo.",
  "Detected: {0}. You can add engine and plate.": "Detetado: {0}. Pode acrescentar o motor e a matrícula.",
- "VIN not readable (mode 09 not supported)": "VIN não legível (modo 09 não suportado)",
  "Enter make and model": "Indique a marca e o modelo",
  "{0} is not in the current scan or not described in the data package.": "{0} não consta da leitura atual ou não está descrito no pacote de dados.",
  "Per the current finding:": "Segundo o resultado atual:",
@@ -666,5 +665,9 @@
  "Professional adapter with J2534 (PassThru)": "Adaptador profissional com J2534 (PassThru)",
  "USB, Bluetooth or Wi-Fi, with the manufacturer's J2534 driver installed": "USB, Bluetooth ou Wi-Fi, com o controlador J2534 do fabricante instalado",
  "Only in the Windows app": "Apenas na aplicação Windows",
- "Choose J2534 adapter": "Escolher adaptador J2534"
+ "Choose J2534 adapter": "Escolher adaptador J2534",
+ "Reading VIN …": "A ler o VIN …",
+ "VIN read: {0}": "VIN lido: {0}",
+ "The car did not return the VIN. You can try again or type it in.": "O veículo não forneceu o VIN. Pode tentar novamente ou introduzi-lo manualmente.",
+ "The car did not confirm the clearing. Please check the result of the new scan.": "O veículo não confirmou a eliminação. Verifique o resultado do novo scan."
 }

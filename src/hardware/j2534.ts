@@ -280,6 +280,10 @@ export class J2534Adapter implements DiagnosticAdapter {
     return [...out].sort((a, b) => a[0] - b[0]).map(([id, data]) => ({ header: hex(id, 3), data }));
   }
 
+  responding(): EcuAddress[] {
+    return this.bus?.kind === "can" && !this.bus.ext ? [...this.responders].sort((a, b) => a - b).map(rx => ({ tx: rx - 8, rx })) : [];
+  }
+
   udsRequest(ecu: EcuAddress, payload: number[]): Promise<number[]> {
     return this.locked(async () => {
       const bus = this.bus;

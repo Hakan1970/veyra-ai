@@ -364,7 +364,6 @@
  "Copying failed": "Kopyalanamadı",
  "Adapter lost: {0}. Please reconnect.": "Adaptör bağlantısı kesildi: {0}. Lütfen yeniden bağlayın.",
  "Detected: {0}. You can add engine and plate.": "Algılandı: {0}. Motor ve plakayı ekleyebilirsiniz.",
- "VIN not readable (mode 09 not supported)": "Şasi numarası okunamıyor (mod 09 desteklenmiyor)",
  "Enter make and model": "Marka ve model girin",
  "{0} is not in the current scan or not described in the data package.": "{0} mevcut taramada yok veya veri paketinde açıklanmamış.",
  "Per the current finding:": "Mevcut bulguya göre:",
@@ -666,5 +665,9 @@
  "Professional adapter with J2534 (PassThru)": "J2534 (PassThru) destekli profesyonel adaptör",
  "USB, Bluetooth or Wi-Fi, with the manufacturer's J2534 driver installed": "USB, Bluetooth veya Wi-Fi; üreticinin J2534 sürücüsü kurulu olmalı",
  "Only in the Windows app": "Yalnızca Windows uygulamasında",
- "Choose J2534 adapter": "J2534 adaptörünü seçin"
+ "Choose J2534 adapter": "J2534 adaptörünü seçin",
+ "Reading VIN …": "VIN okunuyor …",
+ "VIN read: {0}": "VIN okundu: {0}",
+ "The car did not return the VIN. You can try again or type it in.": "Araç VIN'i iletmedi. Yeniden deneyebilir veya elle girebilirsiniz.",
+ "The car did not confirm the clearing. Please check the result of the new scan.": "Araç silme işlemini onaylamadı. Lütfen yeni taramanın sonucunu kontrol edin."
 }
