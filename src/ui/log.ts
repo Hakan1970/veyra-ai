@@ -12,6 +12,8 @@ export interface Entry { t: number; level: Level; src: string; msg: string }
 const KEY = "veyra-log";
 const MAX = 3000, KEEP = 600;
 const entries: Entry[] = load();
+/** Einträge früherer Läufe: im Protokoll sichtbar, aber nicht mitgezählt. */
+const earlier = new Set(entries);
 let bar: HTMLElement | undefined, panel: HTMLElement | undefined;
 let filter: "all" | "error" | "adapter" | "app" = "all";
 let open = false, dirty = false, seenErrors = 0;
@@ -99,8 +101,8 @@ const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt
 function render() {
   dirty = false;
   if (!bar || !panel) return;
-  const errors = entries.filter(e => e.level === "error").length;
-  const warns = entries.filter(e => e.level === "warn").length;
+  const count = (level: Level) => entries.filter(e => e.level === level && !earlier.has(e)).length;
+  const errors = count("error"), warns = count("warn");
   const last = [...entries].reverse().find(e => e.level !== "tx" && e.level !== "rx") ?? entries[entries.length - 1];
   const fresh = errors > seenErrors;
   bar.className = `logbar${fresh ? " bad" : warns ? " warn" : ""}${open ? " on" : ""}`;

@@ -20,7 +20,7 @@ function setupUpdates(getWin, log, TEXTS) {
       detail: TEXTS.updateDetail,
       buttons: [TEXTS.updateNow, TEXTS.updateLater], defaultId: 0, cancelId: 1, noLink: true,
     });
-    if (r.response === 0) autoUpdater.quitAndInstall();
+    if (r.response === 0) autoUpdater.quitAndInstall(true, true);
   });
   const check = () => autoUpdater.checkForUpdates().catch(() => {});
   setTimeout(check, 8000);
