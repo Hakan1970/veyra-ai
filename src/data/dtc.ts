@@ -54,8 +54,13 @@ const VAG: Record<string, DtcInfo> = {
   U1001: { de: "Datenbus Antrieb – Kommunikationsstörung (sporadisch)", en: "Powertrain CAN bus communication fault (intermittent)", tags: ["can", "communication", "voltage"], severity: 1 },
 };
 
+/** Mercedes veröffentlicht seine Herstellercodes nicht. Hier nur Zuordnungen aus mehreren Werkstattquellen, als unbestätigt gekennzeichnet. */
+const MERCEDES: Record<string, DtcInfo> = {
+  P1408: { de: "Vermutlich Abgasrückführung (AGR): Ventil, Stellung oder Durchfluss. Herstellercode, Bedeutung nicht von Mercedes bestätigt", en: "Probably exhaust gas recirculation (EGR): valve, position or flow. Manufacturer code, meaning not confirmed by Mercedes", tags: ["egr", "exhaust"], severity: 2 },
+};
+
 export function lookupDtc(code: string, group?: string): DtcInfo | undefined {
-  return G[code] ?? (group === "VAG" ? VAG[code] : undefined);
+  return G[code] ?? (group === "VAG" ? VAG[code] : group === "Mercedes" ? MERCEDES[code] : undefined);
 }
 
-export const dtcCount = () => Object.keys(G).length + Object.keys(VAG).length;
+export const dtcCount = () => Object.keys(G).length + Object.keys(VAG).length + Object.keys(MERCEDES).length;

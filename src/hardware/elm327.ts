@@ -35,6 +35,8 @@ const PROTOCOL_NAMES: Record<string, string> = {
  * die erste Anfrage verloren, darum danach noch einmal 6.
  */
 const SEARCH: [string, number][] = [["6", 3], ["0", 1], ["6", 2], ["7", 2], ["5", 1], ["4", 1], ["3", 1], ["8", 2], ["9", 2]];
+/** Zusätzliche Runde, wenn der Bus lebt, aber niemand geantwortet hat: verlustreiche Adapter brauchen viele Versuche. */
+const SEARCH_AGAIN: [string, number][] = [["6", 12], ["7", 6], ["6", 12]];
 
 /**
  * Betriebsarten für Adapter, bei denen viele Anfragen mit NO DATA enden. Veyra misst nach dem Verbinden,
@@ -50,6 +52,11 @@ const VARIANTS: Variant[] = [
   { name: "lange Wartezeit, Pausen", timing: SLOW, gap: 300, physical: false },
 ];
 const TUNE_TRIES = 6;
+/** Verlustreiche Adapter: so viel öfter wird eine Leseanfrage wiederholt. */
+const LOSSY_FACTOR = 3;
+/** Vorläufige Absagen: „gerade beschäftigt, bitte wiederholen“ und „Antwort folgt“. */
+const BUSY = 0x21, PENDING = 0x78;
+const MAX_WAITS = 10;
 
 interface Pending { resolve: (s: string) => void; reject: (e: Error) => void }
 
@@ -66,6 +73,8 @@ export class Elm327Adapter implements DiagnosticAdapter {
   /** Eingestellte Zieladresse; leer = Grundeinstellung des Adapters (Rundruf an alle). */
   private currentHeader = "";
   private variant = VARIANTS[0];
+  /** In keiner Betriebsart zuverlässig: der Adapter selbst verliert Anfragen. */
+  lossy = false;
   /** Anfragen, die schon einmal beantwortet wurden: dort ist NO DATA ein Ausfall, kein „kennt das Auto nicht“. */
   private answered = new Set<string>();
   /** Letzte Antwort hatte verlorene Folgeteile. */
@@ -277,12 +286,14 @@ export class Elm327Adapter implements DiagnosticAdapter {
     this.silent.clear();
     this.answered.clear();
     this.found = [];
+    this.lossy = false;
     if (this.currentHeader || this.variant !== VARIANTS[0]) { // erneute Suche: alte Einstellungen löschen
       this.variant = VARIANTS[0];
       await this.retrying(true, g => this.defaults(g));
     }
     let bus500 = false;
-    for (const [sp, tries] of SEARCH) {
+    for (const [n, [sp, tries]] of [...SEARCH, ...SEARCH_AGAIN].entries()) {
+      if (n >= SEARCH.length && !bus500) break;
       // Auf einem laufenden 500er-Bus nicht mit 250 kbit/s senden, das stört nur.
       if (bus500 && (sp === "8" || sp === "9")) continue;
       this.sp = sp;
@@ -341,8 +352,10 @@ export class Elm327Adapter implements DiagnosticAdapter {
   /** Zuverlässigste Betriebsart messen. Antwortet der Adapter gleich lückenlos, bleibt es bei „Standard“. */
   private async tune() {
     let best = VARIANTS[0], bestHits = -1;
-    for (const v of VARIANTS) {
+    for (const [i, v] of VARIANTS.entries()) {
       if (v.physical && this.extended) continue;
+      // Direkte Adresse und lange Wartezeit helfen beide nicht: weiteres Messen kostet nur Zeit.
+      if (i > 2 && bestHits <= TUNE_TRIES / 3) break;
       this.variant = v;
       let hits = 0;
       try {
@@ -359,6 +372,8 @@ export class Elm327Adapter implements DiagnosticAdapter {
       if (hits > bestHits) { best = v; bestHits = hits; }
       if (hits === TUNE_TRIES) break;
     }
+    this.lossy = bestHits <= TUNE_TRIES / 2;
+    if (this.lossy) log("warn", "Adapter", "Der Adapter verliert in jeder Betriebsart viele Anfragen. Veyra wiederholt sie öfter.");
     if (this.variant !== best) {
       this.variant = best;
       await this.retrying(true, g => this.defaults(g));
@@ -410,7 +425,8 @@ export class Elm327Adapter implements DiagnosticAdapter {
       if (direct) await this.address(ENGINE, gen);
       else if (this.currentHeader) await this.defaults(gen);
       // Bei Klonen gehen Anfragen verloren: NO DATA wiederholen, am längsten beim Fehlerspeicher.
-      const tries = mode === 0x03 ? 8 : this.answered.has(cmd) ? 5 : 3;
+      const factor = this.lossy ? LOSSY_FACTOR : 1;
+      const tries = factor * (mode === 0x03 ? 8 : this.answered.has(cmd) ? 5 : 3);
       for (let attempt = 1; ; attempt++) {
         const raw = await this.send(cmd, TIMEOUT_MS, gen);
         const out = this.parse(raw, mode + 0x40);
@@ -418,7 +434,7 @@ export class Elm327Adapter implements DiagnosticAdapter {
         if (!read || !(this.incomplete || /NO DATA|CAN ERROR|STOPPED|BUFFER FULL|DATA ERROR/i.test(raw))) return out;
         const n = (this.silent.get(cmd) ?? 0) + 1;
         this.silent.set(cmd, n);
-        if (attempt >= tries || (n > 6 && mode === 0x01 && !this.answered.has(cmd))) return out;
+        if (attempt >= tries || (n > 6 * factor && mode === 0x01 && !this.answered.has(cmd))) return out;
       }
     });
   }
@@ -463,19 +479,24 @@ export class Elm327Adapter implements DiagnosticAdapter {
   private async udsOnce(ecu: EcuAddress, payload: number[], gen: number): Promise<number[]> {
     await this.address(ecu, gen);
     const req = bytesToHex(payload).replace(/ /g, "");
-    // 7F xx 78 = „Antwort folgt“: Lesedienste dürfen wiederholt werden.
-    let misses = 0;
-    for (let attempt = 0; attempt < 4; attempt++) {
-      const raw = await this.send(req, attempt ? 8000 : TIMEOUT_MS, gen);
+    const read = UDS_READ.has(payload[0]);
+    // Lesen darf bei einem Ausfall wiederholt werden; beim Motor öfter, weil er sicher vorhanden ist.
+    const maxMisses = read ? (this.found.some(f => f.tx === ecu.tx) ? 4 : 2) * (this.lossy ? LOSSY_FACTOR : 1) : 1;
+    for (let misses = 0, waits = 0; ;) {
+      const raw = await this.send(req, misses + waits ? 8000 : TIMEOUT_MS, gen);
       const all = this.parse(raw, -1).filter(r => parseInt(this.isCan ? r.header : r.header.split(" ")[2], 16) === ecu.rx);
-      const resp = all.find(r => !(r.data[0] === 0x7f && r.data[2] === 0x78)) ?? all[0];
-      // Lesen darf bei einem Ausfall wiederholt werden; beim Motor öfter, weil er sicher vorhanden ist.
-      if (!resp && UDS_READ.has(payload[0]) && ++misses < (this.found.some(f => f.tx === ecu.tx) ? 4 : 2)) continue;
-      if (!resp) throw new TextError(l("Keine Antwort vom Steuergerät", "No response from the control unit"));
-      if (resp.data[0] === 0x7f && resp.data[2] === 0x78) { log("info", "Adapter", "Steuergerät meldet „Antwort folgt“, frage erneut"); continue; }
-      return resp.data;
+      const nrc = (r: EcuResponse) => r.data[0] === 0x7f ? r.data[2] : 0;
+      const resp = all.find(r => nrc(r) !== PENDING) ?? all[0];
+      if (!resp) {
+        if (++misses < maxMisses) continue;
+        throw new TextError(l("Keine Antwort vom Steuergerät", "No response from the control unit"));
+      }
+      if (nrc(resp) !== PENDING && nrc(resp) !== BUSY) return resp.data;
+      // Nur eine vorläufige Absage: kurz warten und eine Leseanfrage wiederholen. Zählt nicht als Ausfall.
+      if (!read || ++waits > MAX_WAITS) throw new TextError(l("Steuergerät antwortet nicht rechtzeitig", "The control unit does not respond in time"));
+      log("info", "Adapter", nrc(resp) === BUSY ? "Steuergerät ist beschäftigt, frage erneut" : "Steuergerät meldet „Antwort folgt“, frage erneut");
+      await sleep(Math.min(200 * waits, 1000));
     }
-    throw new TextError(l("Steuergerät antwortet nicht rechtzeitig", "The control unit does not respond in time"));
   }
 
   /**

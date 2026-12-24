@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require("electron");
+const { contextBridge, ipcRenderer, webFrame } = require("electron");
 
 let j2534Gone = () => {};
 ipcRenderer.on("j2534:gone", () => j2534Gone());
@@ -23,6 +23,9 @@ contextBridge.exposeInMainWorld("veyraDesktop", {
     close: () => ipcRenderer.invoke("j2534:close"),
     onGone: cb => { j2534Gone = cb; },
   },
+  /** Anzeigegröße, 1 = 100 %. */
+  getZoom: () => webFrame.getZoomFactor(),
+  setZoom: f => webFrame.setZoomFactor(f),
   openLogFolder: () => ipcRenderer.invoke("log:folder"),
   /** Meldungen des Hauptprozesses (frühere und neue) an die Infoleiste geben. */
   onMainLog: cb => { ipcRenderer.invoke("log:backlog").then(list => list.forEach(cb)); ipcRenderer.on("log:main", (_e, entry) => cb(entry)); },

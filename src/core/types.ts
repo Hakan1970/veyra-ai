@@ -46,6 +46,8 @@ export interface DiagnosticAdapter {
   /** Steuergeräte, die bei der Fahrzeugsuche geantwortet haben und direkt gefragt werden können, Motor zuerst. */
   responding?(): EcuAddress[];
   readVoltage?(): Promise<number>;
+  /** Der Adapter verliert viele Anfragen (gemessen); Lesen dauert länger. */
+  readonly lossy?: boolean;
 }
 
 export interface EcuResponse {

@@ -3,7 +3,7 @@
  * laufen über die Module in core/, hardware/, ai/, safety/ und store/.
  */
 import type { AiProvider, ChatMessage, DiagnosisReport, DiagnosticAdapter, EcuNode, FunctionDef, Lang, Vehicle } from "../core/types";
-import { clearDtcs, readLive, readVin, scan, supportedPids } from "../core/diagnostics";
+import { clearDtcs, readLive, readVin, type VinSearch, scan, supportedPids } from "../core/diagnostics";
 import { logError, logInfo, logWarn } from "./log";
 import { BleTransport, SerialTransport, bleSupported, rankBleDevices, serialSupported, type BleFound } from "../hardware/transport";
 import { Elm327Adapter } from "../hardware/elm327";
@@ -55,6 +55,8 @@ export class Controller {
   aiNote = "";
   symptom = "";
   live: Record<string, number[]> = {};
+  /** Zeitpunkt des letzten Messwerts je Parameter. */
+  liveAt: Record<string, number> = {};
   liveSel = ["rpm", "ect", "volt", "rail", "maf", "load"];
   liveOn = false;
   supported?: Set<number>;
@@ -203,6 +205,8 @@ export class Controller {
     if (!a || this.link === "searching") return;
     this.stopTimers();
     this.liveOn = false;
+    this.live = {}; // Werte eines anderen Fahrzeugs nicht weiter zeigen
+    this.liveAt = {};
     this.link = "searching";
     this.onChange();
     let found = false;
@@ -217,13 +221,13 @@ export class Controller {
     }
     if (this.adapter !== a) return; // getrennt oder endgültig abgerissen
     this.link = found ? "ok" : "none";
-    if (found) {
-      this.supported = await supportedPids(a).catch(e => { logWarn("Adapter", "Unterstützte PIDs nicht lesbar:", e); return undefined; });
-      if (this.adapter !== a) return;
-    } else logWarn("Adapter", "Adapter verbunden, Fahrzeug antwortet nicht");
+    this.supported = undefined;
+    if (!found) logWarn("Adapter", "Adapter verbunden, Fahrzeug antwortet nicht");
     this.startVoltage();
     if (a.info.isDemo) this.ensureDemoVehicle();
     else if (found) await this.autoIdentify();
+    if (this.adapter !== a) return;
+    if (found) this.supported = await supportedPids(a).catch(e => { logWarn("Adapter", "Unterstützte PIDs nicht lesbar:", e); return undefined; });
     this.onChange();
   }
 
@@ -329,30 +333,33 @@ export class Controller {
     const a = this.adapter;
     if (!a) return;
     const from = this.route;
-    const vin = await this.fetchVin();
+    const search: VinSearch = { refused: new Set(), silent: new Map(), stop: () => this.adapter !== a || this.liveOn || !!this.scanProgress };
+    const vin = await this.fetchVin({ ...search, ms: 40000 });
     if (this.adapter !== a) return;
     // Wer inzwischen selbst weitergemacht hat, wird nicht auf eine andere Seite geholt.
     const mayMove = this.route === from && !this.modal && !this.vehicle && !this.vehicleDraft.make;
     if (vin) return this.applyVin(vin, mayMove);
     if (mayMove) this.go("vehicle");
-    let left = 5;
+    let left = 8;
     const timer = window.setInterval(async () => {
       if (this.adapter !== a || left <= 0) return clearInterval(timer);
       if (this.liveOn || this.scanProgress || this.vinBusy || this.reconnecting || this.link !== "ok" || this.modal) return;
       if (this.vehicle?.vin || this.vehicleDraft.vin) return clearInterval(timer);
       left--;
-      const v = await this.fetchVin(1);
+      // Ab und zu auch abgelehnte und stumme Wege neu versuchen, z. B. weil die Zündung inzwischen an ist.
+      if (left % 3 === 0) { search.refused!.clear(); search.silent!.clear(); }
+      const v = await this.fetchVin({ ...search, ms: 15000 });
       if (!v || this.adapter !== a) return;
       clearInterval(timer);
       this.applyVin(v, false);
-    }, 20000);
+    }, 10000);
     this.timers.push(timer);
   }
 
-  private async fetchVin(rounds?: number) {
+  private async fetchVin(search?: VinSearch) {
     this.vinBusy = true;
     this.onChange();
-    try { return await readVin(this.adapter!, rounds); }
+    try { return await readVin(this.adapter!, search); }
     catch (e) { logWarn("Adapter", "FIN nicht lesbar:", e); return undefined; }
     finally { this.vinBusy = false; this.onChange(); }
   }
@@ -493,18 +500,20 @@ export class Controller {
     if (this.liveOn) {
       const loop = async () => {
         while (this.liveOn && this.adapter) {
-          const vals = await readLive(this.adapter, this.liveSel).catch(() => ({} as Record<string, number>));
-          for (const [k, v] of Object.entries(vals)) {
+          await readLive(this.adapter, this.liveSel, (k, v) => {
             const arr = (this.live[k] ??= []);
             arr.push(v);
             if (arr.length > 120) arr.shift();
-          }
-          if (vals.volt) this.voltage = vals.volt;
-          this.onChange("live");
+            this.liveAt[k] = Date.now();
+            if (k === "volt" && v) this.voltage = v;
+            this.onChange("live");
+          }).catch(e => logWarn("Diagnose", "Live-Werte nicht lesbar:", e));
           await new Promise(r => setTimeout(r, 120));
         }
       };
       loop();
+      // Auch ohne neue Werte auffrischen, damit das Alter der angezeigten stimmt.
+      const age = window.setInterval(() => { if (this.liveOn) this.onChange("live"); else clearInterval(age); }, 1000);
     }
     this.onChange();
   }

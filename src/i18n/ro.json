@@ -669,5 +669,14 @@
  "VIN read: {0}": "VIN citit: {0}",
  "The car did not return the VIN. You can try again or type it in.": "Vehiculul nu a furnizat VIN-ul. Puteți încerca din nou sau îl puteți introduce manual.",
  "The car did not confirm the clearing. Please check the result of the new scan.": "Vehiculul nu a confirmat ștergerea. Verificați rezultatul noii scanări.",
- "Invalid VIN: exactly 17 characters, digits and letters only, without I, O and Q.": "VIN nevalid: exact 17 caractere, doar cifre și litere, fără I, O și Q."
+ "Invalid VIN: exactly 17 characters, digits and letters only, without I, O and Q.": "VIN nevalid: exact 17 caractere, doar cifre și litere, fără I, O și Q.",
+ "Probably exhaust gas recirculation (EGR): valve, position or flow. Manufacturer code, meaning not confirmed by Mercedes": "Probabil recircularea gazelor de evacuare (EGR): supapă, poziție sau debit. Cod de producător, semnificație neconfirmată de Mercedes",
+ "Display size: automatic": "Dimensiunea afișajului: automată",
+ "Display size: {0}%": "Dimensiunea afișajului: {0}%",
+ "Old value, measured {0} s ago": "Valoare veche, măsurată acum {0} s",
+ "Paused": "În pauză",
+ "Display size": "Dimensiunea afișajului",
+ "Automatic": "Automat",
+ "Reliability": "Fiabilitate",
+ "low, many requests are lost": "scăzută, multe cereri se pierd"
 }

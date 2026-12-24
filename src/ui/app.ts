@@ -15,6 +15,7 @@ import { settingsView } from "./views/settings";
 import { modalView } from "./views/modals";
 import { functionById } from "../data/functions";
 import { fmt, setLocale } from "./html";
+import { applyZoom, bindZoom } from "./zoom";
 
 export function mount(root: HTMLElement) {
   const c = new Controller();
@@ -41,6 +42,7 @@ export function mount(root: HTMLElement) {
     setLocale(c.lang);
     setLogLang(c.lang);
     sendDesktopTexts(c.lang);
+    applyZoom(c.db.settings.zoom);
   };
 
   const renderModal = () => {
@@ -82,7 +84,22 @@ export function mount(root: HTMLElement) {
     if (st) { const s = voltState(c.voltage); st.className = s.cls; st.textContent = c.t(s.key); st.closest(".gauge")?.setAttribute("class", `gauge ${s.cls}`); }
   };
 
-  c.onChange = scope => {
+  // Neu zeichnen ersetzt die Knöpfe. Geschieht das zwischen Drücken und Loslassen, geht der Klick verloren: so lange warten.
+  type Scope = Parameters<typeof c.onChange>[0];
+  let pressed = 0;
+  const waiting = new Set<Scope>();
+  const release = () => {
+    clearTimeout(pressed);
+    pressed = 0;
+    const scopes = [...waiting];
+    waiting.clear();
+    (scopes.includes("all") ? ["all" as const] : scopes).forEach(draw);
+  };
+  addEventListener("pointerdown", () => { clearTimeout(pressed); pressed = window.setTimeout(release, 1500); }, true);
+  for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, () => { if (pressed) setTimeout(release); }, true); // erst nach dem Klick
+
+  c.onChange = (scope = "all") => { if (pressed) waiting.add(scope); else draw(scope); };
+  const draw = (scope: Scope) => {
     if (scope === "live") { const l = document.getElementById("live"); if (l) l.innerHTML = liveCards(c).s; renderVolt(); return; }
     if (scope === "volt") return renderVolt();
     if (scope === "modal") return renderModal();
@@ -194,6 +211,12 @@ export function mount(root: HTMLElement) {
 
   addEventListener("keydown", e => { if (e.key === "Escape" && c.modal) actions.closeModal("", root); });
 
+  bindZoom(() => c.db.settings.zoom, z => {
+    c.db.settings.zoom = z;
+    c.save();
+    applyZoom(z);
+    c.notify(z === "auto" ? c.l("Anzeigegröße: automatisch", "Display size: automatic") : c.l("Anzeigegröße: {0} %", "Display size: {0}%", Math.round(+z * 100)));
+  });
   applyTheme();
   route();
 }

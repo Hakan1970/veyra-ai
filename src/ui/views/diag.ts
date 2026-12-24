@@ -11,12 +11,17 @@ function spark(vals: number[], min: number, max: number) {
   return `<svg viewBox="0 0 300 60" preserveAspectRatio="none" class="spark"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
 }
 
+/** Ab diesem Alter in Sekunden gilt ein Live-Wert als veraltet und wird ausgegraut. */
+const STALE_S = 3;
+
 export function liveCards(c: Controller) {
   return html`${c.liveSel.map(id => {
     const p = pidById(id)!;
     const vals = c.live[id] ?? [];
     const v = vals[vals.length - 1];
-    return html`<div class="live-card"><div class="live-h"><span>${c.tr(p.name)}</span><b>${fmt(v, p.unit === "V" ? 2 : 1)}<small>${p.unit}</small></b></div>${raw(spark(vals, p.min, p.max))}</div>`;
+    const age = v === undefined ? 0 : Math.round((Date.now() - (c.liveAt[id] ?? 0)) / 1000);
+    const old = v !== undefined && (!c.liveOn || age > STALE_S);
+    return html`<div class="live-card ${old ? "old" : ""}"><div class="live-h"><span>${c.tr(p.name)}</span><b>${fmt(v, p.unit === "V" ? 2 : 1)}<small>${p.unit}</small></b></div>${old ? html`<small class="live-age">${c.liveOn ? c.l("Alter Wert, vor {0} s gemessen", "Old value, measured {0} s ago", age) : c.l("Angehalten", "Paused")}</small>` : ""}${raw(spark(vals, p.min, p.max))}</div>`;
   })}`;
 }
 
@@ -27,8 +32,8 @@ export function diagView(c: Controller) {
   let body;
   if (c.diagTab === "live") {
     body = html`
-      <div class="chips">${c.availablePids().map(p => html`<button class="chip ${c.liveSel.includes(p.id) ? "on" : ""}" data-act="liveParam:${p.id}">${c.tr(p.name)}</button>`)}</div>
       <div class="live-grid" id="live">${liveCards(c)}</div>
+      <div class="chips">${c.availablePids().map(p => html`<button class="chip ${c.liveSel.includes(p.id) ? "on" : ""}" data-act="liveParam:${p.id}">${c.tr(p.name)}</button>`)}</div>
       <p class="hint">${c.t("liveHint")}${c.isDemo ? " · " + c.t("demo") : ""}</p>`;
   } else if (!c.ecus.length) {
     body = html`<div class="empty-big">${icon("scan", "i xl")}<p>${connected ? (c.vehicle ? c.t("stepScan") : c.t("stepVehicle")) : c.t("stepConnect")}</p>

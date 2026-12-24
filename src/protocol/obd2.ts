@@ -47,6 +47,18 @@ export function decodePid(pid: number, data: number[]): number | undefined {
   return Math.round(def.decode(data) * 100) / 100;
 }
 
+/** Antwort auf eine Sammelabfrage (Mode 01 mit mehreren PIDs) zerlegen. Endet beim ersten unbekannten PID, weil dessen Länge fehlt. */
+export function splitPids(data: number[]): [number, number[]][] {
+  const out: [number, number[]][] = [];
+  for (let i = 0; i < data.length;) {
+    const def = PIDS.find(p => p.pid === data[i]);
+    if (!def || i + 1 + def.bytes > data.length) break;
+    out.push([def.pid, data.slice(i + 1, i + 1 + def.bytes)]);
+    i += 1 + def.bytes;
+  }
+  return out;
+}
+
 /** Bitmaske aus PID 00/20/40… in Liste unterstützter PIDs umwandeln. */
 export function parseSupportedPids(base: number, data: number[]): number[] {
   const out: number[] = [];

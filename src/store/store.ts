@@ -11,6 +11,8 @@ export interface Settings {
   user: string;
   ai: "rules" | "claude";
   apiKey: string;
+  /** Anzeigegröße der Windows-App: "auto" oder Faktor, z. B. "0.8". */
+  zoom: string;
 }
 
 export interface Db {
@@ -24,7 +26,7 @@ export interface Db {
 const KEY = "kfzdiag.v1";
 
 const seed = (): Db => ({
-  settings: { lang: "de", theme: "dark", role: "technician", user: "Werkstatt", ai: "rules", apiKey: "" },
+  settings: { lang: "de", theme: "dark", role: "technician", user: "Werkstatt", ai: "rules", apiKey: "", zoom: "auto" },
   customers: [],
   vehicles: [],
   sessions: [],
