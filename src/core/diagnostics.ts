@@ -7,7 +7,8 @@ import { log } from "../ui/log";
 import { l, tr, TextError } from "./lang";
 import type { DiagnosticAdapter, Dtc, DtcStatus, EcuNode, Lang, Vehicle } from "./types";
 import { decodeDtc, decodePid, parseDtcResponse, parseSupportedPids, parseVin, PIDS } from "../protocol/obd2";
-import { DID, SID, checkResponse, readDid } from "../protocol/uds";
+import { DID, SID, UdsError, checkResponse, readDid } from "../protocol/uds";
+import { decodeVin } from "../data/vin";
 import { ECU_PACKAGES, MAKES, packageFor } from "../data/vehicles";
 import { lookupDtc } from "../data/dtc";
 
@@ -22,10 +23,36 @@ export function groupOf(v?: Vehicle) {
   return v ? MAKES.find(m => m.id === v.make)?.group : undefined;
 }
 
-export async function readVin(a: DiagnosticAdapter): Promise<string | undefined> {
-  const r = await a.obdRequest([0x09, 0x02]);
-  const vin = r.length ? parseVin(r[0].data) : "";
-  return vin.length === 17 ? vin : undefined;
+/**
+ * FIN lesen. Zuerst genormt über OBD-II (Modus 09), dann bei jedem Steuergerät, das sich gemeldet hat
+ * (Motor zuerst), per UDS (22 F190) und per KWP2000 (1A 90), das ältere Fahrzeuge sprechen. Alles reine Lesedienste.
+ * Manche älteren Autos geben die FIN auf keinem dieser Wege aus.
+ */
+export async function readVin(a: DiagnosticAdapter, rounds = 2): Promise<string | undefined> {
+  const pick = (data: number[]) => { const v = parseVin(data); return decodeVin(v).valid ? v : undefined; };
+  const ways: { name: string; read: () => Promise<string | undefined> }[] = [
+    { name: "OBD-II 0902", read: async () => (await a.obdRequest([0x09, 0x02])).map(r => pick(r.data)).find(Boolean) },
+  ];
+  for (const ecu of a.udsRequest ? a.responding?.() ?? [] : []) {
+    const id = ecu.tx.toString(16).toUpperCase();
+    ways.push({ name: `UDS 22F190 an ${id}`, read: async () => pick(checkResponse(0x22, await a.udsRequest!(ecu, readDid(DID.vin))).slice(2)) });
+    ways.push({ name: `KWP 1A90 an ${id}`, read: async () => pick(checkResponse(0x1a, await a.udsRequest!(ecu, [0x1a, 0x90])).slice(1)) });
+  }
+  const refused = new Set<string>();
+  for (let i = 0; i < rounds; i++) {
+    for (const w of ways) {
+      if (refused.has(w.name)) continue;
+      try {
+        const vin = await w.read();
+        if (vin) { log("info", "Fahrzeug", `FIN gelesen über ${w.name}`); return vin; }
+        log("info", "Fahrzeug", `FIN über ${w.name}: keine Antwort`);
+      } catch (e) {
+        if (e instanceof UdsError) refused.add(w.name); // klar abgelehnt, nicht noch einmal fragen
+        log("info", "Fahrzeug", `FIN über ${w.name}: ${(e as Error).message}`);
+      }
+    }
+  }
+  return undefined;
 }
 
 export async function scan(a: DiagnosticAdapter, v: Vehicle, lang: Lang, progress: (n: number, total: number, name: string) => void): Promise<EcuNode[]> {
@@ -126,12 +153,13 @@ export async function clearDtcs(a: DiagnosticAdapter, nodes: EcuNode[]) {
     for (const n of nodes.filter(n => n.address && n.dtcs.length))
       await a.udsRequest(n.address!, [SID.ClearDiagnosticInformation, 0xff, 0xff, 0xff]).catch(() => {});
   } else {
-    await a.obdRequest([0x04]);
+    // Löschen wird nie automatisch wiederholt. Ohne Bestätigung nicht als gelöscht melden.
+    if (!(await a.obdRequest([0x04])).length) throw new TextError(l("Das Auto hat das Löschen nicht bestätigt. Bitte prüfe das Ergebnis des neuen Scans.", "The car did not confirm the clearing. Please check the result of the new scan."));
   }
 }
 
 /** Unterstützte Mode-01-PIDs ermitteln (Bitmasken 00, 20, 40). */
-export async function supportedPids(a: DiagnosticAdapter): Promise<Set<number>> {
+export async function supportedPids(a: DiagnosticAdapter): Promise<Set<number> | undefined> {
   const out = new Set<number>();
   for (const base of [0x00, 0x20, 0x40]) {
     const r = await a.obdRequest([0x01, base]);
@@ -139,7 +167,7 @@ export async function supportedPids(a: DiagnosticAdapter): Promise<Set<number>> 
     parseSupportedPids(base, r[0].data.slice(1)).forEach(p => out.add(p));
     if (!out.has(base + 0x20)) break;
   }
-  return out;
+  return out.size ? out : undefined; // nichts gelesen heißt unbekannt, nicht „keine“
 }
 
 export async function readLive(a: DiagnosticAdapter, ids: string[]): Promise<Record<string, number>> {

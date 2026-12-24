@@ -364,7 +364,6 @@
  "Copying failed": "Kopírování se nezdařilo",
  "Adapter lost: {0}. Please reconnect.": "Adaptér odpojen: {0}. Připojte jej znovu.",
  "Detected: {0}. You can add engine and plate.": "Rozpoznáno: {0}. Motor a registrační značku můžete doplnit.",
- "VIN not readable (mode 09 not supported)": "VIN nelze načíst (režim 09 není podporován)",
  "Enter make and model": "Zadejte značku a model",
  "{0} is not in the current scan or not described in the data package.": "{0} není v aktuálním skenu nebo není popsán v datovém balíčku.",
  "Per the current finding:": "Podle aktuálního nálezu:",
@@ -454,7 +453,6 @@
  "Europe": "Evropa",
  "Asia": "Asie",
  "USA": "USA",
- "Invalid VIN": "Neplatný VIN",
  "Check digit": "Kontrolní číslice",
  "OEM diagnostics": "Diagnostika výrobce",
  "Generic OBD-II": "Obecné OBD-II",
@@ -666,5 +664,10 @@
  "Professional adapter with J2534 (PassThru)": "Profesionální adaptér s J2534 (PassThru)",
  "USB, Bluetooth or Wi-Fi, with the manufacturer's J2534 driver installed": "USB, Bluetooth nebo Wi-Fi, s nainstalovaným ovladačem J2534 od výrobce",
  "Only in the Windows app": "Pouze v aplikaci pro Windows",
- "Choose J2534 adapter": "Vyberte adaptér J2534"
+ "Choose J2534 adapter": "Vyberte adaptér J2534",
+ "Reading VIN …": "Čtení VIN …",
+ "VIN read: {0}": "VIN načten: {0}",
+ "The car did not return the VIN. You can try again or type it in.": "Vozidlo neposkytlo VIN. Můžete to zkusit znovu nebo jej zadat ručně.",
+ "The car did not confirm the clearing. Please check the result of the new scan.": "Vozidlo nepotvrdilo vymazání. Zkontrolujte výsledek nového skenování.",
+ "Invalid VIN: exactly 17 characters, digits and letters only, without I, O and Q.": "Neplatný VIN: přesně 17 znaků, pouze číslice a písmena, bez I, O a Q."
 }

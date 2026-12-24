@@ -364,7 +364,6 @@
  "Copying failed": "Copierea nu a reușit",
  "Adapter lost: {0}. Please reconnect.": "Adaptor deconectat: {0}. Reconectați-l.",
  "Detected: {0}. You can add engine and plate.": "Detectat: {0}. Puteți completa motorul și numărul de înmatriculare.",
- "VIN not readable (mode 09 not supported)": "VIN-ul nu poate fi citit (modul 09 nu este acceptat)",
  "Enter make and model": "Introduceți marca și modelul",
  "{0} is not in the current scan or not described in the data package.": "{0} nu apare în scanarea curentă sau nu este descris în pachetul de date.",
  "Per the current finding:": "Conform rezultatului curent:",
@@ -454,7 +453,6 @@
  "Europe": "Europa",
  "Asia": "Asia",
  "USA": "SUA",
- "Invalid VIN": "VIN nevalid",
  "Check digit": "Cifră de control",
  "OEM diagnostics": "Diagnoză producător",
  "Generic OBD-II": "OBD-II generic",
@@ -666,5 +664,10 @@
  "Professional adapter with J2534 (PassThru)": "Adaptor profesional cu J2534 (PassThru)",
  "USB, Bluetooth or Wi-Fi, with the manufacturer's J2534 driver installed": "USB, Bluetooth sau Wi-Fi, cu driverul J2534 al producătorului instalat",
  "Only in the Windows app": "Doar în aplicația Windows",
- "Choose J2534 adapter": "Alegeți adaptorul J2534"
+ "Choose J2534 adapter": "Alegeți adaptorul J2534",
+ "Reading VIN …": "Se citește VIN …",
+ "VIN read: {0}": "VIN citit: {0}",
+ "The car did not return the VIN. You can try again or type it in.": "Vehiculul nu a furnizat VIN-ul. Puteți încerca din nou sau îl puteți introduce manual.",
+ "The car did not confirm the clearing. Please check the result of the new scan.": "Vehiculul nu a confirmat ștergerea. Verificați rezultatul noii scanări.",
+ "Invalid VIN: exactly 17 characters, digits and letters only, without I, O and Q.": "VIN nevalid: exact 17 caractere, doar cifre și litere, fără I, O și Q."
 }

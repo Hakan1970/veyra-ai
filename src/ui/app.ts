@@ -65,7 +65,8 @@ export function mount(root: HTMLElement) {
       const n = document.getElementById(id) as HTMLInputElement | null;
       if (n) { n.focus({ preventScroll: true }); if (sel && n.setSelectionRange) try { n.setSelectionRange(sel[0], sel[1]); } catch { /* */ } }
     }
-    window.scrollTo(0, scrollY);
+    // Nur wenn nötig: scrollTo bricht ein laufendes Scrollen ab.
+    if (window.scrollY !== scrollY) window.scrollTo(0, scrollY);
     const msgs = root.querySelector(".msgs");
     if (msgs) msgs.scrollTop = msgs.scrollHeight;
   };

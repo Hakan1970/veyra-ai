@@ -364,7 +364,6 @@
  "Copying failed": "Copie impossible",
  "Adapter lost: {0}. Please reconnect.": "Adaptateur déconnecté : {0}. Veuillez le reconnecter.",
  "Detected: {0}. You can add engine and plate.": "Détecté : {0}. Vous pouvez compléter le moteur et l'immatriculation.",
- "VIN not readable (mode 09 not supported)": "VIN illisible (mode 09 non pris en charge)",
  "Enter make and model": "Indiquez la marque et le modèle",
  "{0} is not in the current scan or not described in the data package.": "{0} ne figure pas dans le scan actuel ou n'est pas décrit dans le pack de données.",
  "Per the current finding:": "D'après le résultat actuel :",
@@ -454,7 +453,6 @@
  "Europe": "Europe",
  "Asia": "Asie",
  "USA": "États-Unis",
- "Invalid VIN": "VIN non valide",
  "Check digit": "Clé de contrôle",
  "OEM diagnostics": "Diagnostic constructeur",
  "Generic OBD-II": "OBD-II générique",
@@ -666,5 +664,10 @@
  "Professional adapter with J2534 (PassThru)": "Adaptateur professionnel avec J2534 (PassThru)",
  "USB, Bluetooth or Wi-Fi, with the manufacturer's J2534 driver installed": "USB, Bluetooth ou Wi-Fi, avec le pilote J2534 du fabricant installé",
  "Only in the Windows app": "Uniquement dans l'application Windows",
- "Choose J2534 adapter": "Choisir l'adaptateur J2534"
+ "Choose J2534 adapter": "Choisir l'adaptateur J2534",
+ "Reading VIN …": "Lecture du VIN …",
+ "VIN read: {0}": "VIN lu : {0}",
+ "The car did not return the VIN. You can try again or type it in.": "Le véhicule n'a pas transmis le VIN. Vous pouvez réessayer ou le saisir.",
+ "The car did not confirm the clearing. Please check the result of the new scan.": "Le véhicule n'a pas confirmé l'effacement. Veuillez vérifier le résultat du nouveau scan.",
+ "Invalid VIN: exactly 17 characters, digits and letters only, without I, O and Q.": "VIN non valide : exactement 17 caractères, uniquement chiffres et lettres, sans I, O ni Q."
 }
