@@ -669,5 +669,14 @@
  "VIN read: {0}": "VIN lu : {0}",
  "The car did not return the VIN. You can try again or type it in.": "Le véhicule n'a pas transmis le VIN. Vous pouvez réessayer ou le saisir.",
  "The car did not confirm the clearing. Please check the result of the new scan.": "Le véhicule n'a pas confirmé l'effacement. Veuillez vérifier le résultat du nouveau scan.",
- "Invalid VIN: exactly 17 characters, digits and letters only, without I, O and Q.": "VIN non valide : exactement 17 caractères, uniquement chiffres et lettres, sans I, O ni Q."
+ "Invalid VIN: exactly 17 characters, digits and letters only, without I, O and Q.": "VIN non valide : exactement 17 caractères, uniquement chiffres et lettres, sans I, O ni Q.",
+ "Probably exhaust gas recirculation (EGR): valve, position or flow. Manufacturer code, meaning not confirmed by Mercedes": "Probablement recirculation des gaz d'échappement (EGR) : vanne, position ou débit. Code constructeur, signification non confirmée par Mercedes",
+ "Display size: automatic": "Taille d'affichage : automatique",
+ "Display size: {0}%": "Taille d'affichage : {0} %",
+ "Old value, measured {0} s ago": "Ancienne valeur, mesurée il y a {0} s",
+ "Paused": "En pause",
+ "Display size": "Taille d'affichage",
+ "Automatic": "Automatique",
+ "Reliability": "Fiabilité",
+ "low, many requests are lost": "faible, de nombreuses requêtes se perdent"
 }

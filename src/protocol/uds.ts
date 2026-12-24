@@ -38,6 +38,7 @@ export const NRC: Record<number, string> = {
   0x11: "serviceNotSupported",
   0x12: "subFunctionNotSupported",
   0x13: "incorrectMessageLengthOrInvalidFormat",
+  0x21: "busyRepeatRequest",
   0x22: "conditionsNotCorrect",
   0x24: "requestSequenceError",
   0x31: "requestOutOfRange",

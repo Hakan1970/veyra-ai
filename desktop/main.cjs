@@ -5,7 +5,7 @@
  * - Web Serial: USB-Adapter und gekoppelte klassische Bluetooth-Adapter (Windows legt dafür COM-Ports an).
  * - Kennzeichen-Erkennung läuft nativ mit ONNX Runtime im Hauptprozess (schnell, offline).
  */
-const { app, BrowserWindow, protocol, net, ipcMain, dialog, shell, session, Menu } = require("electron");
+const { app, BrowserWindow, protocol, net, ipcMain, dialog, shell, session, Menu, screen } = require("electron");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
@@ -150,8 +150,11 @@ ipcMain.handle("j2534:call", (_e, cmd, args) => j2534.call(String(cmd), ...(Arra
 ipcMain.handle("j2534:close", () => j2534.close());
 
 function createWindow() {
+  // Bei hoher Windows-Skalierung ist der Bildschirm kleiner als das Wunschfenster: dann den ganzen Platz nutzen.
+  const area = screen.getPrimaryDisplay().workAreaSize;
+  const small = area.width < 1400 || area.height < 900;
   win = new BrowserWindow({
-    width: 1360, height: 860, minWidth: 900, minHeight: 600,
+    width: Math.min(1360, area.width), height: Math.min(860, area.height), minWidth: Math.min(700, area.width), minHeight: Math.min(480, area.height),
     backgroundColor: "#0e0f11", title: "Veyra AI", show: false,
     icon: path.join(__dirname, "build", "icon.png"),
     webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, sandbox: true,
@@ -165,7 +168,7 @@ function createWindow() {
   win.webContents.on("will-navigate", (e, url) => {
     if (!url.startsWith("app://")) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); }
   });
-  win.once("ready-to-show", () => win.show());
+  win.once("ready-to-show", () => { if (small) win.maximize(); win.show(); });
   win.on("unresponsive", () => mainLog("WARNUNG", "Fenster reagiert nicht"));
   win.on("responsive", () => mainLog("INFO", "Fenster reagiert wieder"));
   win.loadURL("app://veyra/index.html");

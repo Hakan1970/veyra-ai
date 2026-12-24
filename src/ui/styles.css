@@ -620,3 +620,26 @@ img.anon-ok { filter: none; transform: none; transition: filter .3s; }
   .page-a { flex-direction: row-reverse; justify-content: flex-end; flex-wrap: wrap; }
   .tabbar .fab .fab-l { top: calc(100% + 1px); }
 }
+
+/* ---------- Veraltete Live-Werte ---------- */
+.live-card.old b, .live-card.old .spark { opacity: .38; }
+.live-age { color: var(--warn); font-size: 12.5px; }
+
+/* ---------- Protokollleiste: am Rechner in der Seitenleiste, damit sie keine Inhalte verdeckt ---------- */
+@media (min-width: 901px) {
+  .logbar { left: 14px; right: auto; max-width: 208px; }
+  .logbar .lb-msg { display: none; }
+  .side { padding-bottom: 60px; overflow-y: auto; }
+}
+
+/* ---------- Niedrige Fenster (kleine oder stark skalierte Bildschirme) ---------- */
+@media (min-width: 901px) and (max-height: 760px) {
+  .side { gap: 14px; padding-top: 12px; }
+  .side nav { gap: 0; }
+  .side nav a { min-height: 40px; padding-block: 7px; }
+  .top { padding-block: 6px; }
+  main { padding-block: 14px; gap: 14px; margin-bottom: 24px; }
+  h1 { font-size: 26px; }
+  .live-card { padding: 10px 14px 6px; gap: 4px; }
+  .spark { height: 40px; }
+}

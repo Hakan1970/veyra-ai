@@ -6,7 +6,7 @@ import { log } from "../ui/log";
  */
 import { l, tr, TextError } from "./lang";
 import type { DiagnosticAdapter, Dtc, DtcStatus, EcuNode, Lang, Vehicle } from "./types";
-import { decodeDtc, decodePid, parseDtcResponse, parseSupportedPids, parseVin, PIDS } from "../protocol/obd2";
+import { decodeDtc, decodePid, splitPids, parseDtcResponse, parseSupportedPids, parseVin, PIDS } from "../protocol/obd2";
 import { DID, SID, UdsError, checkResponse, readDid } from "../protocol/uds";
 import { decodeVin } from "../data/vin";
 import { ECU_PACKAGES, MAKES, packageFor } from "../data/vehicles";
@@ -23,36 +23,58 @@ export function groupOf(v?: Vehicle) {
   return v ? MAKES.find(m => m.id === v.make)?.group : undefined;
 }
 
+/** Fortschritt der FIN-Suche; über mehrere Aufrufe wiederverwendet, damit nichts doppelt gefragt wird. */
+export interface VinSearch {
+  /** Zeitbudget. Danach wird kein weiterer Weg mehr versucht. */
+  ms?: number;
+  /** Wege, die das Auto klar abgelehnt hat. */
+  refused?: Set<string>;
+  /** Ausgebliebene Antworten je Weg. */
+  silent?: Map<string, number>;
+  /** Abbrechen, z. B. weil ein Scan den Adapter braucht. */
+  stop?: () => boolean;
+}
+
 /**
  * FIN lesen. Zuerst genormt über OBD-II (Modus 09), dann bei jedem Steuergerät, das sich gemeldet hat
  * (Motor zuerst), per UDS (22 F190) und per KWP2000 (1A 90), das ältere Fahrzeuge sprechen. Alles reine Lesedienste.
  * Manche älteren Autos geben die FIN auf keinem dieser Wege aus.
  */
-export async function readVin(a: DiagnosticAdapter, rounds = 2): Promise<string | undefined> {
+export async function readVin(a: DiagnosticAdapter, search: VinSearch = {}): Promise<string | undefined> {
+  const { ms = 20000, refused = new Set<string>(), silent = new Map<string, number>(), stop } = search;
   const pick = (data: number[]) => { const v = parseVin(data); return decodeVin(v).valid ? v : undefined; };
+  const obd = "OBD-II 0902";
   const ways: { name: string; read: () => Promise<string | undefined> }[] = [
-    { name: "OBD-II 0902", read: async () => (await a.obdRequest([0x09, 0x02])).map(r => pick(r.data)).find(Boolean) },
+    { name: obd, read: async () => (await a.obdRequest([0x09, 0x02])).map(r => pick(r.data)).find(Boolean) },
   ];
   for (const ecu of a.udsRequest ? a.responding?.() ?? [] : []) {
     const id = ecu.tx.toString(16).toUpperCase();
     ways.push({ name: `UDS 22F190 an ${id}`, read: async () => pick(checkResponse(0x22, await a.udsRequest!(ecu, readDid(DID.vin))).slice(2)) });
     ways.push({ name: `KWP 1A90 an ${id}`, read: async () => pick(checkResponse(0x1a, await a.udsRequest!(ecu, [0x1a, 0x90])).slice(1)) });
   }
-  const refused = new Set<string>();
-  for (let i = 0; i < rounds; i++) {
-    for (const w of ways) {
-      if (refused.has(w.name)) continue;
+  const end = Date.now() + ms;
+  let busy = false;
+  for (let round = 0; ; round++) {
+    // Bleibt der genormte Weg stumm, die Zeit für die Wege nutzen, die noch offen sind.
+    const open = ways.filter(w => !refused.has(w.name));
+    const useful = open.filter(w => w.name !== obd || (silent.get(obd) ?? 0) < 2);
+    const next = useful.length ? useful : !round || a.lossy ? open : [];
+    // Ein zuverlässiger Adapter braucht keine weiteren Durchgänge, wenn das Auto auf keinem Weg reagiert.
+    if (!next.length || (round > 1 && !a.lossy && !busy)) return undefined;
+    for (const w of next) {
+      if (stop?.() || (round && Date.now() > end)) return undefined;
       try {
         const vin = await w.read();
         if (vin) { log("info", "Fahrzeug", `FIN gelesen über ${w.name}`); return vin; }
+        silent.set(w.name, (silent.get(w.name) ?? 0) + 1);
         log("info", "Fahrzeug", `FIN über ${w.name}: keine Antwort`);
       } catch (e) {
-        if (e instanceof UdsError) refused.add(w.name); // klar abgelehnt, nicht noch einmal fragen
+        if (e instanceof UdsError && e.nrc === 0x21) busy = true; // beschäftigt: gleich noch einmal fragen
+        else if (e instanceof UdsError) refused.add(w.name); // klar abgelehnt
         log("info", "Fahrzeug", `FIN über ${w.name}: ${(e as Error).message}`);
       }
     }
   }
-  return undefined;
 }
 
 export async function scan(a: DiagnosticAdapter, v: Vehicle, lang: Lang, progress: (n: number, total: number, name: string) => void): Promise<EcuNode[]> {
@@ -170,15 +192,35 @@ export async function supportedPids(a: DiagnosticAdapter): Promise<Set<number> |
   return out.size ? out : undefined; // nichts gelesen heißt unbekannt, nicht „keine“
 }
 
-export async function readLive(a: DiagnosticAdapter, ids: string[]): Promise<Record<string, number>> {
+/** Live-Werte einmal lesen. onValue meldet jeden Wert sofort, nicht erst am Ende des Durchgangs. */
+export async function readLive(a: DiagnosticAdapter, ids: string[], onValue?: (id: string, v: number) => void): Promise<Record<string, number>> {
   const out: Record<string, number> = {};
-  for (const id of ids) {
-    const p = PIDS.find(x => x.id === id);
-    if (!p) continue;
+  const got = (id: string, v: number) => { out[id] = v; onValue?.(id, v); };
+  const defs = ids.flatMap(id => PIDS.find(p => p.id === id) ?? []);
+  // Bei verlustreichen Adaptern alle Werte mit einer Anfrage holen (über CAN bis zu sechs), sonst sind sie minutenalt.
+  const fails = groupFails.get(a) ?? 0;
+  if (a.lossy && defs.length > 1 && (fails < 3 || fails % 4 === 0)) {
+    let any = false;
+    for (let i = 0; i < defs.length; i += 6) {
+      const r = await a.obdRequest([0x01, ...defs.slice(i, i + 6).map(p => p.pid)]);
+      for (const [pid, data] of r.length ? splitPids(r[0].data) : []) {
+        const v = decodePid(pid, data);
+        const def = defs.find(p => p.pid === pid);
+        if (def && v !== undefined) { any = true; got(def.id, v); }
+      }
+    }
+    if (any) groupFails.set(a, -Infinity); // das Auto kann es: dabei bleiben
+    else groupFails.set(a, fails + 1);
+    if (fails < 2 || any) return out;
+    if (fails === 2) log("info", "Diagnose", "Sammelabfrage ohne Antwort, frage die Live-Werte einzeln ab");
+  } else if (a.lossy) groupFails.set(a, fails + 1);
+  for (const p of defs) {
     const r = await a.obdRequest([0x01, p.pid]);
-    if (!r.length) continue;
-    const v = decodePid(p.pid, r[0].data.slice(1));
-    if (v !== undefined) out[id] = v;
+    const v = r.length ? decodePid(p.pid, r[0].data.slice(1)) : undefined;
+    if (v !== undefined) got(p.id, v);
   }
   return out;
 }
+
+/** Durchgänge ohne beantwortete Sammelabfrage. Nicht jedes Auto beherrscht sie, darum danach nur noch gelegentlich versuchen. */
+const groupFails = new WeakMap<DiagnosticAdapter, number>();
