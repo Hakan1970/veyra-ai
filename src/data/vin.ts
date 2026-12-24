@@ -58,7 +58,8 @@ const WEIGHTS = [8, 7, 6, 5, 4, 3, 2, 10, 0, 9, 8, 7, 6, 5, 4, 3, 2];
 
 export function decodeVin(raw: string): VinInfo {
   const vin = raw.trim().toUpperCase();
-  if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) return { valid: false, error: "FIN muss 17 Zeichen haben (ohne I, O, Q)." };
+  // Lauter gleiche Zeichen (z. B. Nullen) sind ein Platzhalter im Steuergerät, keine FIN.
+  if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin) || /^(.)\1+$/.test(vin)) return { valid: false, error: "FIN muss 17 Zeichen haben (ohne I, O, Q)." };
   // Zuerst die gepflegte Tabelle, dann alle FIN-Codes der Fahrzeugdatenbank (EU + Asien).
   const make = WMI[vin.slice(0, 3)] ?? brandForVin(vin)?.brand;
   const yc = vin[9];

@@ -453,7 +453,6 @@
  "Europe": "Europa",
  "Asia": "Asia",
  "USA": "EE. UU.",
- "Invalid VIN": "VIN no válido",
  "Check digit": "Dígito de control",
  "OEM diagnostics": "Diagnosis del fabricante",
  "Generic OBD-II": "OBD-II genérico",
@@ -669,5 +668,6 @@
  "Reading VIN …": "Leyendo VIN …",
  "VIN read: {0}": "VIN leído: {0}",
  "The car did not return the VIN. You can try again or type it in.": "El vehículo no ha facilitado el VIN. Puede intentarlo de nuevo o introducirlo a mano.",
- "The car did not confirm the clearing. Please check the result of the new scan.": "El vehículo no ha confirmado el borrado. Compruebe el resultado del nuevo escaneo."
+ "The car did not confirm the clearing. Please check the result of the new scan.": "El vehículo no ha confirmado el borrado. Compruebe el resultado del nuevo escaneo.",
+ "Invalid VIN: exactly 17 characters, digits and letters only, without I, O and Q.": "VIN no válido: exactamente 17 caracteres, solo cifras y letras, sin I, O ni Q."
 }

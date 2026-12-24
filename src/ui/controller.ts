@@ -432,6 +432,7 @@ export class Controller {
       mileageKm: Number(g("mileage")) || undefined,
       plate: g("plate") || undefined,
     };
+    if (v.vin && !decodeVin(v.vin).valid) return this.notify(this.t("vinInvalid"));
     if (!v.make || !v.model) return this.notify(this.l("Marke und Modell angeben", "Enter make and model"));
     const cname = g("customer");
     if (cname) {

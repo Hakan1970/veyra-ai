@@ -453,7 +453,6 @@
  "Europe": "Evropa",
  "Asia": "Asie",
  "USA": "USA",
- "Invalid VIN": "Neplatný VIN",
  "Check digit": "Kontrolní číslice",
  "OEM diagnostics": "Diagnostika výrobce",
  "Generic OBD-II": "Obecné OBD-II",
@@ -669,5 +668,6 @@
  "Reading VIN …": "Čtení VIN …",
  "VIN read: {0}": "VIN načten: {0}",
  "The car did not return the VIN. You can try again or type it in.": "Vozidlo neposkytlo VIN. Můžete to zkusit znovu nebo jej zadat ručně.",
- "The car did not confirm the clearing. Please check the result of the new scan.": "Vozidlo nepotvrdilo vymazání. Zkontrolujte výsledek nového skenování."
+ "The car did not confirm the clearing. Please check the result of the new scan.": "Vozidlo nepotvrdilo vymazání. Zkontrolujte výsledek nového skenování.",
+ "Invalid VIN: exactly 17 characters, digits and letters only, without I, O and Q.": "Neplatný VIN: přesně 17 znaků, pouze číslice a písmena, bez I, O a Q."
 }

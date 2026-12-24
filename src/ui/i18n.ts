@@ -88,7 +88,7 @@ export const UI = {
   eu: l("Europa", "Europe"),
   asia: l("Asien", "Asia"),
   usa: l("USA", "USA"),
-  vinInvalid: l("Ungültige FIN", "Invalid VIN"),
+  vinInvalid: l("Ungültige FIN: genau 17 Zeichen, nur Ziffern und Buchstaben ohne I, O und Q.", "Invalid VIN: exactly 17 characters, digits and letters only, without I, O and Q."),
   vinCheck: l("Prüfziffer", "Check digit"),
   dataPackage: l("Herstellerdiagnose", "OEM diagnostics"),
   genericObd: l("Generisches OBD-II", "Generic OBD-II"),
